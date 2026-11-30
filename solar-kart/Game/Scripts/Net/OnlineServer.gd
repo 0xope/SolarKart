@@ -25,7 +25,7 @@ func _ready() -> void:
 			"port": srv.port = int(kv[1])
 			"min": srv.min_players = clampi(int(kv[1]), 1, NetProto.MAX_PLAYERS)
 			"wait": srv.lobby_wait = maxf(float(kv[1]), 1.0)
-			"laps": srv.laps = clampi(int(kv[1]), 1, 9)
+			"laps": srv.default_laps = clampi(int(kv[1]), 1, 9)
 			"track":
 				if kv[1] == "rotate":
 					srv.rotate_tracks = true

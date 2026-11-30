@@ -17,6 +17,13 @@ extends Node
 ##     user://matches/ together with the result and the flags.
 ##   - Leavers stay in the result as LEFT (no prize).
 ##
+## Lobby vote: each player picks a track + lap count. Most votes wins; a tie
+## goes to the option picked first by the player who joined first (no dice).
+## No votes = the server's default (or the rotation).
+##
+## Leaving: lobby = free, slot frees up, countdown stops if too few remain.
+## After "start" = LEFT in the result. Silent for IDLE_TIMEOUT s = dropped.
+##
 ## Phase 4 plugs the paid entry ticket into _ticket_ok().
 
 enum Phase { LOBBY, STARTING, RACING, DONE }
@@ -26,7 +33,8 @@ var min_players := NetProto.MIN_PLAYERS
 var lobby_wait := 20.0
 var track_scene := "res://Game/Scenes/DowntownTrack.tscn"
 var rotate_tracks := false
-var laps := 3
+var laps := NetProto.DEFAULT_LAPS          # this match (set by the vote)
+var default_laps := NetProto.DEFAULT_LAPS  # used when nobody votes
 
 var _tcp := TCPServer.new()
 var _pending: Array = []            # {ws, age}: handshake / waiting for "hello"
@@ -46,8 +54,16 @@ var _rotation_i := 0
 
 var _track: NetTrack
 var _tracks := {}                   # scene path -> NetTrack (cache)
+var _track_ok: Array = []           # indices into NetProto.TRACK_SCENES this server can run
+var _start_count := 0               # players on the grid when the match started
 
 func start() -> bool:
+	laps = default_laps
+	var wanted := track_scene
+	for i in NetProto.TRACK_SCENES.size():
+		if _use_track(NetProto.TRACK_SCENES[i]):
+			_track_ok.append(i)
+	track_scene = wanted
 	if rotate_tracks:
 		track_scene = _available_tracks()[0] if not _available_tracks().is_empty() else track_scene
 	if not _use_track(track_scene):
@@ -57,8 +73,8 @@ func start() -> bool:
 	if err != OK:
 		push_error("NetServer: cannot listen on port %d (error %d)" % [port, err])
 		return false
-	print("[server] v%d listening on port %d | %s | %d laps | min %d players | %s"
-		% [NetProto.VERSION, port, track_scene.get_file(), laps, min_players, "rotating tracks" if rotate_tracks else "fixed track"])
+	print("[server] v%d listening on port %d | %s | %d laps | min %d players | %s | %d tracks votable"
+		% [NetProto.VERSION, port, track_scene.get_file(), laps, min_players, "rotating tracks" if rotate_tracks else "fixed track", _track_ok.size()])
 	return true
 
 # --- tracks --------------------------------------------------------------------
@@ -164,12 +180,16 @@ func _admit(ws: WebSocketPeer, msg: Dictionary) -> void:
 	var pid := _next_id
 	_next_id += 1
 	_players[pid] = {"id": pid, "ws": ws, "slot": slot, "name": nm, "rate": 0.0,
-		"pos": Vector3.ZERO, "yaw": 0.0, "spd": 0.0}
+		"pos": Vector3.ZERO, "yaw": 0.0, "spd": 0.0,
+		"vt": -1, "vl": 0,                          # vote: track index / laps (-1 / 0 = any)
+		"last_ms": Time.get_ticks_msec()}
 	_reset_run(_players[pid])
 	print("[server] + %s (id %d, slot %d) | %d in room" % [nm, pid, slot, _players.size()])
+	var pick := _vote_result()
 	_send(_players[pid], {
-		"t": "welcome", "id": pid, "slot": slot, "track": track_scene, "laps": laps,
-		"min": min_players, "players": _roster(),
+		"t": "welcome", "id": pid, "slot": slot, "track": pick[0], "laps": pick[1],
+		"min": min_players, "players": _roster(), "tracks": _track_ok,
+		"lap_options": NetProto.LAP_OPTIONS,
 	})
 	_broadcast_lobby()
 
@@ -200,9 +220,13 @@ func _poll_players(delta: float) -> void:
 			continue
 		if st != WebSocketPeer.STATE_OPEN:
 			continue
+		if Time.get_ticks_msec() - int(p["last_ms"]) > int(NetProto.IDLE_TIMEOUT * 1000.0):
+			_drop(id, "timed out")
+			continue
 		var kick := false
 		while ws.get_available_packet_count() > 0:
 			p["rate"] = float(p["rate"]) + 1.0
+			p["last_ms"] = Time.get_ticks_msec()
 			var raw := ws.get_packet().get_string_from_utf8()
 			if float(p["rate"]) > 240.0 or raw.length() > 512:
 				_flag(p, "flooding the server")
@@ -212,10 +236,60 @@ func _poll_players(delta: float) -> void:
 			match String(msg.get("t", "")):
 				"s":
 					_on_state(p, msg)
+				"vote":
+					_on_vote(p, msg)
+				"ping":
+					pass                   # keep-alive: last_ms is already updated
 				"bye":
 					kick = true
 		if kick:
 			_drop(id, "left")
+
+# --- lobby vote --------------------------------------------------------------------
+
+func _on_vote(p: Dictionary, msg: Dictionary) -> void:
+	if _phase != Phase.LOBBY:
+		return                              # the match is locked once it starts
+	var t := int(msg.get("track", -1))
+	var l := int(msg.get("laps", 0))
+	p["vt"] = t if t in _track_ok else -1
+	p["vl"] = l if l in NetProto.LAP_OPTIONS else 0
+	_broadcast_lobby()
+
+## [track_scene, laps] the match would use right now.
+func _vote_result() -> Array:
+	var ids := _players.keys()
+	ids.sort()                              # joined first = earlier in the list
+	var t := _winner(ids, "vt", -1)
+	var l := _winner(ids, "vl", 0)
+	var path: String = NetProto.TRACK_SCENES[t] if t >= 0 else track_scene
+	return [path, l if l > 0 else default_laps]
+
+## Most votes wins. Tie: the option that was picked by the earliest-joined player.
+func _winner(ids: Array, key: String, none: int) -> int:
+	var count := {}
+	var first := {}                         # option -> position of its earliest voter
+	for i in ids.size():
+		var v := int(_players[ids[i]][key])
+		if v == none:
+			continue
+		count[v] = int(count.get(v, 0)) + 1
+		if not first.has(v):
+			first[v] = i
+	var best := none
+	for v in count:
+		if best == none or int(count[v]) > int(count[best]) \
+				or (int(count[v]) == int(count[best]) and int(first[v]) < int(first[best])):
+			best = v
+	return best
+
+func _vote_counts(key: String, none: int) -> Dictionary:
+	var out := {}
+	for id in _players:
+		var v := int(_players[id][key])
+		if v != none:
+			out[str(v)] = int(out.get(str(v), 0)) + 1
+	return out
 
 # --- state + anti-cheat ----------------------------------------------------------
 
@@ -367,6 +441,11 @@ func _tick(delta: float) -> void:
 				_reset()
 
 func _begin() -> void:
+	var pick := _vote_result()
+	if not _use_track(String(pick[0])):
+		push_warning("NetServer: voted track has no data, keeping %s" % track_scene)
+	laps = int(pick[1])
+	_start_count = _players.size()
 	_phase = Phase.STARTING
 	_match_no += 1
 	_t0_ms = Time.get_ticks_msec() + int(NetProto.START_DELAY * 1000.0)
@@ -433,7 +512,7 @@ func _save_proof(order: Array, everyone: Dictionary) -> void:
 	if f == null:
 		return
 	f.store_string(JSON.stringify({"version": NetProto.VERSION, "track": track_scene, "laps": laps,
-		"result": order, "runs": runs}))
+		"players_at_start": _start_count, "result": order, "runs": runs}))
 	print("[server] proof saved: ", ProjectSettings.globalize_path(path))
 
 func _reset() -> void:
@@ -445,6 +524,7 @@ func _reset() -> void:
 	_lobby_timer = -1.0
 	_finish_order.clear()
 	_grace_left = INF
+	laps = default_laps
 	_next_track()
 	print("[server] ready for the next match (%s)" % track_scene.get_file())
 
@@ -461,7 +541,12 @@ func _drop(id: int, why: String) -> void:
 		_gone[id] = p                       # stays in the result as LEFT
 	elif _phase == Phase.RACING and bool(p["finished"]):
 		_gone[id] = p                       # finished, then closed the game: keep the result
-	_broadcast({"t": "left", "id": id})
+	var racing := 0
+	for k in _players:
+		if not bool(_players[k]["finished"]):
+			racing += 1
+	_broadcast({"t": "left", "id": id, "name": p["name"], "why": why,
+		"during": "lobby" if _phase == Phase.LOBBY else "match", "racing": racing})
 	if _phase == Phase.LOBBY:
 		_broadcast_lobby()
 	elif _players.is_empty():
@@ -488,11 +573,14 @@ func _snapshots(delta: float) -> void:
 func _roster() -> Array:
 	var out: Array = []
 	for id in _players:
-		out.append({"id": id, "name": _players[id]["name"], "slot": _players[id]["slot"]})
+		out.append({"id": id, "name": _players[id]["name"], "slot": _players[id]["slot"],
+			"vt": _players[id]["vt"], "vl": _players[id]["vl"]})
 	return out
 
 func _broadcast_lobby() -> void:
-	_broadcast({"t": "lobby", "players": _roster(), "min": min_players, "track": track_scene, "laps": laps,
+	var pick := _vote_result()
+	_broadcast({"t": "lobby", "players": _roster(), "min": min_players, "track": pick[0], "laps": pick[1],
+		"track_votes": _vote_counts("vt", -1), "lap_votes": _vote_counts("vl", 0), "tracks": _track_ok,
 		"starts_in": maxf(_lobby_timer, 0.0) if _lobby_timer >= 0.0 else -1.0})
 
 func _broadcast(d: Dictionary) -> void:
