@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://6w7tcbm1tydl"
 path.s3tc="res://.godot/imported/sun.png-954d21e28a64994f73a7264eee0302af.s3tc.ctex"
+path.etc2="res://.godot/imported/sun.png-954d21e28a64994f73a7264eee0302af.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Downtown/Textures/sun.png"
-dest_files=["res://.godot/imported/sun.png-954d21e28a64994f73a7264eee0302af.s3tc.ctex"]
+dest_files=["res://.godot/imported/sun.png-954d21e28a64994f73a7264eee0302af.s3tc.ctex", "res://.godot/imported/sun.png-954d21e28a64994f73a7264eee0302af.etc2.ctex"]
 
 [params]
 

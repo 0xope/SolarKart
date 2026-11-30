@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://deuthuth6gfnd"
 path.s3tc="res://.godot/imported/windows.png-285ce4fd9581bc66ed81b7397fcc1128.s3tc.ctex"
+path.etc2="res://.godot/imported/windows.png-285ce4fd9581bc66ed81b7397fcc1128.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Neon/Textures/windows.png"
-dest_files=["res://.godot/imported/windows.png-285ce4fd9581bc66ed81b7397fcc1128.s3tc.ctex"]
+dest_files=["res://.godot/imported/windows.png-285ce4fd9581bc66ed81b7397fcc1128.s3tc.ctex", "res://.godot/imported/windows.png-285ce4fd9581bc66ed81b7397fcc1128.etc2.ctex"]
 
 [params]
 

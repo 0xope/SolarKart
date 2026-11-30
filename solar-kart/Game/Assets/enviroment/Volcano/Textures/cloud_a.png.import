@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7xbc6wuk05ly"
 path.s3tc="res://.godot/imported/cloud_a.png-3267c20196d37a69d8de948f38d7b9e2.s3tc.ctex"
+path.etc2="res://.godot/imported/cloud_a.png-3267c20196d37a69d8de948f38d7b9e2.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Volcano/Textures/cloud_a.png"
-dest_files=["res://.godot/imported/cloud_a.png-3267c20196d37a69d8de948f38d7b9e2.s3tc.ctex"]
+dest_files=["res://.godot/imported/cloud_a.png-3267c20196d37a69d8de948f38d7b9e2.s3tc.ctex", "res://.godot/imported/cloud_a.png-3267c20196d37a69d8de948f38d7b9e2.etc2.ctex"]
 
 [params]
 

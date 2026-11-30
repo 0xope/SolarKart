@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b14tlu7u03pfu"
 path.s3tc="res://.godot/imported/tree_b.png-e393a8102676e21097c5a9af79065cd9.s3tc.ctex"
+path.etc2="res://.godot/imported/tree_b.png-e393a8102676e21097c5a9af79065cd9.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Canyon/Textures/tree_b.png"
-dest_files=["res://.godot/imported/tree_b.png-e393a8102676e21097c5a9af79065cd9.s3tc.ctex"]
+dest_files=["res://.godot/imported/tree_b.png-e393a8102676e21097c5a9af79065cd9.s3tc.ctex", "res://.godot/imported/tree_b.png-e393a8102676e21097c5a9af79065cd9.etc2.ctex"]
 
 [params]
 

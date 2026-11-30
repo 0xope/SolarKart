@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dswytc2d3wvai"
 path.s3tc="res://.godot/imported/cloud_c.png-4214b87ad4b23790b42055b6e68d9a84.s3tc.ctex"
+path.etc2="res://.godot/imported/cloud_c.png-4214b87ad4b23790b42055b6e68d9a84.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Tropical/Textures/cloud_c.png"
-dest_files=["res://.godot/imported/cloud_c.png-4214b87ad4b23790b42055b6e68d9a84.s3tc.ctex"]
+dest_files=["res://.godot/imported/cloud_c.png-4214b87ad4b23790b42055b6e68d9a84.s3tc.ctex", "res://.godot/imported/cloud_c.png-4214b87ad4b23790b42055b6e68d9a84.etc2.ctex"]
 
 [params]
 

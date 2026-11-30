@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cncagw7kcjlp2"
 path.s3tc="res://.godot/imported/cloud_a.png-7700c6202bd36e1a51a44f12f965179f.s3tc.ctex"
+path.etc2="res://.godot/imported/cloud_a.png-7700c6202bd36e1a51a44f12f965179f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Downtown/Textures/cloud_a.png"
-dest_files=["res://.godot/imported/cloud_a.png-7700c6202bd36e1a51a44f12f965179f.s3tc.ctex"]
+dest_files=["res://.godot/imported/cloud_a.png-7700c6202bd36e1a51a44f12f965179f.s3tc.ctex", "res://.godot/imported/cloud_a.png-7700c6202bd36e1a51a44f12f965179f.etc2.ctex"]
 
 [params]
 

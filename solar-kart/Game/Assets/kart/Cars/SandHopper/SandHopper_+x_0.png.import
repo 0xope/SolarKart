@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://rlt7ld1sq6xp"
 path.s3tc="res://.godot/imported/SandHopper_+x_0.png-52ce86d53f5818e68f078f1a6d83d8fa.s3tc.ctex"
+path.etc2="res://.godot/imported/SandHopper_+x_0.png-52ce86d53f5818e68f078f1a6d83d8fa.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://Game/Assets/kart/Cars/SandHopper/SandHopper_+x_0.png"
-dest_files=["res://.godot/imported/SandHopper_+x_0.png-52ce86d53f5818e68f078f1a6d83d8fa.s3tc.ctex"]
+dest_files=["res://.godot/imported/SandHopper_+x_0.png-52ce86d53f5818e68f078f1a6d83d8fa.s3tc.ctex", "res://.godot/imported/SandHopper_+x_0.png-52ce86d53f5818e68f078f1a6d83d8fa.etc2.ctex"]
 
 [params]
 

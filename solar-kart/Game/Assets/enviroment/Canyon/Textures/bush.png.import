@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bj8vwpv71ktj4"
 path.s3tc="res://.godot/imported/bush.png-d3d53e0455fedbb595da2d7df9fed08e.s3tc.ctex"
+path.etc2="res://.godot/imported/bush.png-d3d53e0455fedbb595da2d7df9fed08e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Canyon/Textures/bush.png"
-dest_files=["res://.godot/imported/bush.png-d3d53e0455fedbb595da2d7df9fed08e.s3tc.ctex"]
+dest_files=["res://.godot/imported/bush.png-d3d53e0455fedbb595da2d7df9fed08e.s3tc.ctex", "res://.godot/imported/bush.png-d3d53e0455fedbb595da2d7df9fed08e.etc2.ctex"]
 
 [params]
 

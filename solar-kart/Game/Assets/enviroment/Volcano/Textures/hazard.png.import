@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://epr2x16og2sf"
 path.s3tc="res://.godot/imported/hazard.png-8faad09feaecb79b5921217a068ff5a0.s3tc.ctex"
+path.etc2="res://.godot/imported/hazard.png-8faad09feaecb79b5921217a068ff5a0.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Volcano/Textures/hazard.png"
-dest_files=["res://.godot/imported/hazard.png-8faad09feaecb79b5921217a068ff5a0.s3tc.ctex"]
+dest_files=["res://.godot/imported/hazard.png-8faad09feaecb79b5921217a068ff5a0.s3tc.ctex", "res://.godot/imported/hazard.png-8faad09feaecb79b5921217a068ff5a0.etc2.ctex"]
 
 [params]
 

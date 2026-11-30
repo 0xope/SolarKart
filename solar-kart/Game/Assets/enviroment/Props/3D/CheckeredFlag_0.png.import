@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://rhohtiialngy"
 path.s3tc="res://.godot/imported/CheckeredFlag_0.png-f160638fc6d644599bcf2034a62dc921.s3tc.ctex"
+path.etc2="res://.godot/imported/CheckeredFlag_0.png-f160638fc6d644599bcf2034a62dc921.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://Game/Assets/enviroment/Props/3D/CheckeredFlag_0.png"
-dest_files=["res://.godot/imported/CheckeredFlag_0.png-f160638fc6d644599bcf2034a62dc921.s3tc.ctex"]
+dest_files=["res://.godot/imported/CheckeredFlag_0.png-f160638fc6d644599bcf2034a62dc921.s3tc.ctex", "res://.godot/imported/CheckeredFlag_0.png-f160638fc6d644599bcf2034a62dc921.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bqinetoic43b4"
 path.s3tc="res://.godot/imported/verge.png-dc56c0b864988c3dd69ac32255fd7ded.s3tc.ctex"
+path.etc2="res://.godot/imported/verge.png-dc56c0b864988c3dd69ac32255fd7ded.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Frost/Textures/verge.png"
-dest_files=["res://.godot/imported/verge.png-dc56c0b864988c3dd69ac32255fd7ded.s3tc.ctex"]
+dest_files=["res://.godot/imported/verge.png-dc56c0b864988c3dd69ac32255fd7ded.s3tc.ctex", "res://.godot/imported/verge.png-dc56c0b864988c3dd69ac32255fd7ded.etc2.ctex"]
 
 [params]
 

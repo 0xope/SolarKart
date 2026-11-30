@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dyxnhqjkn3cvd"
 path.s3tc="res://.godot/imported/grass.png-9ba7d949f591ede7e5ce70ee169cbe84.s3tc.ctex"
+path.etc2="res://.godot/imported/grass.png-9ba7d949f591ede7e5ce70ee169cbe84.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Tropical/Textures/grass.png"
-dest_files=["res://.godot/imported/grass.png-9ba7d949f591ede7e5ce70ee169cbe84.s3tc.ctex"]
+dest_files=["res://.godot/imported/grass.png-9ba7d949f591ede7e5ce70ee169cbe84.s3tc.ctex", "res://.godot/imported/grass.png-9ba7d949f591ede7e5ce70ee169cbe84.etc2.ctex"]
 
 [params]
 

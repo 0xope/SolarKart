@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvkqssmpw22cy"
 path.s3tc="res://.godot/imported/asphalt.png-6b8395971c37cb939b62b655270c4ad5.s3tc.ctex"
+path.etc2="res://.godot/imported/asphalt.png-6b8395971c37cb939b62b655270c4ad5.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Tropical/Textures/asphalt.png"
-dest_files=["res://.godot/imported/asphalt.png-6b8395971c37cb939b62b655270c4ad5.s3tc.ctex"]
+dest_files=["res://.godot/imported/asphalt.png-6b8395971c37cb939b62b655270c4ad5.s3tc.ctex", "res://.godot/imported/asphalt.png-6b8395971c37cb939b62b655270c4ad5.etc2.ctex"]
 
 [params]
 

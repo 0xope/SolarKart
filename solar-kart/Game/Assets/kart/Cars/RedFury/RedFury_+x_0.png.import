@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwajmydd2d6uf"
 path.s3tc="res://.godot/imported/RedFury_+x_0.png-0e24c654639e8473adf226117f683205.s3tc.ctex"
+path.etc2="res://.godot/imported/RedFury_+x_0.png-0e24c654639e8473adf226117f683205.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://Game/Assets/kart/Cars/RedFury/RedFury_+x_0.png"
-dest_files=["res://.godot/imported/RedFury_+x_0.png-0e24c654639e8473adf226117f683205.s3tc.ctex"]
+dest_files=["res://.godot/imported/RedFury_+x_0.png-0e24c654639e8473adf226117f683205.s3tc.ctex", "res://.godot/imported/RedFury_+x_0.png-0e24c654639e8473adf226117f683205.etc2.ctex"]
 
 [params]
 

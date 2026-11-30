@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://da11kgscv5yct"
 path.s3tc="res://.godot/imported/palm_a.png-615931c6e72a43a0f5d3af276783896c.s3tc.ctex"
+path.etc2="res://.godot/imported/palm_a.png-615931c6e72a43a0f5d3af276783896c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Tropical/Textures/palm_a.png"
-dest_files=["res://.godot/imported/palm_a.png-615931c6e72a43a0f5d3af276783896c.s3tc.ctex"]
+dest_files=["res://.godot/imported/palm_a.png-615931c6e72a43a0f5d3af276783896c.s3tc.ctex", "res://.godot/imported/palm_a.png-615931c6e72a43a0f5d3af276783896c.etc2.ctex"]
 
 [params]
 

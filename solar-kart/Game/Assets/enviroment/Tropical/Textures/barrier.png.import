@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7x1jauoxk24h"
 path.s3tc="res://.godot/imported/barrier.png-b0b3f068bef480336bac3ec31953257c.s3tc.ctex"
+path.etc2="res://.godot/imported/barrier.png-b0b3f068bef480336bac3ec31953257c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Tropical/Textures/barrier.png"
-dest_files=["res://.godot/imported/barrier.png-b0b3f068bef480336bac3ec31953257c.s3tc.ctex"]
+dest_files=["res://.godot/imported/barrier.png-b0b3f068bef480336bac3ec31953257c.s3tc.ctex", "res://.godot/imported/barrier.png-b0b3f068bef480336bac3ec31953257c.etc2.ctex"]
 
 [params]
 

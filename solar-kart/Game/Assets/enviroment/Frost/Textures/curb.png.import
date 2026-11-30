@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6j6ld6tlse8c"
 path.s3tc="res://.godot/imported/curb.png-48323790e077c212dffce9a04b083b95.s3tc.ctex"
+path.etc2="res://.godot/imported/curb.png-48323790e077c212dffce9a04b083b95.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Frost/Textures/curb.png"
-dest_files=["res://.godot/imported/curb.png-48323790e077c212dffce9a04b083b95.s3tc.ctex"]
+dest_files=["res://.godot/imported/curb.png-48323790e077c212dffce9a04b083b95.s3tc.ctex", "res://.godot/imported/curb.png-48323790e077c212dffce9a04b083b95.etc2.ctex"]
 
 [params]
 

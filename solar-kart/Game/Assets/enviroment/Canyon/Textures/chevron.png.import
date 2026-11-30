@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://6st381l636mt"
 path.s3tc="res://.godot/imported/chevron.png-8ba63752f2bfc2a50f7041d564436785.s3tc.ctex"
+path.etc2="res://.godot/imported/chevron.png-8ba63752f2bfc2a50f7041d564436785.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Canyon/Textures/chevron.png"
-dest_files=["res://.godot/imported/chevron.png-8ba63752f2bfc2a50f7041d564436785.s3tc.ctex"]
+dest_files=["res://.godot/imported/chevron.png-8ba63752f2bfc2a50f7041d564436785.s3tc.ctex", "res://.godot/imported/chevron.png-8ba63752f2bfc2a50f7041d564436785.etc2.ctex"]
 
 [params]
 

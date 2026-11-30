@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvgs43wdepjuc"
 path.s3tc="res://.godot/imported/tree_a.png-b680d77a24ccfb486eaf688fc84894e8.s3tc.ctex"
+path.etc2="res://.godot/imported/tree_a.png-b680d77a24ccfb486eaf688fc84894e8.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Downtown/Textures/tree_a.png"
-dest_files=["res://.godot/imported/tree_a.png-b680d77a24ccfb486eaf688fc84894e8.s3tc.ctex"]
+dest_files=["res://.godot/imported/tree_a.png-b680d77a24ccfb486eaf688fc84894e8.s3tc.ctex", "res://.godot/imported/tree_a.png-b680d77a24ccfb486eaf688fc84894e8.etc2.ctex"]
 
 [params]
 

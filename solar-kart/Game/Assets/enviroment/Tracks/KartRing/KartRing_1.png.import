@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://moj1j5m44a5u"
 path.s3tc="res://.godot/imported/KartRing_1.png-87a6d688b8657ca8dbd75e93d6188ac3.s3tc.ctex"
+path.etc2="res://.godot/imported/KartRing_1.png-87a6d688b8657ca8dbd75e93d6188ac3.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://Game/Assets/enviroment/Tracks/KartRing/KartRing_1.png"
-dest_files=["res://.godot/imported/KartRing_1.png-87a6d688b8657ca8dbd75e93d6188ac3.s3tc.ctex"]
+dest_files=["res://.godot/imported/KartRing_1.png-87a6d688b8657ca8dbd75e93d6188ac3.s3tc.ctex", "res://.godot/imported/KartRing_1.png-87a6d688b8657ca8dbd75e93d6188ac3.etc2.ctex"]
 
 [params]
 
