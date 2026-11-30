@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvyfrrcrhb14k"
 path.s3tc="res://.godot/imported/hazard.png-ac662c5422122dba7086852184e8c370.s3tc.ctex"
+path.etc2="res://.godot/imported/hazard.png-ac662c5422122dba7086852184e8c370.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Canyon/Textures/hazard.png"
-dest_files=["res://.godot/imported/hazard.png-ac662c5422122dba7086852184e8c370.s3tc.ctex"]
+dest_files=["res://.godot/imported/hazard.png-ac662c5422122dba7086852184e8c370.s3tc.ctex", "res://.godot/imported/hazard.png-ac662c5422122dba7086852184e8c370.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvnb7llhujrao"
 path.s3tc="res://.godot/imported/rock.png-9ccb3a79ff06b2910710c59502f2068d.s3tc.ctex"
+path.etc2="res://.godot/imported/rock.png-9ccb3a79ff06b2910710c59502f2068d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Canyon/Textures/rock.png"
-dest_files=["res://.godot/imported/rock.png-9ccb3a79ff06b2910710c59502f2068d.s3tc.ctex"]
+dest_files=["res://.godot/imported/rock.png-9ccb3a79ff06b2910710c59502f2068d.s3tc.ctex", "res://.godot/imported/rock.png-9ccb3a79ff06b2910710c59502f2068d.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmshdflashesq"
 path.s3tc="res://.godot/imported/cloud_a.png-4c6dc002497558119a3ed0a80106072e.s3tc.ctex"
+path.etc2="res://.godot/imported/cloud_a.png-4c6dc002497558119a3ed0a80106072e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Canyon/Textures/cloud_a.png"
-dest_files=["res://.godot/imported/cloud_a.png-4c6dc002497558119a3ed0a80106072e.s3tc.ctex"]
+dest_files=["res://.godot/imported/cloud_a.png-4c6dc002497558119a3ed0a80106072e.s3tc.ctex", "res://.godot/imported/cloud_a.png-4c6dc002497558119a3ed0a80106072e.etc2.ctex"]
 
 [params]
 

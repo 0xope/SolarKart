@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cpq8ke14lnk8a"
 path.s3tc="res://.godot/imported/hazard.png-53fd51e04534e5ebf360d42411870d16.s3tc.ctex"
+path.etc2="res://.godot/imported/hazard.png-53fd51e04534e5ebf360d42411870d16.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Downtown/Textures/hazard.png"
-dest_files=["res://.godot/imported/hazard.png-53fd51e04534e5ebf360d42411870d16.s3tc.ctex"]
+dest_files=["res://.godot/imported/hazard.png-53fd51e04534e5ebf360d42411870d16.s3tc.ctex", "res://.godot/imported/hazard.png-53fd51e04534e5ebf360d42411870d16.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdg3nhh78httg"
 path.s3tc="res://.godot/imported/barrier.png-61424d5dc2ee2b206219c4b78df891b0.s3tc.ctex"
+path.etc2="res://.godot/imported/barrier.png-61424d5dc2ee2b206219c4b78df891b0.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Downtown/Textures/barrier.png"
-dest_files=["res://.godot/imported/barrier.png-61424d5dc2ee2b206219c4b78df891b0.s3tc.ctex"]
+dest_files=["res://.godot/imported/barrier.png-61424d5dc2ee2b206219c4b78df891b0.s3tc.ctex", "res://.godot/imported/barrier.png-61424d5dc2ee2b206219c4b78df891b0.etc2.ctex"]
 
 [params]
 

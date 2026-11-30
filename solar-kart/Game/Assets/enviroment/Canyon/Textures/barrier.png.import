@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://drhpv824l8akr"
 path.s3tc="res://.godot/imported/barrier.png-9fd5b0208e173f6569d01432cbdd494a.s3tc.ctex"
+path.etc2="res://.godot/imported/barrier.png-9fd5b0208e173f6569d01432cbdd494a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Canyon/Textures/barrier.png"
-dest_files=["res://.godot/imported/barrier.png-9fd5b0208e173f6569d01432cbdd494a.s3tc.ctex"]
+dest_files=["res://.godot/imported/barrier.png-9fd5b0208e173f6569d01432cbdd494a.s3tc.ctex", "res://.godot/imported/barrier.png-9fd5b0208e173f6569d01432cbdd494a.etc2.ctex"]
 
 [params]
 

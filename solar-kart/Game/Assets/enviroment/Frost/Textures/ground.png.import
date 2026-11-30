@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bopniwwwjwpky"
 path.s3tc="res://.godot/imported/ground.png-aaa1cb953847bf64ad88f0be4dc416be.s3tc.ctex"
+path.etc2="res://.godot/imported/ground.png-aaa1cb953847bf64ad88f0be4dc416be.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Frost/Textures/ground.png"
-dest_files=["res://.godot/imported/ground.png-aaa1cb953847bf64ad88f0be4dc416be.s3tc.ctex"]
+dest_files=["res://.godot/imported/ground.png-aaa1cb953847bf64ad88f0be4dc416be.s3tc.ctex", "res://.godot/imported/ground.png-aaa1cb953847bf64ad88f0be4dc416be.etc2.ctex"]
 
 [params]
 

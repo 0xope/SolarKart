@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://u47irhwt1e7b"
 path.s3tc="res://.godot/imported/chevron.png-6b85c52e7875a991e89ef10300b02ddb.s3tc.ctex"
+path.etc2="res://.godot/imported/chevron.png-6b85c52e7875a991e89ef10300b02ddb.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Frost/Textures/chevron.png"
-dest_files=["res://.godot/imported/chevron.png-6b85c52e7875a991e89ef10300b02ddb.s3tc.ctex"]
+dest_files=["res://.godot/imported/chevron.png-6b85c52e7875a991e89ef10300b02ddb.s3tc.ctex", "res://.godot/imported/chevron.png-6b85c52e7875a991e89ef10300b02ddb.etc2.ctex"]
 
 [params]
 

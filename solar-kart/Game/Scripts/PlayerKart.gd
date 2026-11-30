@@ -169,6 +169,7 @@ func _ready() -> void:
 	_ensure_drift_action()
 	GameSettings.ensure_loaded()
 	GameSettings.apply_scene(get_tree().root)
+	PerfGuard.attach(get_tree().current_scene)   # quality AUTO: keeps the FPS up
 
 ## Builds the kart the player equipped in the Garage: chassis, paint, trail, horn.
 ## Sand Hopper is a sidegrade (grippier and quicker off the line, lower top speed).
@@ -540,18 +541,32 @@ func _update_tire_effects(delta: float) -> void:
 		total_skid = maxf(total_skid, 0.6)   # ice spray + squeal while sliding
 	if total_skid > 0.45 or not _is_on_road:
 		_tire_smoke_timer += delta
-		if _tire_smoke_timer > 0.08:
+		if _tire_smoke_timer > (0.16 if GameSettings.level() == 0 else 0.08):
 			_tire_smoke_timer = 0.0
 			_spawn_wheel_dust()
 
+# Effect meshes shared by every puff / spark (they used to be rebuilt each time).
+static var _fx_puff: SphereMesh
+static var _fx_box: BoxMesh
+
+static func _fx_meshes() -> void:
+	if _fx_puff == null:
+		_fx_puff = SphereMesh.new()
+		_fx_puff.radius = 0.22
+		_fx_puff.height = 0.44
+		_fx_puff.radial_segments = 8       # tiny + fading: no need for a smooth sphere
+		_fx_puff.rings = 4
+		_fx_box = BoxMesh.new()
+		_fx_box.size = Vector3(0.14, 0.14, 0.14)
+
 func _spawn_wheel_dust() -> void:
+	_fx_meshes()
 	var rear_left := global_position - global_transform.basis.z * 1.3 - global_transform.basis.x * 0.8
 	var rear_right := global_position - global_transform.basis.z * 1.3 + global_transform.basis.x * 0.8
 	for pos in [rear_left, rear_right]:
 		var puff := MeshInstance3D.new()
-		var s := SphereMesh.new()
-		s.radius = 0.22
-		s.height = 0.44
+		var s := _fx_puff
+		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color(0.85, 0.82, 0.75, 0.45) if _is_on_road else Color(0.65, 0.50, 0.32, 0.6)
 		if _ice_amount() > 0.0 or track_grip < 0.95:
@@ -640,9 +655,11 @@ func _spawn_respawn_vfx(ground_pos: Vector3) -> void:
 	for i in range(12):
 		var angle := randf() * TAU
 		var offset := Vector3(cos(angle) * 1.0, 0.1, sin(angle) * 1.0)
+		_fx_meshes()
 		var spark := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(0.08, 0.08, 0.08)
+		var box := _fx_box
+		spark.scale = Vector3.ONE * 0.57          # 0.08 m
+		spark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var spark_mat := StandardMaterial3D.new()
 		spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		spark_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -825,9 +842,11 @@ func _spawn_drift_sparks() -> void:
 	var back := global_transform.basis.z * 1.5
 	var side := global_transform.basis.x * 0.8
 	for pos in [global_position + back + side, global_position + back - side]:
+		_fx_meshes()
 		var spark := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(0.14, 0.14, 0.14) * (1.0 + 0.35 * float(_drift_tier))
+		var box := _fx_box
+		spark.scale = Vector3.ONE * (1.0 + 0.35 * float(_drift_tier))
+		spark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

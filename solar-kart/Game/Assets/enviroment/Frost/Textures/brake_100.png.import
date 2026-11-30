@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://db3w2u08y7cvi"
 path.s3tc="res://.godot/imported/brake_100.png-904a4a81588d4540e7ed733ea96579a5.s3tc.ctex"
+path.etc2="res://.godot/imported/brake_100.png-904a4a81588d4540e7ed733ea96579a5.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Frost/Textures/brake_100.png"
-dest_files=["res://.godot/imported/brake_100.png-904a4a81588d4540e7ed733ea96579a5.s3tc.ctex"]
+dest_files=["res://.godot/imported/brake_100.png-904a4a81588d4540e7ed733ea96579a5.s3tc.ctex", "res://.godot/imported/brake_100.png-904a4a81588d4540e7ed733ea96579a5.etc2.ctex"]
 
 [params]
 

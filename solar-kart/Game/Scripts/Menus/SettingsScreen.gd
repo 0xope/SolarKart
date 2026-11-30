@@ -33,8 +33,8 @@ func _build() -> void:
 
 	UIKit.clear(%GraphicsRows)
 	_add(%GraphicsRows, "ico_eye", "PIXEL FILTER", "The retro pixel-art look", _toggle(GameSettings.pixel_filter, "pixel_filter"))
-	_add(%GraphicsRows, "ico_gauge", "QUALITY", "Lower runs smoother on older phones",
-		_segments(["LOW", "MED", "HIGH"], GameSettings.quality, "quality"))
+	_add(%GraphicsRows, "ico_gauge", "QUALITY", "AUTO adjusts to keep the game smooth",
+		_segments(["LOW", "MED", "HIGH", "AUTO"], GameSettings.quality, "quality"))
 	if GameSettings.is_desktop():
 		_add(%GraphicsRows, "ico_monitor", "FULLSCREEN", "Fill the whole screen", _toggle(GameSettings.fullscreen, "fullscreen"))
 		_add(%GraphicsRows, "ico_bars", "VSYNC", "Stops screen tearing", _toggle(GameSettings.vsync, "vsync"))
@@ -132,7 +132,9 @@ func _apply_setting(value: Variant, key: String) -> void:
 			GameSettings.vibration = GameSettings.rumble > 0
 			Haptics.play("test")              # feel the new strength right away
 			GameSettings.vibrate(0.6)
-		"quality": GameSettings.quality = int(value)
+		"quality":
+			GameSettings.quality = int(value)
+			GameSettings.auto_level = -1
 		"touch_controls": GameSettings.touch_controls = int(value)
 	sfx("click")
 	_changed()

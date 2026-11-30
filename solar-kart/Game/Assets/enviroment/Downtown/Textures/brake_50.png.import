@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1cfgs8jq5ud2"
 path.s3tc="res://.godot/imported/brake_50.png-fb2e00608ab0df95d34a0dcf71452f98.s3tc.ctex"
+path.etc2="res://.godot/imported/brake_50.png-fb2e00608ab0df95d34a0dcf71452f98.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Downtown/Textures/brake_50.png"
-dest_files=["res://.godot/imported/brake_50.png-fb2e00608ab0df95d34a0dcf71452f98.s3tc.ctex"]
+dest_files=["res://.godot/imported/brake_50.png-fb2e00608ab0df95d34a0dcf71452f98.s3tc.ctex", "res://.godot/imported/brake_50.png-fb2e00608ab0df95d34a0dcf71452f98.etc2.ctex"]
 
 [params]
 

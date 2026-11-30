@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bp014ob1ik8tl"
 path.s3tc="res://.godot/imported/verge.png-ebe8c65da7247dc779f1032fc917c83c.s3tc.ctex"
+path.etc2="res://.godot/imported/verge.png-ebe8c65da7247dc779f1032fc917c83c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Volcano/Textures/verge.png"
-dest_files=["res://.godot/imported/verge.png-ebe8c65da7247dc779f1032fc917c83c.s3tc.ctex"]
+dest_files=["res://.godot/imported/verge.png-ebe8c65da7247dc779f1032fc917c83c.s3tc.ctex", "res://.godot/imported/verge.png-ebe8c65da7247dc779f1032fc917c83c.etc2.ctex"]
 
 [params]
 

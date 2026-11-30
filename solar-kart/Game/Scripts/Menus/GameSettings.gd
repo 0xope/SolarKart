@@ -5,14 +5,25 @@ extends RefCounted
 ## Static so the race scripts can read them without an autoload.
 
 const SAVE_PATH := "user://settings.cfg"
-const QUALITY_SCALE := [0.6, 0.8, 1.0]   # LOW / MED / HIGH 3D render scale
+const QUALITY_SCALE := [0.6, 0.8, 1.0]   # LOW / MED / HIGH 3D render scale (no pixel filter)
+const AUTO := 3                           # quality = AUTO: PerfGuard picks LOW / MED / HIGH from the FPS
+# The pixel filter shrinks the picture to a 640x360 grid, so drawing the 3D
+# scene at full screen resolution first is wasted work. With the filter on we
+# render 3D at (360 x oversample) lines instead - same look, a fraction of the cost.
+const PIXEL_H := 360.0
+const PIXEL_OVERSAMPLE := [1.0, 1.35, 1.8]   # LOW / MED / HIGH
+const SHADOW_DIST := [60.0, 90.0, 160.0]
+const PARTICLES := [0.35, 0.6, 1.0]
 
 static var _loaded := false
 
 static var master_volume := 0.8     # 0..1
 static var menu_sounds := true
 static var pixel_filter := true
-static var quality := 2             # 0 low, 1 med, 2 high
+static var quality := AUTO          # 0 low, 1 med, 2 high, 3 auto
+static var auto_level := -1         # level AUTO is using right now (PerfGuard moves it)
+static var _scene_pixelated := false
+static var _resize_hooked := false
 static var fullscreen := true
 static var vsync := true
 static var camera_shake := true
@@ -60,7 +71,7 @@ static func reset_defaults() -> void:
 	master_volume = 0.8
 	menu_sounds = true
 	pixel_filter = true
-	quality = 2
+	quality = AUTO
 	fullscreen = true
 	vsync = true
 	camera_shake = true
@@ -84,15 +95,43 @@ static func apply_global() -> void:
 		if DisplayServer.window_get_mode() != mode:
 			DisplayServer.window_set_mode(mode)
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
-	var tree := Engine.get_main_loop() as SceneTree
-	if tree != null:
-		tree.root.scaling_3d_scale = QUALITY_SCALE[clampi(quality, 0, 2)]
+	apply_scale()
 
-## Per-scene settings: shows/hides every full-screen Pixelate post-process rect.
+## LOW / MED / HIGH actually in use (AUTO starts at MED in the browser / on phones).
+static func level() -> int:
+	if quality != AUTO:
+		return clampi(quality, 0, 2)
+	if auto_level < 0:
+		auto_level = 2 if is_desktop() else 1
+	return auto_level
+
+## 3D render scale for the current level, screen size and pixel filter.
+static func render_scale() -> float:
+	var q := level()
+	var tree := Engine.get_main_loop() as SceneTree
+	if pixel_filter and _scene_pixelated and tree != null:
+		var h := float(tree.root.size.y)
+		if h > 1.0:
+			return clampf(PIXEL_H * PIXEL_OVERSAMPLE[q] / h, 0.25, 1.0)
+	return QUALITY_SCALE[q]
+
+static func apply_scale() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	tree.root.scaling_3d_scale = render_scale()
+	if not _resize_hooked:                       # browser window resized -> recompute
+		_resize_hooked = true
+		tree.root.size_changed.connect(func(): apply_scale())
+
+## Per-scene settings: pixel filter on/off + quality (shadows, glow, particles).
 static func apply_scene(root: Node) -> void:
 	if root == null:
 		return
+	_scene_pixelated = false
 	_apply_pixel(root)
+	_apply_quality(root)
+	apply_scale()
 
 static func _apply_pixel(n: Node) -> void:
 	if n is CanvasItem:
@@ -100,8 +139,53 @@ static func _apply_pixel(n: Node) -> void:
 		if mat is ShaderMaterial and (mat as ShaderMaterial).shader != null \
 				and (mat as ShaderMaterial).shader.resource_path.ends_with("Pixelate.gdshader"):
 			(n as CanvasItem).visible = pixel_filter
+			_scene_pixelated = true
 	for c in n.get_children():
 		_apply_pixel(c)
+
+## Cheaper shadows / effects on lower levels. Original values are kept in
+## node meta, so this can run again whenever the level changes.
+static func _apply_quality(root: Node) -> void:
+	var q := level()
+	var web := OS.has_feature("web")
+	for n in root.find_children("*", "DirectionalLight3D", true, false):
+		var l := n as DirectionalLight3D
+		if not l.has_meta("q_shadow"):
+			l.set_meta("q_shadow", l.shadow_enabled)
+			l.set_meta("q_dist", l.directional_shadow_max_distance)
+		l.shadow_enabled = bool(l.get_meta("q_shadow")) and q >= 1
+		l.directional_shadow_max_distance = minf(float(l.get_meta("q_dist")), SHADOW_DIST[q])
+		# 4 shadow splits = the scene is drawn 4 extra times. 1 split is plenty here.
+		l.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q >= 2 and not web \
+			else DirectionalLight3D.SHADOW_ORTHOGONAL
+	for n in root.find_children("*", "OmniLight3D", true, false) + root.find_children("*", "SpotLight3D", true, false):
+		var l := n as Light3D
+		if not l.has_meta("q_shadow"):
+			l.set_meta("q_shadow", l.shadow_enabled)
+		l.shadow_enabled = bool(l.get_meta("q_shadow")) and q >= 2 and not web
+	for n in root.find_children("*", "WorldEnvironment", true, false):
+		var env := (n as WorldEnvironment).environment
+		if env == null:
+			continue
+		if not n.has_meta("q_glow"):
+			n.set_meta("q_glow", env.glow_enabled)
+		env.glow_enabled = bool(n.get_meta("q_glow")) and q >= 2
+		if q < 2 or web:
+			env.ssao_enabled = false
+			env.ssil_enabled = false
+			env.sdfgi_enabled = false
+			env.ssr_enabled = false
+			env.volumetric_fog_enabled = false
+	for n in root.find_children("*", "GPUParticles3D", true, false):
+		var p := n as GPUParticles3D
+		if not p.has_meta("q_amount"):
+			p.set_meta("q_amount", p.amount)
+		p.amount = maxi(1, int(float(int(p.get_meta("q_amount"))) * PARTICLES[q]))
+	for n in root.find_children("*", "CPUParticles3D", true, false):
+		var p := n as CPUParticles3D
+		if not p.has_meta("q_amount"):
+			p.set_meta("q_amount", p.amount)
+		p.amount = maxi(1, int(float(int(p.get_meta("q_amount"))) * PARTICLES[q]))
 
 static func show_touch_controls() -> bool:
 	match touch_controls:

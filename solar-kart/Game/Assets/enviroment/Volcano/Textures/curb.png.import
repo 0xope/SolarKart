@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpxx3x87cf30p"
 path.s3tc="res://.godot/imported/curb.png-e10bde73f1c065b3cece98aeb37b87fa.s3tc.ctex"
+path.etc2="res://.godot/imported/curb.png-e10bde73f1c065b3cece98aeb37b87fa.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Volcano/Textures/curb.png"
-dest_files=["res://.godot/imported/curb.png-e10bde73f1c065b3cece98aeb37b87fa.s3tc.ctex"]
+dest_files=["res://.godot/imported/curb.png-e10bde73f1c065b3cece98aeb37b87fa.s3tc.ctex", "res://.godot/imported/curb.png-e10bde73f1c065b3cece98aeb37b87fa.etc2.ctex"]
 
 [params]
 

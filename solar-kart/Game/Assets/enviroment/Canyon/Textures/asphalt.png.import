@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bydxwoofl4b2w"
 path.s3tc="res://.godot/imported/asphalt.png-89b82fb46965f53de473e46c04abf8c9.s3tc.ctex"
+path.etc2="res://.godot/imported/asphalt.png-89b82fb46965f53de473e46c04abf8c9.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Canyon/Textures/asphalt.png"
-dest_files=["res://.godot/imported/asphalt.png-89b82fb46965f53de473e46c04abf8c9.s3tc.ctex"]
+dest_files=["res://.godot/imported/asphalt.png-89b82fb46965f53de473e46c04abf8c9.s3tc.ctex", "res://.godot/imported/asphalt.png-89b82fb46965f53de473e46c04abf8c9.etc2.ctex"]
 
 [params]
 

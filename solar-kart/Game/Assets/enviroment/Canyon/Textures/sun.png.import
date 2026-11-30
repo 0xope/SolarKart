@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dyr8pxuik48gf"
 path.s3tc="res://.godot/imported/sun.png-da0ecc4c45185546e8b5f21f3aae2321.s3tc.ctex"
+path.etc2="res://.godot/imported/sun.png-da0ecc4c45185546e8b5f21f3aae2321.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Canyon/Textures/sun.png"
-dest_files=["res://.godot/imported/sun.png-da0ecc4c45185546e8b5f21f3aae2321.s3tc.ctex"]
+dest_files=["res://.godot/imported/sun.png-da0ecc4c45185546e8b5f21f3aae2321.s3tc.ctex", "res://.godot/imported/sun.png-da0ecc4c45185546e8b5f21f3aae2321.etc2.ctex"]
 
 [params]
 

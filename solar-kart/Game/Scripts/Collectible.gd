@@ -31,6 +31,13 @@ var _kart: Node3D
 var _flying := false
 var _fly_speed := 0.0
 var _respawn_left := 0.0
+var _find_cd := 0.0
+# Shared by every coin / nitro cell: one texture, one material per type, one
+# quad (instead of ~60 copies built one pixel at a time while the track loads).
+static var _halo_tex: Texture2D
+static var _halo_mats := {}
+static var _halo_quad: QuadMesh
+const FAR_SQ := 130.0 * 130.0      # further than this from the kart: skip the bob/spin animation
 
 func _ready() -> void:
 	add_to_group("collectible")
@@ -55,23 +62,28 @@ func _color() -> Color:
 
 func _build_halo() -> void:
 	# Soft glowing disc behind the item so it reads from far away.
-	var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
-	for y in 16:
-		for x in 16:
-			var d := Vector2(x - 7.5, y - 7.5).length() / 7.5
-			img.set_pixel(x, y, Color(1, 1, 1, clampf(1.0 - d, 0.0, 1.0) * 0.9))
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = ImageTexture.create_from_image(img)
-	mat.albedo_color = _color()
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	var quad := QuadMesh.new()
-	quad.size = Vector2(4.2, 4.2)
+	if _halo_tex == null:
+		var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+		for y in 16:
+			for x in 16:
+				var d := Vector2(x - 7.5, y - 7.5).length() / 7.5
+				img.set_pixel(x, y, Color(1, 1, 1, clampf(1.0 - d, 0.0, 1.0) * 0.9))
+		_halo_tex = ImageTexture.create_from_image(img)
+		_halo_quad = QuadMesh.new()
+		_halo_quad.size = Vector2(4.2, 4.2)
+	var mat: StandardMaterial3D = _halo_mats.get(int(collectible_type))
+	if mat == null:
+		mat = StandardMaterial3D.new()
+		mat.albedo_texture = _halo_tex
+		mat.albedo_color = _color()
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		_halo_mats[int(collectible_type)] = mat
 	_halo = MeshInstance3D.new()
-	_halo.mesh = quad
+	_halo.mesh = _halo_quad
 	_halo.material_override = mat
 	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_halo.position = Vector3(0, hover_height, 0)
@@ -87,7 +99,12 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	if _kart == null:
-		_kart = get_tree().root.find_child("PlayerKart", true, false) as Node3D
+		_find_cd -= delta                 # searching the whole tree is slow: once a second at most
+		if _find_cd <= 0.0:
+			_find_cd = 1.0
+			_kart = get_tree().root.find_child("PlayerKart", true, false) as Node3D
+	if not _flying and _kart != null and _kart.global_position.distance_squared_to(global_position) > FAR_SQ:
+		return                            # far away: nobody can see it bob, skip the work
 
 	if not _flying:
 		_visual.position.y = hover_height + sin(_time * float_speed) * float_height

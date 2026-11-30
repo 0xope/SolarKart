@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://8bitrg3u1wup"
 path.s3tc="res://.godot/imported/verge.png-b33d88d9f4fd455760b760112cdaa06a.s3tc.ctex"
+path.etc2="res://.godot/imported/verge.png-b33d88d9f4fd455760b760112cdaa06a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Canyon/Textures/verge.png"
-dest_files=["res://.godot/imported/verge.png-b33d88d9f4fd455760b760112cdaa06a.s3tc.ctex"]
+dest_files=["res://.godot/imported/verge.png-b33d88d9f4fd455760b760112cdaa06a.s3tc.ctex", "res://.godot/imported/verge.png-b33d88d9f4fd455760b760112cdaa06a.etc2.ctex"]
 
 [params]
 

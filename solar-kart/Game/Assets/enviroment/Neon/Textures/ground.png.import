@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvxr22ailar33"
 path.s3tc="res://.godot/imported/ground.png-9bb8dd53493f74bdfe16ae04b68365d5.s3tc.ctex"
+path.etc2="res://.godot/imported/ground.png-9bb8dd53493f74bdfe16ae04b68365d5.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Game/Assets/enviroment/Neon/Textures/ground.png"
-dest_files=["res://.godot/imported/ground.png-9bb8dd53493f74bdfe16ae04b68365d5.s3tc.ctex"]
+dest_files=["res://.godot/imported/ground.png-9bb8dd53493f74bdfe16ae04b68365d5.s3tc.ctex", "res://.godot/imported/ground.png-9bb8dd53493f74bdfe16ae04b68365d5.etc2.ctex"]
 
 [params]
 
