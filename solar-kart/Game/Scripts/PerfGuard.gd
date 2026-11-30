@@ -5,6 +5,10 @@ extends Node
 ## GameSettings.auto_level between LOW / MED / HIGH so the game stays smooth.
 ## Drops a level after ~4 s below 45 FPS. Raises a level after ~16 s above
 ## 57 FPS, but never again after it had to drop (no flickering back and forth).
+##
+## F3 (or starting the game with -- --perf) shows a performance overlay:
+## CPU / physics / GPU time per frame, draw calls, render scale, renderer, GPU.
+## Whichever time is biggest is what makes the game slow.
 
 const CHECK := 2.0                 # seconds per FPS sample
 const LOW_FPS := 45.0
@@ -16,6 +20,8 @@ var _low := 0
 var _high := 0
 var _cool := 6.0                   # ignore the first seconds (loading, first shader compiles)
 var _dropped := false
+var _overlay: Label
+var _ov_t := 0.0
 
 ## Adds one guard to the running scene (safe to call more than once).
 static func attach(scene: Node) -> void:
@@ -26,7 +32,61 @@ static func attach(scene: Node) -> void:
 	g.process_mode = Node.PROCESS_MODE_ALWAYS
 	scene.add_child.call_deferred(g)
 
+func _ready() -> void:
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	if "--perf" in OS.get_cmdline_user_args():
+		_toggle_overlay()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_F3:
+		_toggle_overlay()
+
+func _toggle_overlay() -> void:
+	if _overlay != null:
+		_overlay.get_parent().queue_free()
+		_overlay = null
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	add_child(layer)
+	_overlay = Label.new()
+	_overlay.position = Vector2(24, 200)
+	_overlay.add_theme_font_size_override("font_size", 20)
+	_overlay.add_theme_color_override("font_color", Color("7dff7a"))
+	_overlay.add_theme_color_override("font_outline_color", Color.BLACK)
+	_overlay.add_theme_constant_override("outline_size", 6)
+	layer.add_child(_overlay)
+
+func _update_overlay(delta: float) -> void:
+	_ov_t += delta
+	if _overlay == null or _ov_t < 0.5:
+		return
+	_ov_t = 0.0
+	var rid := get_viewport().get_viewport_rid()
+	var cpu_ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	var phys_ms := Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+	var rcpu_ms := RenderingServer.viewport_get_measured_render_time_cpu(rid)
+	var gpu_ms := RenderingServer.viewport_get_measured_render_time_gpu(rid)
+	var worst := maxf(maxf(cpu_ms + phys_ms, rcpu_ms), gpu_ms)
+	var verdict := "GPU (graphics card)" if worst == gpu_ms else ("RENDER CPU" if worst == rcpu_ms else "GAME CPU (scripts / physics)")
+	_overlay.text = "\n".join([
+		"FPS %d   (F3 to hide)" % Engine.get_frames_per_second(),
+		"SCRIPTS %.1f ms   PHYSICS %.1f ms" % [cpu_ms, phys_ms],
+		"RENDER CPU %.1f ms   GPU %.1f ms" % [rcpu_ms, gpu_ms],
+		"SLOWEST: " + verdict,
+		"DRAW CALLS %d   OBJECTS %d   TRIANGLES %dk" % [
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0)],
+		"NODES %d   PHYSICS STEPS/FRAME MAX %d" % [Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Engine.max_physics_steps_per_frame],
+		"QUALITY %s%s   3D SCALE %.2f   SCREEN %dx%d" % [["LOW", "MED", "HIGH"][GameSettings.level()],
+			" (AUTO)" if GameSettings.quality == GameSettings.AUTO else "", get_tree().root.scaling_3d_scale,
+			get_tree().root.size.x, get_tree().root.size.y],
+		"%s  |  %s" % [RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name()],
+	])
+
 func _process(delta: float) -> void:
+	_update_overlay(delta)
 	if GameSettings.quality != GameSettings.AUTO:
 		return
 	if _cool > 0.0:
