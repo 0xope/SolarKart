@@ -4,7 +4,9 @@ extends Node
 ## Lives inside the track scene (added by RaceManager when GameSession.online).
 ## Puts you on your grid slot, shows the other players' karts, sends your state
 ## 20x a second, holds the countdown until the server's start time, and shows
-## the server's final result.
+## the server's final result. Also handles leaving: other players leaving
+## (their kart vanishes + a notice) and us losing the connection (a panel
+## with a way back to the online menu).
 
 var _rm: RaceManager
 var _kart: Node3D
@@ -17,6 +19,9 @@ var _stats: Label
 var _snaps := 0
 var _old_steps := 8
 var _stat_t := 0.0
+var _say_left := 0.0               # seconds until the notice clears (0 = stays)
+var _alone := false
+var _lost_panel: Control
 
 func setup(rm: RaceManager, kart: Node3D) -> void:
 	_rm = rm
@@ -38,7 +43,7 @@ func setup(rm: RaceManager, kart: Node3D) -> void:
 	# Same GO moment for everyone: the server fixed it at "start" + START_DELAY.
 	var left := float(_net.go_at_ms - Time.get_ticks_msec()) / 1000.0
 	_rm.release_start(maxf(left, 0.7))
-	_say("ONLINE RACE  |  %d PLAYERS" % (_remotes.size() + 1))
+	_say("ONLINE RACE  |  %d PLAYERS" % (_remotes.size() + 1), 6.0)
 
 func _exit_tree() -> void:
 	Engine.max_physics_steps_per_frame = _old_steps
@@ -95,16 +100,66 @@ func _on_msg(msg: Dictionary) -> void:
 				rk.push(rt, Vector3(float(row[1]), float(row[2]), float(row[3])), float(row[4]))
 		"left":
 			_remove_remote(int(msg.get("id", -1)))
+			_on_player_left(String(msg.get("name", "A PLAYER")), String(msg.get("why", "left")))
 		"fin":
 			_rm.on_server_fin(float(msg.get("grace", 0.0)))
 			if int(msg.get("id", -1)) != _net.my_id:
-				_say("%s FINISHED %s" % [String(msg.get("name", "?")), _ordinal(int(msg.get("place", 0)))])
+				_say("%s FINISHED %s" % [String(msg.get("name", "?")), _ordinal(int(msg.get("place", 0)))], 4.0)
 		"result":
 			_rm.set_server_result(msg.get("order", []), _net.my_id)
+			_alone = false
 			_say("")
 
-func _on_closed(reason: String) -> void:
-	_say(reason.to_upper())
+func _on_player_left(who: String, why: String) -> void:
+	if _rm.server_state == "official":
+		return
+	var verb := "LOST CONNECTION" if why == "timed out" or why == "disconnected" else "LEFT THE RACE"
+	if _remotes.is_empty() and not _alone and _rm.server_state == "":
+		_alone = true
+		_say("%s %s\nEVERYONE ELSE LEFT  •  FINISH THE RACE TO WIN" % [who, verb])
+	else:
+		_say("%s %s" % [who, verb], 4.0)
+
+## We lost the server. If the official result is already in, nothing is lost.
+func _on_closed(_reason: String) -> void:
+	if _rm.server_state == "official":
+		return
+	_rm.on_connection_lost()
+	_say("")
+	_show_lost_panel()
+
+func _show_lost_panel() -> void:
+	if _lost_panel != null:
+		return
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_layer.add_child(dim)
+	_lost_panel = dim
+	var card := UIKit.panel()
+	card.custom_minimum_size = Vector2(760, 0)
+	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	dim.add_child(card)
+	var col := UIKit.vbox(16)
+	card.add_child(col)
+	col.add_child(UIKit.label("CONNECTION LOST", 48, &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var b := UIKit.body("We lost the connection to the match server, so this race can't be counted. "
+		+ "The other players' race goes on without you.", 24)
+	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(b)
+	var back := UIKit.button("BACK TO ONLINE MENU", &"GoldButton", "ico_back", 30)
+	back.custom_minimum_size = Vector2(0, 84)
+	back.pressed.connect(_back_to_menu)
+	col.add_child(back)
+	back.grab_focus.call_deferred()
+
+func _back_to_menu() -> void:
+	GameSession.menu_start = "online"
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	get_tree().change_scene_to_file("res://Game/Scenes/Menus/MenuFlow.tscn")
 
 # --- little on-screen text (full UI comes in phase 2) -----------------------------
 
@@ -159,6 +214,10 @@ func _apply_perf() -> void:
 
 ## FPS + server updates per second, so a slow window is easy to spot.
 func _process(delta: float) -> void:
+	if _say_left > 0.0:
+		_say_left -= delta
+		if _say_left <= 0.0:
+			_say("EVERYONE ELSE LEFT  •  FINISH THE RACE TO WIN" if _alone and _rm.server_state == "" else "")
 	if _stats == null:
 		return
 	_stat_t += delta
@@ -171,7 +230,9 @@ func _process(delta: float) -> void:
 	_stats.text = "FPS %d  |  SERVER %d/s  |  %s" % [fps, roundi(ups), PadSlot.label()]
 	_stats.add_theme_color_override("font_color", Color("7dff7a") if fps >= 50 and ups >= 15 else Color("ff6b6b"))
 
-func _say(text: String) -> void:
+## Notice under the stats line. `secs` > 0 clears it after that long.
+func _say(text: String, secs := 0.0) -> void:
+	_say_left = secs
 	if _label != null:
 		_label.text = text
 

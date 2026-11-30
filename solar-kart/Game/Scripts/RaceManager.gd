@@ -697,8 +697,15 @@ func set_server_result(order: Array, my_id: int) -> void:
 	total_racers = maxi(order.size(), 1)
 	placement_changed.emit(player_place, total_racers)
 
+## Our connection to the server dropped before the official result arrived.
+func on_connection_lost() -> void:
+	if server_state != "official":
+		server_state = "lost"
+
 ## Text for the finish screen while online.
 func online_status_text() -> String:
+	if server_state == "lost":
+		return "CONNECTION LOST  -  THIS RACE IS NOT COUNTED"
 	if server_state == "official":
 		return "OFFICIAL RESULT  -  YOUR RACE IS UNDER REVIEW" if server_review else "OFFICIAL RESULT"
 	var left := float(server_eta_ms - Time.get_ticks_msec()) / 1000.0

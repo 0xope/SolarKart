@@ -31,6 +31,14 @@ var starts_in := -1.0              # lobby countdown (seconds, -1 = waiting for 
 var go_at_ms := 0                  # local clock time when controls switch on (set by "start")
 var started := false
 var last_result: Array = []
+# Lobby vote (what the server last told us)
+var track_votes := {}              # "track index" -> votes
+var lap_votes := {}                # "laps" -> votes
+var tracks_ok: Array = []          # track indices this server can run
+# My own vote, kept between matches. -1 / 0 = no preference.
+var my_vote_track := -1
+var my_vote_laps := 0
+var _ping_acc := 0.0
 
 var _ws: WebSocketPeer
 var _opened := false
@@ -44,10 +52,26 @@ var _hello_name := "RACER"
 func is_open() -> bool:
 	return _ws != null and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN and _opened
 
+## Accepts a few common typos/variants (https://, http://, or no scheme at all)
+## and corrects them to ws:// or wss://, since a wrong scheme otherwise fails silently.
+static func _fix_scheme(raw: String) -> String:
+	var url := raw.strip_edges()
+	if url.begins_with("wss://") or url.begins_with("ws://"):
+		return url
+	if url.begins_with("https://"):
+		return "wss://" + url.substr(8)
+	if url.begins_with("http://"):
+		return "ws://" + url.substr(7)
+	if url == "":
+		return url
+	# No scheme given (e.g. "solar-kart-server.onrender.com") -> assume secure hosted server.
+	return "wss://" + url
+
 func join(url: String, player_name: String, ticket := "") -> Error:
 	leave()
 	_hello_name = NetProto.clean_name(player_name)
 	my_name = _hello_name
+	url = _fix_scheme(url)
 	_url = url
 	_ws = WebSocketPeer.new()
 	var err := _ws.connect_to_url(url)
@@ -81,6 +105,13 @@ func leave() -> void:
 	players = []
 	starts_in = -1.0
 	started = false
+
+## Pick a track (index into NetProto.TRACK_SCENES, -1 = any) and laps (0 = any).
+func send_vote(track_idx: int, lap_count: int) -> void:
+	my_vote_track = track_idx
+	my_vote_laps = lap_count
+	if is_open():
+		_ws.send_text(NetProto.encode({"t": "vote", "track": track_idx, "laps": lap_count}))
 
 func send_state(pos: Vector3, yaw: float, speed: float) -> void:
 	if not is_open():
@@ -118,6 +149,10 @@ func _process(delta: float) -> void:
 				_ws.send_text(NetProto.encode({"t": "hello", "ver": NetProto.VERSION,
 					"name": _hello_name, "ticket": _ticket}))
 				connected.emit()
+			_ping_acc += delta
+			if _ping_acc >= NetProto.PING_EVERY:
+				_ping_acc = 0.0
+				_ws.send_text(NetProto.encode({"t": "ping"}))   # tells the server we're still here
 			while _ws != null and _ws.get_available_packet_count() > 0:
 				var msg := NetProto.decode(_ws.get_packet().get_string_from_utf8())
 				if not msg.is_empty():
@@ -149,10 +184,20 @@ func _handle(msg: Dictionary) -> void:
 			laps = int(msg.get("laps", 3))
 			min_players = int(msg.get("min", 2))
 			players = msg.get("players", [])
+			tracks_ok = _ints(msg.get("tracks", []))
+			track_votes = {}
+			lap_votes = {}
+			if my_vote_track >= 0 or my_vote_laps > 0:
+				send_vote(my_vote_track, my_vote_laps)   # re-send my pick for this match
 		"lobby":
 			players = msg.get("players", [])
 			starts_in = float(msg.get("starts_in", -1.0))
 			min_players = int(msg.get("min", min_players))
+			track = String(msg.get("track", track))
+			laps = int(msg.get("laps", laps))
+			track_votes = msg.get("track_votes", {})
+			lap_votes = msg.get("lap_votes", {})
+			tracks_ok = _ints(msg.get("tracks", tracks_ok))
 		"start":
 			players = msg.get("players", [])
 			track = String(msg.get("track", track))
@@ -161,3 +206,10 @@ func _handle(msg: Dictionary) -> void:
 			started = true
 		"result":
 			last_result = msg.get("order", [])
+
+static func _ints(a: Variant) -> Array:
+	var out: Array = []
+	if a is Array:
+		for v in a:
+			out.append(int(v))
+	return out

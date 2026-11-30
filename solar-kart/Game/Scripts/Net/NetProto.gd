@@ -3,16 +3,16 @@ extends RefCounted
 
 ## Shared constants + helpers for the online race protocol (client AND server).
 ## Messages are small JSON text frames over a WebSocket. Each has a "t" (type):
-##   client -> server: hello, s (state), bye
-##   server -> client: welcome, lobby, start, snap, left, result, busy
+##   client -> server: hello, s (state), vote, ping, bye
+##   server -> client: welcome, lobby, start, snap, fin, left, result, busy
 
-const VERSION := 2
+const VERSION := 3
 const MAX_PLAYERS := 6
 const MIN_PLAYERS := 2
 const DEFAULT_PORT := 9080
 const DEFAULT_URL := "ws://127.0.0.1:9080"
 ## Your hosted test server, e.g. "wss://solar-kart-server.onrender.com". Empty = local only.
-const PUBLIC_URL := ""
+const PUBLIC_URL := "wss://solar-kart-server.onrender.com"
 const TRACK_DATA_DIR := "res://Game/Data/Tracks/"
 const TRACK_SCENES := [
 	"res://Game/Scenes/TropicalTrack.tscn",
@@ -27,7 +27,13 @@ const START_DELAY := 10.0
 const MAX_SPEED := 62.0             # m/s along the track
 const SPEED_SLACK := 15.0           # metres of tolerance per update (lag, respawn snap)
 const SECTORS := 16                 # a lap only counts if every section was driven
-const ROAD_MARGIN := 14.0           # metres beyond the road edge still treated as 'on track'          # seconds from "start" message to controls-on
+const ROAD_MARGIN := 14.0           # metres beyond the road edge still treated as 'on track'
+# Lobby vote: every player picks a track and a lap count; most votes wins.
+const LAP_OPTIONS := [1, 3, 5]
+const DEFAULT_LAPS := 3
+# Leaving: a player the server hears nothing from for this long is dropped.
+const IDLE_TIMEOUT := 25.0          # seconds
+const PING_EVERY := 5.0             # client keep-alive while waiting in the lobby
 const FINISH_GRACE := 25.0         # after the first finisher, others get this long
 const MAX_NAME := 12
 
@@ -53,3 +59,12 @@ static func clean_name(raw: String) -> String:
 			break
 	out = out.strip_edges()
 	return out if out != "" else "RACER"
+
+## "res://Game/Scenes/CanyonTrack.tscn" -> "canyon"
+static func track_key(path: String) -> String:
+	return path.get_file().get_basename().to_lower().replace("track", "")
+
+## "res://Game/Scenes/CanyonTrack.tscn" -> "CANYON CIRCUIT"
+static func track_title(path: String) -> String:
+	var k := track_key(path)
+	return k.to_upper() + " CIRCUIT" if k != "" else "TRACK"
