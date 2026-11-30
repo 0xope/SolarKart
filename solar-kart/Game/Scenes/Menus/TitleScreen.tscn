@@ -1,0 +1,304 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Game/UI/SolarKartTheme.tres" id="1"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/TitleScreen.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_helmet.png" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Assets/GUI/Components/Logo.png" id="4"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_coin.png" id="5"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_plus.png" id="6"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_gem.png" id="7"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_flag.png" id="8"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_trophy.png" id="9"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_kart.png" id="10"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_bag.png" id="11"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_wallet.png" id="12"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_book.png" id="13"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_gear.png" id="14"]
+
+
+[node name="Title" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 1
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="Profile" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 36.0
+offset_top = 28.0
+offset_right = 500.0
+offset_bottom = 128.0
+theme_type_variation = &"Pill"
+
+[node name="Row" type="HBoxContainer" parent="Profile"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Avatar" type="PanelContainer" parent="Profile/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(84, 84)
+
+[node name="Helmet" type="TextureRect" parent="Profile/Row/Avatar"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 64)
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Names" type="VBoxContainer" parent="Profile/Row"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="PlayerName" type="Label" parent="Profile/Row/Names"]
+layout_mode = 2
+text = "PLAYER123"
+theme_override_font_sizes/font_size = 34
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="Rank" type="Label" parent="Profile/Row/Names"]
+layout_mode = 2
+text = "RACER"
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 24
+vertical_alignment = 1
+
+[node name="ProfileButton" type="Button" parent="Profile"]
+layout_mode = 2
+flat = true
+tooltip_text = "Profile"
+unique_name_in_owner = true
+
+[node name="Logo" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -390.0
+offset_top = 4.0
+offset_right = 390.0
+offset_bottom = 330.0
+texture_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Currencies" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -780.0
+offset_top = 30.0
+offset_right = -36.0
+offset_bottom = 116.0
+alignment = 2
+theme_override_constants/separation = 20
+
+[node name="Coins" type="PanelContainer" parent="Currencies"]
+layout_mode = 2
+custom_minimum_size = Vector2(330, 0)
+theme_type_variation = &"Pill"
+
+[node name="Row" type="HBoxContainer" parent="Currencies/Coins"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Currencies/Coins/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 60)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Value" type="Label" parent="Currencies/Coins/Row"]
+layout_mode = 2
+text = "1,250"
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 2
+vertical_alignment = 1
+size_flags_horizontal = 3
+
+[node name="CoinPlus" type="Button" parent="Currencies/Coins/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(62, 62)
+theme_type_variation = &"GreenButton"
+icon = ExtResource("6")
+icon_alignment = 1
+expand_icon = true
+size_flags_vertical = 4
+unique_name_in_owner = true
+
+[node name="Gems" type="PanelContainer" parent="Currencies"]
+layout_mode = 2
+custom_minimum_size = Vector2(330, 0)
+theme_type_variation = &"Pill"
+
+[node name="Row" type="HBoxContainer" parent="Currencies/Gems"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Currencies/Gems/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 60)
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Value" type="Label" parent="Currencies/Gems/Row"]
+layout_mode = 2
+text = "50"
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 2
+vertical_alignment = 1
+size_flags_horizontal = 3
+
+[node name="GemPlus" type="Button" parent="Currencies/Gems/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(62, 62)
+theme_type_variation = &"GreenButton"
+icon = ExtResource("6")
+icon_alignment = 1
+expand_icon = true
+size_flags_vertical = 4
+unique_name_in_owner = true
+
+[node name="PlayButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -430.0
+offset_top = 540.0
+offset_right = 430.0
+offset_bottom = 684.0
+theme_type_variation = &"GoldButton"
+theme_override_font_sizes/font_size = 72
+text = "PLAY  >>"
+icon = ExtResource("8")
+unique_name_in_owner = true
+
+[node name="Grid" type="GridContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -574.0
+offset_top = 712.0
+offset_right = 574.0
+offset_bottom = 990.0
+columns = 2
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 16
+
+[node name="LeaderboardButton" type="Button" parent="Grid"]
+layout_mode = 2
+custom_minimum_size = Vector2(560, 78)
+size_flags_horizontal = 3
+text = "LEADERBOARD"
+icon = ExtResource("9")
+unique_name_in_owner = true
+
+[node name="GarageButton" type="Button" parent="Grid"]
+layout_mode = 2
+custom_minimum_size = Vector2(560, 78)
+size_flags_horizontal = 3
+text = "GARAGE"
+icon = ExtResource("10")
+unique_name_in_owner = true
+
+[node name="ShopButton" type="Button" parent="Grid"]
+layout_mode = 2
+custom_minimum_size = Vector2(560, 78)
+size_flags_horizontal = 3
+text = "SHOP"
+icon = ExtResource("11")
+unique_name_in_owner = true
+
+[node name="WalletButton" type="Button" parent="Grid"]
+layout_mode = 2
+custom_minimum_size = Vector2(560, 78)
+size_flags_horizontal = 3
+text = "WALLET"
+icon = ExtResource("12")
+unique_name_in_owner = true
+
+[node name="HowToPlayButton" type="Button" parent="Grid"]
+layout_mode = 2
+custom_minimum_size = Vector2(560, 78)
+size_flags_horizontal = 3
+text = "HOW TO PLAY"
+icon = ExtResource("13")
+unique_name_in_owner = true
+
+[node name="SettingsButton" type="Button" parent="Grid"]
+layout_mode = 2
+custom_minimum_size = Vector2(560, 78)
+size_flags_horizontal = 3
+text = "SETTINGS"
+icon = ExtResource("14")
+unique_name_in_owner = true
+
+[node name="Ticker" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = -78.0
+offset_right = 420.0
+offset_bottom = -14.0
+theme_type_variation = &"Pill"
+
+[node name="Row" type="HBoxContainer" parent="Ticker"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 24
+
+[node name="FlagL" type="TextureRect" parent="Ticker/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="Label" parent="Ticker/Row"]
+layout_mode = 2
+text = "RACE  •  COMPETE  •  EARN"
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+
+[node name="FlagR" type="TextureRect" parent="Ticker/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+flip_h = true

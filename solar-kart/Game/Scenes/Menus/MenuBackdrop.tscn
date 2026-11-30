@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Scripts/TropicalWorld.gd" id="1"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/MenuCamera.gd" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Assets/kart/Cars/RedFury/RedFury_godot_-z.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Assets/kart/Cars/SandHopper/SandHopper_godot_-z.glb" id="4"]
+[ext_resource type="Shader" path="res://Game/Shaders/Pixelate.gdshader" id="5"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.16, 0.42, 0.9, 1)
+sky_horizon_color = Color(0.8, 0.87, 0.97, 1)
+ground_bottom_color = Color(0.4, 0.55, 0.36, 1)
+ground_horizon_color = Color(0.8, 0.87, 0.97, 1)
+sun_angle_max = 30.0
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_color = Color(0.78, 0.87, 0.96, 1)
+ambient_light_energy = 0.85
+tonemap_mode = 2
+glow_enabled = false
+fog_enabled = true
+fog_light_color = Color(0.8, 0.87, 0.97, 1)
+fog_density = 0.0009
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="Pixel"]
+shader = ExtResource("5")
+shader_parameter/target_width = 640.0
+shader_parameter/target_height = 360.0
+shader_parameter/color_levels = 32.0
+shader_parameter/saturation = 1.15
+shader_parameter/contrast = 1.06
+shader_parameter/dither_strength = 0.25
+shader_parameter/outline_threshold = 0.22
+shader_parameter/outline_strength = 0.22
+
+[node name="MenuBackdrop" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.825336, 0.399262, -0.399263, 0, 0.707107, 0.707107, 0.564643, -0.5836, 0.583601, 0, 20, 0)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.35
+shadow_enabled = true
+directional_shadow_max_distance = 300.0
+
+[node name="KartRing" type="Node3D" parent="."]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="TropicalWorld" type="Node3D" parent="."]
+script = ExtResource("1")
+world_scale = 3.0
+spawn_collectibles = false
+
+[node name="HeroKart" parent="." instance=ExtResource("3")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 18, 0, -1)
+
+[node name="RivalKart" parent="." instance=ExtResource("4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6, 0, 5.5)
+
+[node name="MenuCamera" type="Camera3D" parent="."]
+fov = 60.0
+script = ExtResource("2")
+
+[node name="PixelPost" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="PixelRect" type="ColorRect" parent="PixelPost"]
+material = SubResource("Pixel")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

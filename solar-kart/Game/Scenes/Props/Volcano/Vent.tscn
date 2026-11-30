@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Volcano/Materials/mat_struct_a.tres" id="1"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Volcano/Materials/mat_struct_b.tres" id="2"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Volcano/Materials/mat_struct_c.tres" id="3"]
+
+[sub_resource type="CylinderMesh" id="Mound"]
+top_radius = 1.2
+bottom_radius = 4.5
+height = 3.2
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Glow"]
+top_radius = 0.9
+bottom_radius = 1.2
+height = 0.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="PrismMesh" id="Shard"]
+size = Vector3(1.4, 2.6, 1.2)
+
+[node name="Vent" type="Node3D"]
+
+[node name="Mound" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("Mound")
+material_override = ExtResource("1")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.25, 0)
+mesh = SubResource("Glow")
+material_override = ExtResource("3")
+
+[node name="ShardA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8253, 0, 0.5646, 0, 1, 0, -0.5646, 0, 0.8253, 3.2, 1.3, 1)
+mesh = SubResource("Shard")
+material_override = ExtResource("2")
+
+[node name="ShardB" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.4708, 0, 0.6468, 0, 0.8, 0, -0.6468, 0, -0.4708, -2.8, 1, -1.6)
+mesh = SubResource("Shard")
+material_override = ExtResource("2")

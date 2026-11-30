@@ -1,0 +1,12 @@
+# Render Blueprint: Dashboard > New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: solar-kart-server
+    runtime: docker
+    plan: free
+    region: frankfurt          # closest Render region to West Africa
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SERVER_ARGS
+        value: --min=2 --wait=20 --track=rotate

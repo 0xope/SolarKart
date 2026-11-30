@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Volcano/Materials/mat_rock.tres" id="1"]
+
+[sub_resource type="QuadMesh" id="Quad"]
+size = Vector2(4.5, 3)
+center_offset = Vector3(0, 1.5, 0)
+
+[node name="Rock" type="Node3D"]
+
+[node name="Sprite" type="MeshInstance3D" parent="."]
+mesh = SubResource("Quad")
+material_override = ExtResource("1")
+cast_shadow = 0
+visibility_range_end = 700.0

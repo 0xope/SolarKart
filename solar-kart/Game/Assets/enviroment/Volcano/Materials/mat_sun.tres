@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Game/Assets/enviroment/Volcano/Textures/sun.png" id="1"]
+
+[resource]
+transparency = 2
+alpha_scissor_threshold = 0.5
+shading_mode = 0
+cull_mode = 2
+billboard_mode = 1
+albedo_texture = ExtResource("1")
+texture_filter = 0
+disable_fog = true

@@ -1,0 +1,141 @@
+[gd_scene format=3 uid="uid://nmrhhyg5bwu7"]
+
+[ext_resource type="PackedScene" uid="uid://b114puio3c01h" path="res://Game/Assets/enviroment/Tracks/KartRing/KartRing.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/PlayerKart.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/ThirdPersonCamera.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Scripts/ArcadeAudio.gd" id="4"]
+[ext_resource type="Script" path="res://Game/Scripts/RaceManager.gd" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/RaceHUD.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/BotKart.tscn" id="7"]
+[ext_resource type="Shader" path="res://Game/Shaders/Pixelate.gdshader" id="8"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/Collectibles/SolarCoin.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/Collectibles/NitroCell.tscn" id="10"]
+[ext_resource type="PackedScene" uid="uid://bsaylc22su6i5" path="res://Game/Assets/enviroment/Props/3D/CheckeredFlag.glb" id="11"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
+sky_top_color = Color(0.17, 0.45, 0.92, 1)
+sky_horizon_color = Color(0.86, 0.92, 0.99, 1)
+ground_bottom_color = Color(0.22, 0.4, 0.3, 1)
+ground_horizon_color = Color(0.55, 0.68, 0.6, 1)
+sun_angle_max = 32.0
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("ProceduralSkyMaterial_1")
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_color = Color(0.75, 0.85, 0.95, 1)
+ambient_light_energy = 0.8
+tonemap_mode = 2
+glow_enabled = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pixel"]
+shader = ExtResource("8")
+shader_parameter/target_width = 384.0
+shader_parameter/target_height = 216.0
+shader_parameter/color_levels = 22.0
+shader_parameter/saturation = 1.14
+shader_parameter/contrast = 1.06
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_flagpole"]
+size = Vector3(0.15, 3.0, 0.15)
+
+[node name="TestMatch" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.825336, 0.399262, -0.399263, 0, 0.707107, 0.707107, 0.564643, -0.5836, 0.583601, 0, 20, 0)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.35
+shadow_enabled = true
+directional_shadow_max_distance = 300.0
+
+[node name="ArcadeAudio" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="RaceManager" type="Node" parent="."]
+script = ExtResource("5")
+road_reference_path = NodePath("../KartRing")
+enable_bots = true
+
+[node name="RaceHUD" parent="." instance=ExtResource("6")]
+
+[node name="KartRing" parent="." instance=ExtResource("1")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="PlayerKart" parent="." instance=ExtResource("2")]
+transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, -24.2, 0, -4.9)
+road_reference_path = NodePath("../KartRing")
+
+[node name="ThirdPersonCamera" parent="." instance=ExtResource("3")]
+target_path = NodePath("../PlayerKart")
+
+[node name="Bots" type="Node3D" parent="."]
+
+[node name="Bot1" parent="Bots" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.55, 0, 7.65)
+grid_slot = 1
+
+[node name="Bot2" parent="Bots" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.78, 0, -3.12)
+grid_slot = 2
+
+[node name="Bot3" parent="Bots" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.27, 0, 11.4)
+grid_slot = 3
+
+[node name="PixelPost" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="PixelRect" type="ColorRect" parent="PixelPost"]
+material = SubResource("ShaderMaterial_pixel")
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CheckeredFlag_Left" parent="." instance=ExtResource("11")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, -13.5)
+
+[node name="FlagBodyL" type="StaticBody3D" parent="CheckeredFlag_Left"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CheckeredFlag_Left/FlagBodyL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_flagpole")
+
+[node name="CheckeredFlag_Right" parent="." instance=ExtResource("11")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 13.5)
+
+[node name="FlagBodyR" type="StaticBody3D" parent="CheckeredFlag_Right"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CheckeredFlag_Right/FlagBodyR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_flagpole")
+
+[node name="Collectibles" type="Node3D" parent="."]
+
+[node name="SolarCoin_1" parent="Collectibles" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, -2.5)
+
+[node name="SolarCoin_2" parent="Collectibles" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 0, -2.5)
+
+[node name="SolarCoin_3" parent="Collectibles" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, 0, -1.0)
+
+[node name="NitroCell_1" parent="Collectibles" instance=ExtResource("10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 130, 0, 2.0)
+
+[node name="SolarCoin_4" parent="Collectibles" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 205, 0, 18.0)
+
+[node name="SolarCoin_5" parent="Collectibles" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 0, 235)
+
+[node name="NitroCell_2" parent="Collectibles" instance=ExtResource("10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 395)

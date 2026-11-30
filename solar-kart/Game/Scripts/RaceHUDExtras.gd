@@ -1,0 +1,704 @@
+class_name RaceHUDExtras
+extends CanvasLayer
+
+## Main race HUD (built in code). Replaces the old art panels with a clean,
+## animated arcade HUD and keeps the old HUD only for pause / finish / respawn
+## / out-of-bounds screens.
+##   Top-left : lap + race time + last lap, standings below
+##   Top-right: coins pill (next to pause), minimap
+##   Bottom-left : live speed gauge + nitro bar
+##   Bottom-right: big race position
+##   Centre: countdown, banners, WRONG WAY; bottom-centre drift meter
+##   Speed lines on a layer UNDER the pixel filter so they get pixelated too.
+
+const NAVY := Color(0.04, 0.07, 0.2, 0.86)
+const CYAN := Color(0.25, 0.85, 1.0)
+const GOLD := Color(1.0, 0.85, 0.2)
+const RED := Color(1.0, 0.3, 0.25)
+const GREEN := Color(0.4, 1.0, 0.45)
+const OUTLINE := Color(0.02, 0.03, 0.1)
+const BOT_COLORS := [Color(1.0, 0.36, 0.3), Color(0.35, 0.85, 1.0), Color(0.5, 1.0, 0.45), Color(0.9, 0.5, 1.0)]
+const TIER_COLORS := [Color(0.3, 0.75, 1.0), Color(1.0, 0.6, 0.15), Color(0.85, 0.4, 1.0)]
+const GAUGE_MAX_KMH := 200.0
+const OLD_HUD_HIDE := ["Root/TopLeft", "Root/TopCenter", "Root/TopRight/CoinPanel", "Root/BottomLeft", "Root/BottomRight"]
+
+# ------------------------------------------------------------ widgets
+
+class MiniMap extends Control:
+	var pts := PackedVector2Array()
+	var dots: Array = []
+	var box_style: StyleBoxFlat
+
+	func _draw() -> void:
+		if box_style != null:
+			draw_style_box(box_style, Rect2(Vector2.ZERO, size))
+		if pts.size() < 2:
+			return
+		var closed := pts.duplicate()
+		closed.append(pts[0])
+		draw_polyline(closed, Color(0.02, 0.03, 0.1), 10.0)
+		draw_polyline(closed, Color(0.82, 0.86, 0.94), 5.0)
+		draw_rect(Rect2(pts[0] - Vector2(5, 5), Vector2(10, 10)), Color(1, 1, 1))
+		draw_rect(Rect2(pts[0] - Vector2(5, 5), Vector2(5, 5)), Color(0, 0, 0))
+		draw_rect(Rect2(pts[0], Vector2(5, 5)), Color(0, 0, 0))
+		for pass_i in 2:
+			for d in dots:
+				if bool(d["player"]) != (pass_i == 1):
+					continue
+				var p: Vector2 = d["p"]
+				var r := 8.0 if d["player"] else 6.0
+				draw_circle(p, r + 2.5, Color(0.02, 0.03, 0.1))
+				draw_circle(p, r, d["col"])
+
+class Gauge extends Control:
+	var speed_ratio := 0.0
+	var nitro_ratio := 1.0
+	var boosting := false
+	var t := 0.0
+	var box_style: StyleBoxFlat
+
+	func _seg_color(f: float) -> Color:
+		if f < 0.6:
+			return Color(0.25, 0.85, 1.0).lerp(Color(1.0, 0.85, 0.2), f / 0.6)
+		return Color(1.0, 0.85, 0.2).lerp(Color(1.0, 0.3, 0.25), (f - 0.6) / 0.4)
+
+	func _draw() -> void:
+		if box_style != null:
+			draw_style_box(box_style, Rect2(Vector2.ZERO, size))
+		var c := Vector2(size.x * 0.5, 128.0)
+		var a0 := deg_to_rad(150.0)
+		var a1 := deg_to_rad(390.0)
+		var segs := 26
+		for i in segs:
+			var f0 := float(i) / float(segs)
+			var f1 := float(i + 1) / float(segs) - 0.012
+			var col := _seg_color(f0) if f0 < speed_ratio else Color(1, 1, 1, 0.12)
+			draw_arc(c, 96.0, lerpf(a0, a1, f0), lerpf(a0, a1, f1), 4, col, 16.0)
+		# Nitro bar
+		var n := 12
+		var gap := 4.0
+		var bx := 22.0
+		var by := size.y - 44.0
+		var bw := size.x - 44.0
+		var sw := (bw - gap * float(n - 1)) / float(n)
+		var fill_col := Color(0.25, 0.85, 1.0)
+		if boosting:
+			fill_col = Color(0.55, 0.95, 1.0).lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 22.0))
+		for i in n:
+			var x := bx + float(i) * (sw + gap)
+			draw_rect(Rect2(x, by, sw, 20.0), Color(1, 1, 1, 0.12))
+			var fill := clampf(nitro_ratio * float(n) - float(i), 0.0, 1.0)
+			if fill > 0.0:
+				draw_rect(Rect2(x, by, sw * fill, 20.0), fill_col)
+
+class CoinIcon extends Control:
+	func _draw() -> void:
+		var c := size * 0.5
+		draw_circle(c, 16.0, Color(0.75, 0.5, 0.05))
+		draw_circle(c, 13.0, Color(1.0, 0.82, 0.2))
+		draw_arc(c, 8.5, 0.0, TAU, 16, Color(0.8, 0.55, 0.08), 3.0)
+
+class SpeedLines extends Control:
+	var intensity := 0.0
+	var lines: Array = []
+
+	func _ready() -> void:
+		for i in 46:
+			lines.append(_fresh(randf()))
+
+	func _fresh(r: float) -> Dictionary:
+		return {"a": randf() * TAU, "r": r, "spd": randf_range(1.4, 2.6), "len": randf_range(0.08, 0.2), "w": randf_range(2.0, 5.0)}
+
+	func step(delta: float) -> void:
+		for i in lines.size():
+			var l: Dictionary = lines[i]
+			l["r"] = float(l["r"]) + float(l["spd"]) * delta * (0.5 + intensity)
+			if float(l["r"]) > 1.0:
+				lines[i] = _fresh(0.0)
+		queue_redraw()
+
+	func _draw() -> void:
+		if intensity < 0.02:
+			return
+		var c := size * 0.5
+		var max_r := c.length()
+		for l in lines:
+			var dir := Vector2(cos(float(l["a"])), sin(float(l["a"])))
+			var r0 := lerpf(0.42, 1.0, float(l["r"])) * max_r
+			var r1 := r0 + float(l["len"]) * max_r * intensity
+			draw_line(c + dir * r0, c + dir * r1, Color(1, 1, 1, 0.5 * intensity), float(l["w"]))
+		# Cyan boost glow around the screen edge.
+		for k in 6:
+			var inset := float(k) * 6.0
+			draw_rect(Rect2(Vector2(inset, inset), size - Vector2(inset, inset) * 2.0), Color(0.3, 0.85, 1.0, 0.06 * intensity * float(6 - k) / 6.0), false, 6.0)
+
+# ------------------------------------------------------------ state
+
+var _rm: Node
+var _kart: Node
+var _rows: Array = []
+var _minimap: MiniMap
+var _gauge: Gauge
+var _speed_label: Label
+var _nitro_hint: Label
+var _lap_value: Label
+var _time_value: Label
+var _last_value: Label
+var _coin_label: Label
+var _coin_box: Control
+var _place_label: Label
+var _place_total: Label
+var _place_box: Control
+var _count: Label
+var _banner: Label
+var _popup: Label
+var _wrong: Label
+var _drift_panel: PanelContainer
+var _drift_label: Label
+var _pips: Array = []
+var _turbo_label: Label
+var _lines: SpeedLines
+var _map_min := Vector2.ZERO
+var _map_scale := 1.0
+var _map_off := Vector2.ZERO
+var _last_place := 0
+var _shown_place := 0
+var _last_coins := -1
+var _lap_start := 0.0
+var _ww_active := false
+var _was_turbo := false
+var _time := 0.0
+var _row_player_style: StyleBoxFlat
+var _row_plain_style: StyleBoxFlat
+var _gameplay_nodes: Array = []
+var _results: Control
+var _res_sub: Label
+var _res_rows: Array = []
+var _podium: Array = []
+var _res_stats: Label
+var _results_shown := false
+var _best_lap := INF
+var _top_kmh := 0.0
+
+func _ready() -> void:
+	layer = 2
+	_row_player_style = _style(GOLD, Color(0.3, 0.22, 0.02, 0.85))
+	_row_plain_style = _style(Color(0, 0, 0, 0), Color(0, 0, 0, 0))
+	_build_ui()
+	call_deferred("_connect")
+
+# ------------------------------------------------------------ helpers
+
+func _style(border: Color, bg: Color = NAVY) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(3)
+	s.set_corner_radius_all(10)
+	s.content_margin_left = 14
+	s.content_margin_right = 14
+	s.content_margin_top = 8
+	s.content_margin_bottom = 8
+	return s
+
+func _label(text: String, font_size: int, col: Color, outline: int = 6) -> Label:
+	var l := Label.new()
+	l.text = text
+	var ls := LabelSettings.new()
+	ls.font_size = font_size
+	ls.font_color = col
+	ls.outline_size = outline
+	ls.outline_color = OUTLINE
+	l.label_settings = ls
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func _anchor(c: Control, ax: float, ay: float, left: float, top: float, right: float, bottom: float) -> void:
+	c.anchor_left = ax
+	c.anchor_right = ax
+	c.anchor_top = ay
+	c.anchor_bottom = ay
+	c.offset_left = left
+	c.offset_top = top
+	c.offset_right = right
+	c.offset_bottom = bottom
+
+func _panel(border: Color = CYAN) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", _style(border))
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
+
+func _pop(c: Control, from: float = 1.4) -> void:
+	c.pivot_offset = c.size * 0.5
+	c.scale = Vector2(from, from)
+	create_tween().tween_property(c, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _ordinal(n: int) -> String:
+	match n:
+		1: return "1ST"
+		2: return "2ND"
+		3: return "3RD"
+		_: return "%dTH" % n
+
+func _fmt_time(t: float) -> String:
+	return "%02d:%02d.%02d" % [int(t / 60.0), int(fmod(t, 60.0)), int(fmod(t, 1.0) * 100.0)]
+
+# ------------------------------------------------------------ build
+
+func _build_ui() -> void:
+	# Speed lines live UNDER the pixel filter (layer 0) so they get pixelated.
+	var lines_layer := CanvasLayer.new()
+	lines_layer.layer = -1
+	add_child(lines_layer)
+	_lines = SpeedLines.new()
+	_lines.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lines_layer.add_child(_lines)
+
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	# --- Top-left: lap + time
+	var race := _panel()
+	_anchor(race, 0.0, 0.0, 40, 25, 400, 25)
+	root.add_child(race)
+	_gameplay_nodes.append(race)
+	var rh := HBoxContainer.new()
+	rh.add_theme_constant_override("separation", 22)
+	race.add_child(rh)
+	var lap_box := VBoxContainer.new()
+	lap_box.add_theme_constant_override("separation", -6)
+	lap_box.add_child(_label("LAP", 20, CYAN, 4))
+	_lap_value = _label("1/3", 54, Color.WHITE, 8)
+	lap_box.add_child(_lap_value)
+	rh.add_child(lap_box)
+	var time_box := VBoxContainer.new()
+	time_box.add_theme_constant_override("separation", -2)
+	time_box.add_child(_label("TIME", 20, CYAN, 4))
+	_time_value = _label("00:00.00", 40, Color.WHITE, 6)
+	time_box.add_child(_time_value)
+	_last_value = _label("LAST --:--.--", 18, Color(0.7, 0.78, 0.92), 4)
+	time_box.add_child(_last_value)
+	rh.add_child(time_box)
+
+	# --- Standings (under race panel)
+	var stand := _panel()
+	_anchor(stand, 0.0, 0.0, 40, 160, 400, 160)
+	root.add_child(stand)
+	_gameplay_nodes.append(stand)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 2)
+	stand.add_child(vb)
+	for i in 8:
+		var row_panel := PanelContainer.new()
+		row_panel.add_theme_stylebox_override("panel", _row_plain_style)
+		row_panel.visible = false
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 10)
+		row_panel.add_child(hb)
+		var place := _label("1ST", 24, Color.WHITE)
+		place.custom_minimum_size = Vector2(58, 0)
+		var chip := ColorRect.new()
+		chip.custom_minimum_size = Vector2(10, 24)
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var nm := _label("NAME", 24, Color.WHITE)
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var lap := _label("L1/3", 18, Color(0.75, 0.82, 0.95), 4)
+		hb.add_child(place)
+		hb.add_child(chip)
+		hb.add_child(nm)
+		hb.add_child(lap)
+		vb.add_child(row_panel)
+		_rows.append({"panel": row_panel, "place": place, "chip": chip, "name": nm, "lap": lap})
+
+	# --- Top-right: coins pill (left of the old pause button) + minimap
+	var coins := _panel(GOLD)
+	_anchor(coins, 1.0, 0.0, -330, 28, -105, 96)
+	root.add_child(coins)
+	_gameplay_nodes.append(coins)
+	var ch := HBoxContainer.new()
+	ch.add_theme_constant_override("separation", 12)
+	ch.alignment = BoxContainer.ALIGNMENT_CENTER
+	coins.add_child(ch)
+	var icon := CoinIcon.new()
+	icon.custom_minimum_size = Vector2(36, 36)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ch.add_child(icon)
+	_coin_label = _label("0", 38, GOLD, 6)
+	ch.add_child(_coin_label)
+	_coin_box = coins
+
+	_minimap = MiniMap.new()
+	_minimap.box_style = _style(CYAN)
+	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_anchor(_minimap, 1.0, 0.0, -300, 118, -40, 378)
+	root.add_child(_minimap)
+	_gameplay_nodes.append(_minimap)
+
+	# --- Bottom-left: speed gauge + nitro bar
+	_gauge = Gauge.new()
+	_gauge.box_style = _style(CYAN)
+	_gauge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_anchor(_gauge, 0.0, 1.0, 40, -310, 380, -40)
+	root.add_child(_gauge)
+	_gameplay_nodes.append(_gauge)
+	_speed_label = _label("0", 66, Color.WHITE, 10)
+	_speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_speed_label.position = Vector2(0, 78)
+	_speed_label.size = Vector2(340, 80)
+	_gauge.add_child(_speed_label)
+	var kmh := _label("KM/H", 20, CYAN, 4)
+	kmh.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	kmh.position = Vector2(0, 150)
+	kmh.size = Vector2(340, 26)
+	_gauge.add_child(kmh)
+	var nitro_lbl := _label("NITRO", 20, CYAN, 4)
+	nitro_lbl.position = Vector2(22, 196)
+	_gauge.add_child(nitro_lbl)
+	_nitro_hint = _label("HOLD SPACE", 18, Color(0.8, 0.86, 0.95), 4)
+	_nitro_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_nitro_hint.position = Vector2(120, 197)
+	_nitro_hint.size = Vector2(198, 24)
+	_gauge.add_child(_nitro_hint)
+
+	# --- Bottom-right: big position
+	var pb := HBoxContainer.new()
+	pb.alignment = BoxContainer.ALIGNMENT_END
+	pb.add_theme_constant_override("separation", 6)
+	pb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_anchor(pb, 1.0, 1.0, -520, -210, -50, -40)
+	root.add_child(pb)
+	_gameplay_nodes.append(pb)
+	_place_label = _label("1ST", 136, GOLD, 20)
+	_place_total = _label("/4", 46, Color.WHITE, 10)
+	_place_total.size_flags_vertical = Control.SIZE_SHRINK_END
+	pb.add_child(_place_label)
+	pb.add_child(_place_total)
+	_place_box = pb
+
+	# --- Centre: countdown, banner, popup, wrong way
+	_count = _label("", 230, GOLD, 26)
+	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_anchor(_count, 0.5, 0.5, -400, -260, 400, 40)
+	_count.visible = false
+	root.add_child(_count)
+
+	_banner = _label("", 84, GOLD, 14)
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_anchor(_banner, 0.5, 0.5, -600, -260, 600, -150)
+	_banner.visible = false
+	root.add_child(_banner)
+
+	_popup = _label("", 40, GREEN, 8)
+	_popup.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_anchor(_popup, 0.5, 0.0, -400, 34, 400, 92)
+	_popup.visible = false
+	root.add_child(_popup)
+
+	_wrong = _label("WRONG WAY!", 96, RED, 16)
+	_wrong.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_anchor(_wrong, 0.5, 0.5, -600, -60, 600, 60)
+	_wrong.visible = false
+	root.add_child(_wrong)
+
+	# --- Bottom-centre: drift meter + mini-turbo flash
+	_drift_panel = _panel()
+	_anchor(_drift_panel, 0.5, 1.0, -170, -130, 170, -60)
+	_drift_panel.modulate.a = 0.0
+	root.add_child(_drift_panel)
+	_gameplay_nodes.append(_drift_panel)
+	var dh := HBoxContainer.new()
+	dh.add_theme_constant_override("separation", 10)
+	dh.alignment = BoxContainer.ALIGNMENT_CENTER
+	_drift_panel.add_child(dh)
+	_drift_label = _label("DRIFT", 28, Color.WHITE)
+	dh.add_child(_drift_label)
+	for i in 3:
+		var pip := ColorRect.new()
+		pip.custom_minimum_size = Vector2(58, 18)
+		pip.color = Color(1, 1, 1, 0.15)
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dh.add_child(pip)
+		_pips.append(pip)
+	_turbo_label = _label("MINI-TURBO!", 44, Color(1.0, 0.65, 0.2), 10)
+	_turbo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_anchor(_turbo_label, 0.5, 1.0, -300, -210, 300, -145)
+	_turbo_label.visible = false
+	root.add_child(_turbo_label)
+
+# ------------------------------------------------------------ wiring
+
+func _connect() -> void:
+	_rm = get_tree().root.find_child("RaceManager", true, false)
+	_kart = get_tree().root.find_child("PlayerKart", true, false)
+	_hide_old_hud()
+	if _rm == null:
+		return
+	_rm.countdown_tick.connect(_on_countdown)
+	_rm.race_started.connect(_on_race_started)
+	_rm.lap_completed.connect(_on_lap)
+	_rm.race_result.connect(_on_result)
+	if _rm.has_signal("wrong_way_changed"):
+		_rm.wrong_way_changed.connect(func(active: bool): _ww_active = active)
+
+func _hide_old_hud() -> void:
+	var old := get_tree().root.find_child("RaceHUD", true, false)
+	if old == null:
+		return
+	for path in OLD_HUD_HIDE:
+		var n := old.get_node_or_null(NodePath(path))
+		if n is CanvasItem:
+			(n as CanvasItem).visible = false
+	var cd := old.get_node_or_null("Root/Center/CountdownLabel")
+	if cd is CanvasItem:
+		(cd as CanvasItem).self_modulate.a = 0.0   # we draw our own countdown
+
+func _racing() -> bool:
+	return _rm != null and int(_rm.get("state")) == 1
+
+func _on_countdown(text: String) -> void:
+	var cols := {"3": RED, "2": Color(1.0, 0.6, 0.2), "1": GOLD, "GO!": GREEN}
+	_count.text = text
+	_count.label_settings.font_color = cols.get(text, GOLD)
+	_count.visible = true
+	_count.modulate.a = 1.0
+	_pop(_count, 1.8)
+
+func _on_race_started() -> void:
+	var tw := create_tween()
+	tw.tween_interval(0.5)
+	tw.tween_property(_count, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(func(): _count.visible = false)
+
+func _on_lap(lap: int, total: int) -> void:
+	var now := float(_rm.get("race_time"))
+	if lap <= 1:
+		_banner.visible = false
+		_last_place = 0
+		_best_lap = INF
+		_top_kmh = 0.0
+		_hide_results()
+		_lap_start = 0.0
+		_last_value.text = "LAST --:--.--"
+		return
+	_last_value.text = "LAST " + _fmt_time(now - _lap_start)
+	_best_lap = minf(_best_lap, now - _lap_start)
+	_lap_start = now
+	if total >= 99:
+		return
+	if lap == total:
+		_show_banner("FINAL LAP!", GOLD)
+	else:
+		_show_banner("LAP %d/%d" % [lap, total], CYAN)
+
+func _on_result(place: int, _total: int, _time_s: float) -> void:
+	_ww_active = false
+	_best_lap = minf(_best_lap, float(_rm.get("race_time")) - _lap_start)
+	call_deferred("_hide_old_finish")
+	for n in _gameplay_nodes:
+		(n as CanvasItem).visible = false   # clean frame for the finish cinematic
+	_lines.intensity = 0.0
+
+func _show_banner(text: String, col: Color) -> void:
+	_banner.text = text
+	_banner.label_settings.font_color = col
+	_banner.visible = true
+	_banner.modulate.a = 1.0
+	_pop(_banner, 1.5)
+	var tw := create_tween()
+	tw.tween_interval(1.65)
+	tw.tween_property(_banner, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(func(): _banner.visible = false)
+
+func _show_popup(text: String, col: Color) -> void:
+	_popup.text = text
+	_popup.label_settings.font_color = col
+	_popup.visible = true
+	_popup.modulate.a = 1.0
+	_pop(_popup, 1.3)
+	var tw := create_tween()
+	tw.tween_interval(1.1)
+	tw.tween_property(_popup, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(func(): _popup.visible = false)
+
+# ------------------------------------------------------------ per frame
+
+func _process(delta: float) -> void:
+	_time += delta
+	if _rm == null:
+		return
+	if _minimap.pts.is_empty() and _rm.has_method("get_track_points"):
+		_init_minimap(_rm.get_track_points())
+	var standings: Array = _rm.get_standings() if _rm.has_method("get_standings") else []
+	_update_race_panel()
+	_update_standings(standings)
+	_update_position(standings)
+	_update_minimap(standings)
+	_update_gauge(delta)
+	_update_drift()
+	_wrong.visible = _ww_active and _racing()
+	if _wrong.visible:
+		_wrong.modulate.a = 0.55 + 0.45 * sin(_time * 12.0)
+
+func _update_race_panel() -> void:
+	var total := int(_rm.get("total_laps"))
+	if total >= 99:   # Free Race Coin Rush: timed, no lap limit
+		_lap_value.text = str(int(_rm.get("current_lap")))
+	else:
+		_lap_value.text = "%d/%d" % [mini(int(_rm.get("current_lap")), total), total]
+	if int(_rm.get("state")) != 3:   # freeze on FINISHED
+		_time_value.text = _fmt_time(float(_rm.get("race_time")))
+	var coins := int(_rm.get("coins"))
+	if coins != _last_coins:
+		if _last_coins >= 0 and coins > _last_coins:
+			_pop(_coin_box, 1.2)
+		_last_coins = coins
+		_coin_label.text = str(coins)
+
+func _color_for(entry: Dictionary) -> Color:
+	if entry["is_player"]:
+		return GOLD
+	return BOT_COLORS[int(entry["id"]) % BOT_COLORS.size()]
+
+func _update_standings(standings: Array) -> void:
+	for i in _rows.size():
+		var row: Dictionary = _rows[i]
+		var panel: PanelContainer = row["panel"]
+		if i >= standings.size():
+			panel.visible = false
+			continue
+		var e: Dictionary = standings[i]
+		panel.visible = true
+		var is_player := bool(e["is_player"])
+		(row["place"] as Label).text = _ordinal(int(e["place"]))
+		(row["name"] as Label).text = String(e["name"])
+		(row["lap"] as Label).text = "L%d/%d" % [int(e["lap"]), int(_rm.get("total_laps"))]
+		(row["chip"] as ColorRect).color = _color_for(e)
+		var tint := GOLD if is_player else Color.WHITE
+		(row["name"] as Label).label_settings.font_color = tint
+		(row["place"] as Label).label_settings.font_color = tint
+		panel.add_theme_stylebox_override("panel", _row_player_style if is_player else _row_plain_style)
+
+func _update_position(standings: Array) -> void:
+	var place := 0
+	for e in standings:
+		if e["is_player"]:
+			place = int(e["place"])
+	if place == 0:
+		return
+	_place_total.text = "/%d" % standings.size()
+	if place != _shown_place:
+		_place_label.text = _ordinal(place)
+		_place_label.label_settings.font_color = GOLD if place == 1 else Color.WHITE
+		if _shown_place != 0:
+			_pop(_place_box, 1.25)
+		_shown_place = place
+	if _racing() and _last_place != 0 and place != _last_place:
+		if place < _last_place:
+			_show_popup("OVERTAKE!  %s" % _ordinal(place), GREEN)
+		else:
+			_show_popup("OVERTAKEN  %s" % _ordinal(place), RED)
+	_last_place = place
+
+func _init_minimap(track: PackedVector3Array) -> void:
+	if track.size() < 2:
+		return
+	var mn := Vector2(INF, INF)
+	var mx := Vector2(-INF, -INF)
+	for p in track:
+		mn = Vector2(minf(mn.x, p.x), minf(mn.y, p.z))
+		mx = Vector2(maxf(mx.x, p.x), maxf(mx.y, p.z))
+	var box := _minimap.size
+	if box.x < 10.0:
+		box = Vector2(260, 260)
+	var pad := 22.0
+	var span := maxf(mx.x - mn.x, mx.y - mn.y)
+	_map_scale = (minf(box.x, box.y) - pad * 2.0) / maxf(span, 1.0)
+	_map_min = mn
+	_map_off = (box - (mx - mn) * _map_scale) * 0.5
+	var pts := PackedVector2Array()
+	for p in track:
+		pts.append(_to_map(p))
+	_minimap.pts = pts
+
+func _to_map(p: Vector3) -> Vector2:
+	return (Vector2(p.x, p.z) - _map_min) * _map_scale + _map_off
+
+func _update_minimap(standings: Array) -> void:
+	if _minimap.pts.is_empty():
+		return
+	var dots: Array = []
+	for e in standings:
+		dots.append({"p": _to_map(e["pos"]), "col": _color_for(e), "player": e["is_player"]})
+	_minimap.dots = dots
+	_minimap.queue_redraw()
+
+func _update_gauge(delta: float) -> void:
+	if _kart == null or not _kart.has_method("forward_speed"):
+		return
+	var kmh := maxf(0.0, float(_kart.forward_speed()) * 3.6)
+	_speed_label.text = "%d" % int(kmh)
+	if _racing():
+		_top_kmh = maxf(_top_kmh, kmh)
+	_gauge.speed_ratio = lerpf(_gauge.speed_ratio, clampf(kmh / GAUGE_MAX_KMH, 0.0, 1.0), 12.0 * delta)
+	_gauge.t = _time
+	var nitro: Node = _kart.get("nitro")
+	var boost := float(_kart.boost_level()) if _kart.has_method("boost_level") else 0.0
+	if nitro != null:
+		_gauge.nitro_ratio = float(nitro.charge_ratio())
+		var active := bool(nitro.is_active())
+		_gauge.boosting = active
+		if active:
+			_nitro_hint.text = "BOOST!"
+			_nitro_hint.label_settings.font_color = Color.WHITE
+		elif bool(nitro.is_ready()):
+			_nitro_hint.text = "HOLD SPACE"
+			_nitro_hint.label_settings.font_color = CYAN.lerp(Color.WHITE, 0.5 + 0.5 * sin(_time * 6.0))
+		else:
+			_nitro_hint.text = "CHARGING"
+			_nitro_hint.label_settings.font_color = Color(0.6, 0.66, 0.78)
+	_gauge.queue_redraw()
+	# Speed lines: strong during boost, faint near top speed.
+	var top_speed := clampf((kmh / 3.6 - 30.0) / 10.0, 0.0, 1.0) * 0.25
+	_lines.intensity = lerpf(_lines.intensity, maxf(boost, top_speed), 8.0 * delta)
+	_lines.step(delta)
+
+func _update_drift() -> void:
+	if _kart == null or not _kart.has_method("is_drifting"):
+		return
+	var drifting: bool = _kart.is_drifting()
+	var tier: int = _kart.drift_tier()
+	_drift_panel.modulate.a = move_toward(_drift_panel.modulate.a, 1.0 if drifting else 0.0, 0.15)
+	for i in _pips.size():
+		var pip: ColorRect = _pips[i]
+		pip.color = TIER_COLORS[i] if tier > i else Color(1, 1, 1, 0.15)
+	_drift_label.label_settings.font_color = TIER_COLORS[tier - 1] if tier > 0 else Color.WHITE
+	var turbo: bool = _kart.mini_turbo_active()
+	if turbo and not _was_turbo:
+		_turbo_label.visible = true
+		_turbo_label.modulate.a = 1.0
+		_pop(_turbo_label, 1.4)
+		var tw := create_tween()
+		tw.tween_interval(0.5)
+		tw.tween_property(_turbo_label, "modulate:a", 0.0, 0.3)
+		tw.tween_callback(func(): _turbo_label.visible = false)
+	_was_turbo = turbo
+
+# ------------------------------------------------------------ finish helpers
+# (The results screen itself lives in RaceFinishScreen.gd, under the pixel filter.)
+
+func _hide_old_finish() -> void:
+	var old := get_tree().root.find_child("RaceHUD", true, false)
+	if old != null:
+		var fp := old.get_node_or_null("Root/Center/FinishPanel")
+		if fp is CanvasItem:
+			(fp as CanvasItem).visible = false
+
+func _hide_results() -> void:
+	_results_shown = false
+	for n in _gameplay_nodes:
+		(n as CanvasItem).visible = true

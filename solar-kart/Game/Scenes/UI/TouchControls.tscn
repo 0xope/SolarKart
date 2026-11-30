@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Scripts/TouchControls.gd" id="sc"]
+[ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_left.png" id="btn_left"]
+[ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_left_pressed.png" id="btn_left_pressed"]
+[ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_right.png" id="btn_right"]
+[ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_right_pressed.png" id="btn_right_pressed"]
+[ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_gas.png" id="btn_gas"]
+[ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_gas_pressed.png" id="btn_gas_pressed"]
+[ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_brake.png" id="btn_brake"]
+[ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_brake_pressed.png" id="btn_brake_pressed"]
+[ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_drift.png" id="btn_drift"]
+[ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_drift_pressed.png" id="btn_drift_pressed"]
+[ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_nitro.png" id="btn_nitro"]
+[ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_nitro_pressed.png" id="btn_nitro_pressed"]
+
+[node name="TouchControls" type="CanvasLayer"]
+layer = 4
+script = ExtResource("sc")
+
+[node name="Left" type="Control" parent="."]
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -330.0
+offset_right = 460.0
+offset_bottom = -30.0
+mouse_filter = 2
+
+[node name="Right" type="Control" parent="."]
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -560.0
+offset_top = -430.0
+offset_right = -30.0
+offset_bottom = -30.0
+mouse_filter = 2
+
+[node name="SteerLeft" type="TouchScreenButton" parent="Left"]
+position = Vector2(0, 108)
+texture_normal = ExtResource("btn_left")
+texture_pressed = ExtResource("btn_left_pressed")
+passby_press = true
+action = "steer_left"
+visibility_mode = 1
+
+[node name="SteerRight" type="TouchScreenButton" parent="Left"]
+position = Vector2(224, 108)
+texture_normal = ExtResource("btn_right")
+texture_pressed = ExtResource("btn_right_pressed")
+passby_press = true
+action = "steer_right"
+visibility_mode = 1
+
+[node name="Gas" type="TouchScreenButton" parent="Right"]
+position = Vector2(330, 208)
+texture_normal = ExtResource("btn_gas")
+texture_pressed = ExtResource("btn_gas_pressed")
+passby_press = true
+action = "accelerate"
+visibility_mode = 1
+
+[node name="Brake" type="TouchScreenButton" parent="Right"]
+position = Vector2(160, 256)
+texture_normal = ExtResource("btn_brake")
+texture_pressed = ExtResource("btn_brake_pressed")
+passby_press = true
+action = "brake"
+visibility_mode = 1
+
+[node name="Drift" type="TouchScreenButton" parent="Right"]
+position = Vector2(196, 84)
+texture_normal = ExtResource("btn_drift")
+texture_pressed = ExtResource("btn_drift_pressed")
+passby_press = true
+action = "drift"
+visibility_mode = 1
+
+[node name="Nitro" type="TouchScreenButton" parent="Right"]
+position = Vector2(370, 40)
+texture_normal = ExtResource("btn_nitro")
+texture_pressed = ExtResource("btn_nitro_pressed")
+passby_press = true
+action = "nitro"
+visibility_mode = 1

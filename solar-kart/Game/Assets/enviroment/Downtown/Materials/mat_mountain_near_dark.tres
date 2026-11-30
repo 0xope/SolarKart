@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Game/Assets/enviroment/Downtown/Textures/windows.png" id="1"]
+
+[resource]
+albedo_texture = ExtResource("1")
+texture_filter = 0
+albedo_color = Color(0.42, 0.47, 0.57, 1)
+roughness = 1
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.18, 0.18, 0.18)

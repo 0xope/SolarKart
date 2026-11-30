@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Frost/Materials/mat_struct_a.tres" id="1"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Frost/Materials/mat_struct_b.tres" id="2"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Frost/Materials/mat_struct_c.tres" id="3"]
+
+[sub_resource type="BoxMesh" id="Walls"]
+size = Vector3(4.2, 2.6, 3.6)
+
+[sub_resource type="PrismMesh" id="Roof"]
+size = Vector3(5.2, 2.2, 4.4)
+
+[sub_resource type="BoxMesh" id="Window"]
+size = Vector3(0.9, 0.8, 0.1)
+
+[sub_resource type="BoxMesh" id="Chimney"]
+size = Vector3(0.6, 1.6, 0.6)
+
+[node name="Cabin" type="Node3D"]
+
+[node name="Walls" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("Walls")
+material_override = ExtResource("1")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.7, 0)
+mesh = SubResource("Roof")
+material_override = ExtResource("2")
+
+[node name="Window" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.9, 1.5, 1.82)
+mesh = SubResource("Window")
+material_override = ExtResource("3")
+
+[node name="Chimney" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.2, 4.2, -0.6)
+mesh = SubResource("Chimney")
+material_override = ExtResource("1")

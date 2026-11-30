@@ -1,0 +1,505 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://Game/Scripts/RaceHUD.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Panel_Lap.png" id="2_lap"]
+[ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Panel_Time.png" id="3_time"]
+[ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Panel_Position.png" id="4_pos"]
+[ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Pill_Coins.png" id="5_coin"]
+[ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Button_Pause.png" id="6_pause"]
+[ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Panel_Speed.png" id="7_spd"]
+[ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Panel_Nitro.png" id="8_nit"]
+[ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Nitro_Segment.png" id="9_seg"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBox_Empty"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_NitroBg"]
+bg_color = Color(0.03, 0.06, 0.14, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.1, 0.5, 0.9, 0.4)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_NitroFill"]
+bg_color = Color(0.05, 0.9, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0.8, 1, 0.6)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_Panel"]
+content_margin_left = 28.0
+content_margin_top = 20.0
+content_margin_right = 28.0
+content_margin_bottom = 20.0
+bg_color = Color(0.06, 0.09, 0.16, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.2, 0.85, 1, 0.9)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0.6, 1, 0.3)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_Button"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.12, 0.6, 0.95, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_MenuBtn"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.08, 0.12, 0.2, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.9, 1, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_OOBPanel"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.1, 0.05, 0.05, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.3, 0.15, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="RaceHUD" type="CanvasLayer"]
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopLeft" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 0
+offset_right = 600.0
+offset_bottom = 140.0
+
+[node name="LapPanel" type="TextureRect" parent="Root/TopLeft"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 20.0
+offset_right = 264.0
+offset_bottom = 123.0
+texture = ExtResource("2_lap")
+expand_mode = 1
+
+[node name="LapLabel" type="Label" parent="Root/TopLeft/LapPanel"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 42.0
+offset_right = 205.0
+offset_bottom = 96.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.06, 0.16, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 32
+text = "1/3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TimePanel" type="TextureRect" parent="Root/TopLeft"]
+layout_mode = 0
+offset_left = 280.0
+offset_top = 20.0
+offset_right = 550.0
+offset_bottom = 123.0
+texture = ExtResource("3_time")
+expand_mode = 1
+
+[node name="TimerLabel" type="Label" parent="Root/TopLeft/TimePanel"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 42.0
+offset_right = 250.0
+offset_bottom = 96.0
+theme_override_colors/font_color = Color(0.2, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.06, 0.16, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 30
+text = "00:00.00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TopCenter" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -140.0
+offset_right = 140.0
+offset_bottom = 140.0
+grow_horizontal = 2
+
+[node name="PosPanel" type="TextureRect" parent="Root/TopCenter"]
+layout_mode = 0
+offset_top = 20.0
+offset_right = 280.0
+offset_bottom = 123.0
+texture = ExtResource("4_pos")
+expand_mode = 1
+
+[node name="CpLabel" type="Label" parent="Root/TopCenter/PosPanel"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 42.0
+offset_right = 260.0
+offset_bottom = 96.0
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 28
+text = "CP 1/8"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TopRight" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -400.0
+offset_bottom = 140.0
+grow_horizontal = 0
+
+[node name="CoinPanel" type="TextureRect" parent="Root/TopRight"]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 25.0
+offset_right = 296.0
+offset_bottom = 100.0
+texture = ExtResource("5_coin")
+expand_mode = 1
+
+[node name="CoinLabel" type="Label" parent="Root/TopRight/CoinPanel"]
+layout_mode = 0
+offset_left = 75.0
+offset_top = 8.0
+offset_right = 230.0
+offset_bottom = 66.0
+theme_override_colors/font_color = Color(1, 0.9, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 28
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PauseButton" type="Button" parent="Root/TopRight"]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 25.0
+offset_right = 385.0
+offset_bottom = 100.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_Empty")
+icon = ExtResource("6_pause")
+flat = true
+expand_icon = true
+
+[node name="BottomLeft" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -240.0
+offset_right = 360.0
+grow_vertical = 0
+
+[node name="SpeedPanel" type="TextureRect" parent="Root/BottomLeft"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 10.0
+offset_right = 356.0
+offset_bottom = 222.0
+texture = ExtResource("7_spd")
+expand_mode = 1
+
+[node name="SpeedLabel" type="Label" parent="Root/BottomLeft/SpeedPanel"]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 22.0
+offset_right = 295.0
+offset_bottom = 125.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.08, 0.2, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 64
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomRight" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -480.0
+offset_top = -240.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="NitroContainer" type="TextureRect" parent="Root/BottomRight"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 20.0
+offset_right = 464.0
+offset_bottom = 221.0
+texture = ExtResource("8_nit")
+expand_mode = 1
+
+[node name="NitroLabel" type="Label" parent="Root/BottomRight/NitroContainer"]
+layout_mode = 0
+offset_left = 95.0
+offset_top = 20.0
+offset_right = 420.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.06, 0.16, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 18
+text = "NITRO [SPACE]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NitroBar" type="ProgressBar" parent="Root/BottomRight/NitroContainer"]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 75.0
+offset_right = 425.0
+offset_bottom = 125.0
+theme_override_styles/background = SubResource("StyleBox_NitroBg")
+theme_override_styles/fill = SubResource("StyleBox_NitroFill")
+value = 100.0
+show_percentage = false
+
+[node name="SegmentsHBox" type="HBoxContainer" parent="Root/BottomRight/NitroContainer"]
+layout_mode = 0
+offset_left = 96.0
+offset_top = 80.0
+offset_right = 420.0
+offset_bottom = 120.0
+theme_override_constants/separation = 12
+
+[node name="Seg1" type="TextureRect" parent="Root/BottomRight/NitroContainer/SegmentsHBox"]
+custom_minimum_size = Vector2(50, 40)
+layout_mode = 2
+texture = ExtResource("9_seg")
+expand_mode = 1
+
+[node name="Seg2" type="TextureRect" parent="Root/BottomRight/NitroContainer/SegmentsHBox"]
+custom_minimum_size = Vector2(50, 40)
+layout_mode = 2
+texture = ExtResource("9_seg")
+expand_mode = 1
+
+[node name="Seg3" type="TextureRect" parent="Root/BottomRight/NitroContainer/SegmentsHBox"]
+custom_minimum_size = Vector2(50, 40)
+layout_mode = 2
+texture = ExtResource("9_seg")
+expand_mode = 1
+
+[node name="Seg4" type="TextureRect" parent="Root/BottomRight/NitroContainer/SegmentsHBox"]
+custom_minimum_size = Vector2(50, 40)
+layout_mode = 2
+texture = ExtResource("9_seg")
+expand_mode = 1
+
+[node name="Seg5" type="TextureRect" parent="Root/BottomRight/NitroContainer/SegmentsHBox"]
+custom_minimum_size = Vector2(50, 40)
+layout_mode = 2
+texture = ExtResource("9_seg")
+expand_mode = 1
+
+[node name="Center" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -180.0
+offset_right = 250.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CountdownLabel" type="Label" parent="Root/Center"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -80.0
+offset_right = 200.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(200, 80)
+theme_override_colors/font_color = Color(1, 0.9, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.02, 0.1, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 84
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FinishPanel" type="PanelContainer" parent="Root/Center"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -140.0
+offset_right = 220.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_Panel")
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/FinishPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="Root/Center/FinishPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 32
+text = "RACE FINISHED!"
+horizontal_alignment = 1
+
+[node name="FinalTimeLabel" type="Label" parent="Root/Center/FinishPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "FINAL TIME: 00:00.00"
+horizontal_alignment = 1
+
+[node name="FinalCoinsLabel" type="Label" parent="Root/Center/FinishPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_font_sizes/font_size = 20
+text = "SOLAR COINS: 0"
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="Root/Center/FinishPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_Button")
+text = "RESTART RACE [R]"
+
+[node name="MenuButton" type="Button" parent="Root/Center/FinishPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_MenuBtn")
+text = "MAIN MENU [M]"
+
+[node name="RespawnFlash" type="ColorRect" parent="Root"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.8, 0.95, 1, 0.7)
+
+[node name="RespawnLabel" type="Label" parent="Root/RespawnFlash"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -30.0
+offset_right = 250.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.15, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "⚡ RETURNING TO LAST CHECKPOINT ⚡"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OOBVignette" type="ColorRect" parent="Root"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.08, 0.08, 0.35)
+
+[node name="OOBPanel" type="PanelContainer" parent="Root"]
+visible = false
+custom_minimum_size = Vector2(380, 50)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -190.0
+offset_top = 85.0
+offset_right = 190.0
+offset_bottom = 135.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBox_OOBPanel")
+
+[node name="OOBLabel" type="Label" parent="Root/OOBPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_font_sizes/font_size = 22
+text = "⚠️ OUT OF TRACK! 2.0s"
+horizontal_alignment = 1

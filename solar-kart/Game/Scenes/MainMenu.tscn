@@ -1,0 +1,812 @@
+[gd_scene format=3 uid="uid://dq0gw05xqqb7i"]
+
+[ext_resource type="Script" uid="uid://txvf8sy10wv2" path="res://Game/Scripts/MainMenu.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://d4iywkb6a6xtd" path="res://Game/Assets/GUI/Screens/Menu.png" id="2_bg"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBox_Empty"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_PlayPressed"]
+bg_color = Color(1, 0.85, 0.2, 0.35)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 1, 0.6, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_PlayHover"]
+bg_color = Color(1, 0.95, 0.5, 0.18)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.95, 0.4, 0.95)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(1, 0.85, 0.2, 0.4)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_ActionPressed"]
+bg_color = Color(0.15, 0.85, 1, 0.32)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.5, 1, 1, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_ActionHover"]
+bg_color = Color(0.1, 0.75, 1, 0.16)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.95, 1, 0.95)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0.7, 1, 0.3)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_Modal"]
+content_margin_left = 32.0
+content_margin_top = 24.0
+content_margin_right = 32.0
+content_margin_bottom = 28.0
+bg_color = Color(0.06, 0.09, 0.15, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.15, 0.82, 1, 0.9)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0.5, 0.9, 0.25)
+shadow_size = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_CloseBtn"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(0.9, 0.2, 0.2, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="MainMenu" type="Control" unique_id=1491708917]
+custom_minimum_size = Vector2(1920, 1080)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="." unique_id=909822687]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ButtonsLayer" type="Control" parent="." unique_id=42683332]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PlayButton" type="Button" parent="ButtonsLayer" unique_id=1858647711]
+layout_mode = 0
+offset_left = 614.0
+offset_top = 563.0
+offset_right = 1303.0
+offset_bottom = 689.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_Empty")
+theme_override_styles/pressed = SubResource("StyleBox_PlayPressed")
+theme_override_styles/hover = SubResource("StyleBox_PlayHover")
+theme_override_styles/focus = SubResource("StyleBox_Empty")
+flat = true
+
+[node name="LeaderboardButton" type="Button" parent="ButtonsLayer" unique_id=240192177]
+layout_mode = 0
+offset_left = 483.0
+offset_top = 706.0
+offset_right = 941.0
+offset_bottom = 797.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_Empty")
+theme_override_styles/pressed = SubResource("StyleBox_ActionPressed")
+theme_override_styles/hover = SubResource("StyleBox_ActionHover")
+theme_override_styles/focus = SubResource("StyleBox_Empty")
+flat = true
+
+[node name="GarageButton" type="Button" parent="ButtonsLayer" unique_id=1720566706]
+layout_mode = 0
+offset_left = 976.0
+offset_top = 711.0
+offset_right = 1437.0
+offset_bottom = 796.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_Empty")
+theme_override_styles/pressed = SubResource("StyleBox_ActionPressed")
+theme_override_styles/hover = SubResource("StyleBox_ActionHover")
+theme_override_styles/focus = SubResource("StyleBox_Empty")
+flat = true
+
+[node name="ShopButton" type="Button" parent="ButtonsLayer" unique_id=1407053056]
+layout_mode = 0
+offset_left = 476.0
+offset_top = 806.0
+offset_right = 941.0
+offset_bottom = 893.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_Empty")
+theme_override_styles/pressed = SubResource("StyleBox_ActionPressed")
+theme_override_styles/hover = SubResource("StyleBox_ActionHover")
+theme_override_styles/focus = SubResource("StyleBox_Empty")
+flat = true
+
+[node name="WalletButton" type="Button" parent="ButtonsLayer" unique_id=2079788870]
+layout_mode = 0
+offset_left = 976.0
+offset_top = 805.0
+offset_right = 1441.0
+offset_bottom = 895.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_Empty")
+theme_override_styles/pressed = SubResource("StyleBox_ActionPressed")
+theme_override_styles/hover = SubResource("StyleBox_ActionHover")
+theme_override_styles/focus = SubResource("StyleBox_Empty")
+flat = true
+
+[node name="HowToPlayButton" type="Button" parent="ButtonsLayer" unique_id=1392090006]
+layout_mode = 0
+offset_left = 483.0
+offset_top = 902.0
+offset_right = 941.0
+offset_bottom = 984.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_Empty")
+theme_override_styles/pressed = SubResource("StyleBox_ActionPressed")
+theme_override_styles/hover = SubResource("StyleBox_ActionHover")
+theme_override_styles/focus = SubResource("StyleBox_Empty")
+flat = true
+
+[node name="SettingsButton" type="Button" parent="ButtonsLayer" unique_id=1114602105]
+layout_mode = 0
+offset_left = 976.0
+offset_top = 897.0
+offset_right = 1440.0
+offset_bottom = 984.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_Empty")
+theme_override_styles/pressed = SubResource("StyleBox_ActionPressed")
+theme_override_styles/hover = SubResource("StyleBox_ActionHover")
+theme_override_styles/focus = SubResource("StyleBox_Empty")
+flat = true
+
+[node name="ProfileButton" type="Button" parent="ButtonsLayer" unique_id=1159657077]
+layout_mode = 0
+offset_left = 111.0
+offset_top = 21.0
+offset_right = 478.0
+offset_bottom = 140.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_Empty")
+theme_override_styles/pressed = SubResource("StyleBox_ActionPressed")
+theme_override_styles/hover = SubResource("StyleBox_ActionHover")
+theme_override_styles/focus = SubResource("StyleBox_Empty")
+flat = true
+
+[node name="CoinPlusButton" type="Button" parent="ButtonsLayer" unique_id=1086571132]
+layout_mode = 0
+offset_left = 1545.0
+offset_top = 36.0
+offset_right = 1600.0
+offset_bottom = 92.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_Empty")
+theme_override_styles/pressed = SubResource("StyleBox_ActionPressed")
+theme_override_styles/hover = SubResource("StyleBox_ActionHover")
+theme_override_styles/focus = SubResource("StyleBox_Empty")
+flat = true
+
+[node name="GemPlusButton" type="Button" parent="ButtonsLayer" unique_id=58403780]
+layout_mode = 0
+offset_left = 1813.0
+offset_top = 35.0
+offset_right = 1865.0
+offset_bottom = 93.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_Empty")
+theme_override_styles/pressed = SubResource("StyleBox_ActionPressed")
+theme_override_styles/hover = SubResource("StyleBox_ActionHover")
+theme_override_styles/focus = SubResource("StyleBox_Empty")
+flat = true
+
+[node name="ModalsLayer" type="Control" parent="." unique_id=1978159685]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="ModalsLayer" unique_id=727923249]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.08, 0.75)
+
+[node name="LeaderboardModal" type="PanelContainer" parent="ModalsLayer" unique_id=1959855823]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -425.0
+offset_top = -310.0
+offset_right = 425.0
+offset_bottom = 310.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_Modal")
+
+[node name="VBox" type="VBoxContainer" parent="ModalsLayer/LeaderboardModal" unique_id=941939783]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="ModalsLayer/LeaderboardModal/VBox" unique_id=825132174]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ModalsLayer/LeaderboardModal/VBox/Header" unique_id=1593914051]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "🏆 GLOBAL LEADERBOARD - TOP DRIVERS"
+
+[node name="CloseButton" type="Button" parent="ModalsLayer/LeaderboardModal/VBox/Header" unique_id=1452494940]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBox_CloseBtn")
+text = "✖ CLOSE [ESC]"
+
+[node name="Sep" type="HSeparator" parent="ModalsLayer/LeaderboardModal/VBox" unique_id=1157420430]
+layout_mode = 2
+
+[node name="SubTitle" type="Label" parent="ModalsLayer/LeaderboardModal/VBox" unique_id=2094612731]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+text = "TRACK: KART RING CIRCUIT | BEST SINGLE LAP TIMES"
+
+[node name="Scroll" type="ScrollContainer" parent="ModalsLayer/LeaderboardModal/VBox" unique_id=1715009929]
+custom_minimum_size = Vector2(0, 400)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="List" type="VBoxContainer" parent="ModalsLayer/LeaderboardModal/VBox/Scroll" unique_id=1446392814]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Row1" type="Label" parent="ModalsLayer/LeaderboardModal/VBox/Scroll/List" unique_id=820940184]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
+theme_override_font_sizes/font_size = 18
+text = "🥇 #1      SolarSpeedster      Red Fury        00:24.18      +500 COINS"
+
+[node name="Row2" type="Label" parent="ModalsLayer/LeaderboardModal/VBox/Scroll/List" unique_id=328520540]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "🥈 #2      NeonPhantom         Sand Hopper     00:25.42      +300 COINS"
+
+[node name="Row3" type="Label" parent="ModalsLayer/LeaderboardModal/VBox/Scroll/List" unique_id=1090518200]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "🥉 #3      SolanaDrifter       Red Fury        00:26.05      +150 COINS"
+
+[node name="Row4" type="Label" parent="ModalsLayer/LeaderboardModal/VBox/Scroll/List" unique_id=1111375878]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "4th       CyberRider          Red Fury        00:27.80      +50 COINS"
+
+[node name="Row5" type="Label" parent="ModalsLayer/LeaderboardModal/VBox/Scroll/List" unique_id=1612160388]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "5th       StarKart            Sand Hopper     00:28.95      +25 COINS"
+
+[node name="RowUser" type="Label" parent="ModalsLayer/LeaderboardModal/VBox/Scroll/List" unique_id=1788088832]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_font_sizes/font_size = 18
+text = "⭐ 12th    Player123 (YOU)     Red Fury        00:32.40      PERSONAL BEST"
+
+[node name="GarageModal" type="PanelContainer" parent="ModalsLayer" unique_id=1608196434]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -440.0
+offset_top = -300.0
+offset_right = 440.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_Modal")
+
+[node name="VBox" type="VBoxContainer" parent="ModalsLayer/GarageModal" unique_id=14443490]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="ModalsLayer/GarageModal/VBox" unique_id=1241384656]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ModalsLayer/GarageModal/VBox/Header" unique_id=1682977477]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "🏎️ GARAGE & KART CUSTOMIZATION"
+
+[node name="CloseButton" type="Button" parent="ModalsLayer/GarageModal/VBox/Header" unique_id=141827781]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBox_CloseBtn")
+text = "✖ CLOSE [ESC]"
+
+[node name="Sep" type="HSeparator" parent="ModalsLayer/GarageModal/VBox" unique_id=1206274113]
+layout_mode = 2
+
+[node name="KartsHBox" type="HBoxContainer" parent="ModalsLayer/GarageModal/VBox" unique_id=393747431]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="KartCard1" type="PanelContainer" parent="ModalsLayer/GarageModal/VBox/KartsHBox" unique_id=836905052]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CardVBox" type="VBoxContainer" parent="ModalsLayer/GarageModal/VBox/KartsHBox/KartCard1" unique_id=781442622]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="KartName" type="Label" parent="ModalsLayer/GarageModal/VBox/KartsHBox/KartCard1/CardVBox" unique_id=1394803972]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
+theme_override_font_sizes/font_size = 22
+text = "🔴 RED FURY"
+
+[node name="KartDesc" type="Label" parent="ModalsLayer/GarageModal/VBox/KartsHBox/KartCard1/CardVBox" unique_id=335001021]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "High-speed solar interceptor.
+Specializes in top-end speed & launch torque."
+
+[node name="KartStats" type="Label" parent="ModalsLayer/GarageModal/VBox/KartsHBox/KartCard1/CardVBox" unique_id=940144754]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Top Speed:  36 m/s [█████████░]
+Accel:      13 m/s² [███████░░░]
+Nitro Boost: 1.45x   [█████████░]
+Handling:   Arcade  [████████░░]"
+
+[node name="EquipButton" type="Button" parent="ModalsLayer/GarageModal/VBox/KartsHBox/KartCard1/CardVBox" unique_id=976680432]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "✔ EQUIPPED"
+
+[node name="KartCard2" type="PanelContainer" parent="ModalsLayer/GarageModal/VBox/KartsHBox" unique_id=1924012986]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CardVBox" type="VBoxContainer" parent="ModalsLayer/GarageModal/VBox/KartsHBox/KartCard2" unique_id=397905839]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="KartName" type="Label" parent="ModalsLayer/GarageModal/VBox/KartsHBox/KartCard2/CardVBox" unique_id=631905455]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 1, 0.45, 1)
+theme_override_font_sizes/font_size = 22
+text = "🟢 SAND HOPPER"
+
+[node name="KartDesc" type="Label" parent="ModalsLayer/GarageModal/VBox/KartsHBox/KartCard2/CardVBox" unique_id=1162323530]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Agile all-terrain dune rover.
+Specializes in acceleration & off-road grip."
+
+[node name="KartStats" type="Label" parent="ModalsLayer/GarageModal/VBox/KartsHBox/KartCard2/CardVBox" unique_id=1817476219]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Top Speed:  33 m/s [████████░░]
+Accel:      15 m/s² [█████████░]
+Nitro Boost: 1.40x   [████████░░]
+Handling:   Sharp   [██████████]"
+
+[node name="EquipButton" type="Button" parent="ModalsLayer/GarageModal/VBox/KartsHBox/KartCard2/CardVBox" unique_id=1035241180]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "SWITCH TO SAND HOPPER"
+
+[node name="ShopModal" type="PanelContainer" parent="ModalsLayer" unique_id=1375780072]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -425.0
+offset_top = -290.0
+offset_right = 425.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_Modal")
+
+[node name="VBox" type="VBoxContainer" parent="ModalsLayer/ShopModal" unique_id=880013777]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="ModalsLayer/ShopModal/VBox" unique_id=2120571824]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ModalsLayer/ShopModal/VBox/Header" unique_id=2037821291]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "🛍️ SOLAR STORE"
+
+[node name="CloseButton" type="Button" parent="ModalsLayer/ShopModal/VBox/Header" unique_id=1059169353]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBox_CloseBtn")
+text = "✖ CLOSE [ESC]"
+
+[node name="Sep" type="HSeparator" parent="ModalsLayer/ShopModal/VBox" unique_id=58030812]
+layout_mode = 2
+
+[node name="Item1" type="HBoxContainer" parent="ModalsLayer/ShopModal/VBox" unique_id=783062160]
+layout_mode = 2
+
+[node name="InfoVBox" type="VBoxContainer" parent="ModalsLayer/ShopModal/VBox/Item1" unique_id=1441787199]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ItemTitle" type="Label" parent="ModalsLayer/ShopModal/VBox/Item1/InfoVBox" unique_id=740352764]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_font_sizes/font_size = 20
+text = "🪙 500 Solar Coins"
+
+[node name="ItemDesc" type="Label" parent="ModalsLayer/ShopModal/VBox/Item1/InfoVBox" unique_id=1547662375]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Starter bundle for race entries & upgrades"
+
+[node name="BuyButton" type="Button" parent="ModalsLayer/ShopModal/VBox/Item1" unique_id=271214383]
+custom_minimum_size = Vector2(130, 42)
+layout_mode = 2
+text = "CLAIM / GET"
+
+[node name="Sep1" type="HSeparator" parent="ModalsLayer/ShopModal/VBox" unique_id=77479097]
+layout_mode = 2
+
+[node name="Item2" type="HBoxContainer" parent="ModalsLayer/ShopModal/VBox" unique_id=1319918386]
+layout_mode = 2
+
+[node name="InfoVBox" type="VBoxContainer" parent="ModalsLayer/ShopModal/VBox/Item2" unique_id=820811981]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ItemTitle" type="Label" parent="ModalsLayer/ShopModal/VBox/Item2/InfoVBox" unique_id=483544100]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_font_sizes/font_size = 20
+text = "🪙 1,500 Solar Coins"
+
+[node name="ItemDesc" type="Label" parent="ModalsLayer/ShopModal/VBox/Item2/InfoVBox" unique_id=1591288501]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Pro bundle with +20% bonus coins"
+
+[node name="BuyButton" type="Button" parent="ModalsLayer/ShopModal/VBox/Item2" unique_id=582468570]
+custom_minimum_size = Vector2(130, 42)
+layout_mode = 2
+text = "CLAIM / GET"
+
+[node name="Sep2" type="HSeparator" parent="ModalsLayer/ShopModal/VBox" unique_id=818764650]
+layout_mode = 2
+
+[node name="Item3" type="HBoxContainer" parent="ModalsLayer/ShopModal/VBox" unique_id=2040976800]
+layout_mode = 2
+
+[node name="InfoVBox" type="VBoxContainer" parent="ModalsLayer/ShopModal/VBox/Item3" unique_id=1390948746]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ItemTitle" type="Label" parent="ModalsLayer/ShopModal/VBox/Item3/InfoVBox" unique_id=1915544664]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.6, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "💎 50 Gems"
+
+[node name="ItemDesc" type="Label" parent="ModalsLayer/ShopModal/VBox/Item3/InfoVBox" unique_id=759568680]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Premium gems for exclusive kart cosmetics"
+
+[node name="BuyButton" type="Button" parent="ModalsLayer/ShopModal/VBox/Item3" unique_id=802848261]
+custom_minimum_size = Vector2(130, 42)
+layout_mode = 2
+text = "CLAIM / GET"
+
+[node name="WalletModal" type="PanelContainer" parent="ModalsLayer" unique_id=278246905]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -375.0
+offset_top = -240.0
+offset_right = 375.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_Modal")
+
+[node name="VBox" type="VBoxContainer" parent="ModalsLayer/WalletModal" unique_id=639751907]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="ModalsLayer/WalletModal/VBox" unique_id=621913857]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ModalsLayer/WalletModal/VBox/Header" unique_id=1674325700]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "👛 SOLANA RACING WALLET"
+
+[node name="CloseButton" type="Button" parent="ModalsLayer/WalletModal/VBox/Header" unique_id=1787650072]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBox_CloseBtn")
+text = "✖ CLOSE [ESC]"
+
+[node name="Sep" type="HSeparator" parent="ModalsLayer/WalletModal/VBox" unique_id=291560269]
+layout_mode = 2
+
+[node name="StatusLabel" type="Label" parent="ModalsLayer/WalletModal/VBox" unique_id=789530023]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.5, 1)
+theme_override_font_sizes/font_size = 20
+text = "STATUS:  🟢 CONNECTED (Phantom Wallet)"
+
+[node name="AddressLabel" type="Label" parent="ModalsLayer/WalletModal/VBox" unique_id=1096404194]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "ADDRESS: 7xKXtg9QZ2fH4vLmP8wE2R9qP2Wz (Solana Devnet)"
+
+[node name="Sep2" type="HSeparator" parent="ModalsLayer/WalletModal/VBox" unique_id=1399387967]
+layout_mode = 2
+
+[node name="BalancesLabel" type="Label" parent="ModalsLayer/WalletModal/VBox" unique_id=1991594205]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "TOKEN BALANCES:
+• SOL:         2.450 SOL
+• Solar Coins: 1,250 COINS
+• Gems:        50 GEMS
+• Racing NFTs: Red Fury #042"
+
+[node name="HowToPlayModal" type="PanelContainer" parent="ModalsLayer" unique_id=1699200901]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -425.0
+offset_top = -290.0
+offset_right = 425.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_Modal")
+
+[node name="VBox" type="VBoxContainer" parent="ModalsLayer/HowToPlayModal" unique_id=605860455]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="ModalsLayer/HowToPlayModal/VBox" unique_id=1650875331]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ModalsLayer/HowToPlayModal/VBox/Header" unique_id=416586359]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "📖 HOW TO PLAY & RACING GUIDE"
+
+[node name="CloseButton" type="Button" parent="ModalsLayer/HowToPlayModal/VBox/Header" unique_id=1249536129]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBox_CloseBtn")
+text = "✖ CLOSE [ESC]"
+
+[node name="Sep" type="HSeparator" parent="ModalsLayer/HowToPlayModal/VBox" unique_id=440772296]
+layout_mode = 2
+
+[node name="GuideLabel" type="Label" parent="ModalsLayer/HowToPlayModal/VBox" unique_id=1334913901]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "🎮 CONTROLS:
+  • W / UP ARROW     : Accelerate & Drive
+  • S / DOWN ARROW   : Brake & Reverse
+  • A / D / ARROWS   : Steer Left & Right
+  • SPACEBAR         : Supercharged Nitro Boost!
+  • R / ENTER        : Quick Reset to Checkpoint
+
+🏁 RACING RULES & MECHANICS:
+  • Pass checkpoints in sequence to complete laps.
+  • Pick up Solar Coins (yellow) to increase score & rewards.
+  • Collect Nitro Cells (cyan) to restore +35 boost charge.
+  • Watch out for obstacles: Cones (-15%), Tire Stacks (-35%), Barriers (-50%).
+  • OUT OF BOUNDS: Leaving the track triggers a 2-second countdown! Steer back onto the asphalt before time runs out to avoid checkpoint recovery."
+
+[node name="SettingsModal" type="PanelContainer" parent="ModalsLayer" unique_id=350383057]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -375.0
+offset_top = -240.0
+offset_right = 375.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_Modal")
+
+[node name="VBox" type="VBoxContainer" parent="ModalsLayer/SettingsModal" unique_id=1181406255]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="ModalsLayer/SettingsModal/VBox" unique_id=70665683]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ModalsLayer/SettingsModal/VBox/Header" unique_id=1959538596]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "⚙️ GAME SETTINGS"
+
+[node name="CloseButton" type="Button" parent="ModalsLayer/SettingsModal/VBox/Header" unique_id=1777078455]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBox_CloseBtn")
+text = "✖ CLOSE [ESC]"
+
+[node name="Sep" type="HSeparator" parent="ModalsLayer/SettingsModal/VBox" unique_id=1071789280]
+layout_mode = 2
+
+[node name="MasterVolLabel" type="Label" parent="ModalsLayer/SettingsModal/VBox" unique_id=1350853576]
+layout_mode = 2
+text = "MASTER VOLUME: 100%"
+
+[node name="MasterSlider" type="HSlider" parent="ModalsLayer/SettingsModal/VBox" unique_id=1777774111]
+layout_mode = 2
+value = 100.0
+
+[node name="SfxVolLabel" type="Label" parent="ModalsLayer/SettingsModal/VBox" unique_id=763238436]
+layout_mode = 2
+text = "ENGINE & SFX: 85%"
+
+[node name="SfxSlider" type="HSlider" parent="ModalsLayer/SettingsModal/VBox" unique_id=1330044591]
+layout_mode = 2
+value = 85.0
+
+[node name="FullscreenToggle" type="CheckButton" parent="ModalsLayer/SettingsModal/VBox" unique_id=788294543]
+layout_mode = 2
+text = "Fullscreen Display Mode"
+
+[node name="ProfileModal" type="PanelContainer" parent="ModalsLayer" unique_id=140994620]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -325.0
+offset_top = -210.0
+offset_right = 325.0
+offset_bottom = 210.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_Modal")
+
+[node name="VBox" type="VBoxContainer" parent="ModalsLayer/ProfileModal" unique_id=1587324481]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="ModalsLayer/ProfileModal/VBox" unique_id=1385684992]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ModalsLayer/ProfileModal/VBox/Header" unique_id=510921368]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "👤 RACER PROFILE"
+
+[node name="CloseButton" type="Button" parent="ModalsLayer/ProfileModal/VBox/Header" unique_id=1918161971]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBox_CloseBtn")
+text = "✖ CLOSE [ESC]"
+
+[node name="Sep" type="HSeparator" parent="ModalsLayer/ProfileModal/VBox" unique_id=1526395814]
+layout_mode = 2
+
+[node name="CallsignLabel" type="Label" parent="ModalsLayer/ProfileModal/VBox" unique_id=1018368677]
+layout_mode = 2
+text = "RACER CALLSIGN:"
+
+[node name="NameEdit" type="LineEdit" parent="ModalsLayer/ProfileModal/VBox" unique_id=1214642460]
+layout_mode = 2
+text = "Player123"
+
+[node name="CareerStatsLabel" type="Label" parent="ModalsLayer/ProfileModal/VBox" unique_id=736888804]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "CAREER STATS:
+• Class:       Racer Rank A
+• Win Rate:    68%
+• Races:       25 Completed
+• Podiums:     14 Trophies
+• Solar Coins: 1,250"

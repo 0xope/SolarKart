@@ -1,0 +1,8 @@
+; Minimal Godot project for the hosted race server (see server/Dockerfile).
+config_version=5
+
+[application]
+
+config/name="SolarKartServer"
+run/main_scene="res://Game/Scenes/Net/OnlineServer.tscn"
+config/features=PackedStringArray("4.7")
