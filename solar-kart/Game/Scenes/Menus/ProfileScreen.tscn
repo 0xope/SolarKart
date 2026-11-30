@@ -1,0 +1,433 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Game/UI/SolarKartTheme.tres" id="1"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/ProfileScreen.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_back.png" id="3"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_flag.png" id="4"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_coin.png" id="5"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_gem.png" id="6"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_helmet.png" id="7"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/rank_racer.png" id="8"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/kart_red_fury.png" id="9"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_kart.png" id="10"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_gear.png" id="11"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_chart.png" id="12"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_trophy.png" id="13"]
+
+
+[node name="Profile" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 1
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="BackButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 36.0
+offset_top = 28.0
+offset_right = 156.0
+offset_bottom = 124.0
+tooltip_text = "Back"
+icon = ExtResource("3")
+expand_icon = true
+icon_alignment = 1
+focus_mode = 0
+unique_name_in_owner = true
+
+[node name="TitleBanner" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 176.0
+offset_top = 28.0
+offset_right = 724.0
+offset_bottom = 124.0
+
+[node name="Row" type="HBoxContainer" parent="TitleBanner"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="FlagL" type="TextureRect" parent="TitleBanner/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Title" type="HBoxContainer" parent="TitleBanner/Row"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="A" type="Label" parent="TitleBanner/Row/Title"]
+layout_mode = 2
+text = "PRO"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 60
+vertical_alignment = 1
+
+[node name="B" type="Label" parent="TitleBanner/Row/Title"]
+layout_mode = 2
+text = "FILE"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 60
+theme_override_colors/font_color = Color(1, 0.8, 0.15, 1)
+vertical_alignment = 1
+
+[node name="FlagR" type="TextureRect" parent="TitleBanner/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Currencies" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -580.0
+offset_top = 34.0
+offset_right = -36.0
+offset_bottom = 118.0
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="Coins" type="PanelContainer" parent="Currencies"]
+layout_mode = 2
+custom_minimum_size = Vector2(250, 0)
+theme_type_variation = &"Pill"
+
+[node name="Row" type="HBoxContainer" parent="Currencies/Coins"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Currencies/Coins/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="CoinValue" type="Label" parent="Currencies/Coins/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1,250"
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 2
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="Gems" type="PanelContainer" parent="Currencies"]
+layout_mode = 2
+custom_minimum_size = Vector2(250, 0)
+theme_type_variation = &"Pill"
+
+[node name="Row" type="HBoxContainer" parent="Currencies/Gems"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Currencies/Gems/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="GemValue" type="Label" parent="Currencies/Gems/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "50"
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 2
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 148.0
+offset_right = 676.0
+offset_bottom = -28.0
+theme_type_variation = &"CardGold"
+
+[node name="Col" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="AvatarWell" type="PanelContainer" parent="Card/Col"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"Well"
+
+[node name="Avatar" type="TextureRect" parent="Card/Col/AvatarWell"]
+layout_mode = 2
+custom_minimum_size = Vector2(150, 150)
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="ProfileName" type="Label" parent="Card/Col"]
+layout_mode = 2
+text = "PLAYER123"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 54
+horizontal_alignment = 1
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="RankRow" type="HBoxContainer" parent="Card/Col"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="RankIcon" type="TextureRect" parent="Card/Col/RankRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 48)
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="RankLabel" type="Label" parent="Card/Col/RankRow"]
+layout_mode = 2
+text = "RACER"
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="LevelRow" type="HBoxContainer" parent="Card/Col"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="LvBadge" type="PanelContainer" parent="Card/Col/LevelRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"KeyCapGold"
+
+[node name="LevelValue" type="Label" parent="Card/Col/LevelRow/LvBadge"]
+layout_mode = 2
+text = "LV 1"
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.05, 0.07, 0.22, 1)
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+unique_name_in_owner = true
+
+[node name="XpBar" type="HBoxContainer" parent="Card/Col/LevelRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+unique_name_in_owner = true
+
+[node name="XpText" type="Label" parent="Card/Col"]
+layout_mode = 2
+text = "0 / 500 XP"
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="LoadoutTitle" type="Label" parent="Card/Col"]
+layout_mode = 2
+text = "LOADOUT"
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Loadout" type="PanelContainer" parent="Card/Col"]
+layout_mode = 2
+theme_type_variation = &"Well"
+
+[node name="Row" type="HBoxContainer" parent="Card/Col/Loadout"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="LoadoutArt" type="TextureRect" parent="Card/Col/Loadout/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(220, 120)
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="List" type="VBoxContainer" parent="Card/Col/Loadout/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+alignment = 1
+unique_name_in_owner = true
+
+[node name="Buttons" type="HBoxContainer" parent="Card/Col"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="GarageButton" type="Button" parent="Card/Col/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(250, 70)
+text = "GARAGE"
+theme_override_font_sizes/font_size = 26
+icon = ExtResource("10")
+expand_icon = true
+theme_override_constants/icon_max_width = 44
+focus_mode = 0
+unique_name_in_owner = true
+
+[node name="RenameButton" type="Button" parent="Card/Col/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(250, 70)
+text = "RENAME"
+theme_override_font_sizes/font_size = 26
+icon = ExtResource("11")
+expand_icon = true
+theme_override_constants/icon_max_width = 40
+focus_mode = 0
+unique_name_in_owner = true
+
+[node name="Stats" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 700.0
+offset_top = 148.0
+offset_right = -36.0
+offset_bottom = 530.0
+
+[node name="Col" type="VBoxContainer" parent="Stats"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Head" type="HBoxContainer" parent="Stats/Col"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Stats/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 48)
+texture = ExtResource("12")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="T" type="Label" parent="Stats/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CAREER STATS"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(1, 0.8, 0.15, 1)
+vertical_alignment = 1
+
+[node name="Note" type="Label" parent="Stats/Col/Head"]
+layout_mode = 2
+text = "FREE + ONLINE RACES"
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+
+[node name="StatsGrid" type="GridContainer" parent="Stats/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+columns = 4
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+unique_name_in_owner = true
+
+[node name="Achievements" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 700.0
+offset_top = 552.0
+offset_right = -36.0
+offset_bottom = -28.0
+
+[node name="Col" type="VBoxContainer" parent="Achievements"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Head" type="HBoxContainer" parent="Achievements/Col"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Achievements/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 48)
+texture = ExtResource("13")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="T" type="Label" parent="Achievements/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ACHIEVEMENTS"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(1, 0.8, 0.15, 1)
+vertical_alignment = 1
+
+[node name="AchCount" type="Label" parent="Achievements/Col/Head"]
+layout_mode = 2
+text = "0 / 9"
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="AchGrid" type="GridContainer" parent="Achievements/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+columns = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+unique_name_in_owner = true

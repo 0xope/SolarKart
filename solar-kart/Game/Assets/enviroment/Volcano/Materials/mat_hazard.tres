@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Game/Assets/enviroment/Volcano/Textures/hazard.png" id="1"]
+
+[resource]
+shading_mode = 0
+albedo_texture = ExtResource("1")
+texture_filter = 2
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 1.8
+emission_texture = ExtResource("1")
+uv1_scale = Vector3(2, 2, 1)

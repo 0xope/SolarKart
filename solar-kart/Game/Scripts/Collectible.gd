@@ -1,0 +1,209 @@
+class_name Collectible
+extends Node3D
+
+## Coins / nitro cells that actually feel collectible:
+## big readable visuals with a glowing halo, a generous pickup radius,
+## magnet pull toward the player, a "+1" pop, and respawn after a few seconds.
+## Only the PLAYER collects (bots used to steal coins into your counter).
+
+enum CollectibleType {
+	SOLAR_COIN,
+	NITRO_CELL
+}
+
+@export var collectible_type: CollectibleType = CollectibleType.SOLAR_COIN
+@export var nitro_restore_amount: float = 35.0
+@export var visual_scale := 3.0
+@export var hover_height := 1.7
+@export var pickup_radius := 3.2
+@export var magnet_radius := 9.0
+@export var respawn_time := 8.0
+@export var float_speed := 3.5
+@export var float_height := 0.3
+@export var rotate_speed := 3.0
+
+var _collected := false
+var _time := 0.0
+var _visual: Node3D
+var _halo: MeshInstance3D
+var _collision_shape: CollisionShape3D
+var _kart: Node3D
+var _flying := false
+var _fly_speed := 0.0
+var _respawn_left := 0.0
+
+func _ready() -> void:
+	add_to_group("collectible")
+	_time = randf() * TAU
+	_visual = get_node_or_null("Visual") as Node3D
+	if _visual != null:
+		_visual.scale = Vector3.ONE * visual_scale
+		_visual.position.y = hover_height
+	var area := get_node_or_null("Area3D") as Area3D
+	if area != null:
+		area.body_entered.connect(_on_body_entered)
+		_collision_shape = area.get_node_or_null("CollisionShape3D") as CollisionShape3D
+		if _collision_shape != null:
+			var sphere := SphereShape3D.new()
+			sphere.radius = pickup_radius
+			_collision_shape.shape = sphere
+			_collision_shape.position = Vector3(0, 1.2, 0)
+	_build_halo()
+
+func _color() -> Color:
+	return Color(1.0, 0.82, 0.15) if collectible_type == CollectibleType.SOLAR_COIN else Color(0.2, 0.85, 1.0)
+
+func _build_halo() -> void:
+	# Soft glowing disc behind the item so it reads from far away.
+	var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	for y in 16:
+		for x in 16:
+			var d := Vector2(x - 7.5, y - 7.5).length() / 7.5
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(1.0 - d, 0.0, 1.0) * 0.9))
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = ImageTexture.create_from_image(img)
+	mat.albedo_color = _color()
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	var quad := QuadMesh.new()
+	quad.size = Vector2(4.2, 4.2)
+	_halo = MeshInstance3D.new()
+	_halo.mesh = quad
+	_halo.material_override = mat
+	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_halo.position = Vector3(0, hover_height, 0)
+	add_child(_halo)
+
+func _process(delta: float) -> void:
+	if _collected:
+		_respawn_left -= delta
+		if _respawn_left <= 0.0:
+			reset_collectible()
+		return
+	if _visual == null:
+		return
+	_time += delta
+	if _kart == null:
+		_kart = get_tree().root.find_child("PlayerKart", true, false) as Node3D
+
+	if not _flying:
+		_visual.position.y = hover_height + sin(_time * float_speed) * float_height
+		_visual.rotate_y(rotate_speed * delta)
+		if _halo != null:
+			_halo.scale = Vector3.ONE * (0.9 + 0.12 * sin(_time * 5.0))
+		if _kart != null and _kart.global_position.distance_to(global_position) < magnet_radius:
+			_flying = true
+			_fly_speed = 10.0
+	else:
+		# Magnet: fly into the kart, accelerating.
+		if _kart == null:
+			return
+		var target := _kart.global_position + Vector3.UP * 1.0
+		_fly_speed += 90.0 * delta
+		var to := target - _visual.global_position
+		var step := _fly_speed * delta
+		if to.length() <= step + 0.8:
+			_collect(_kart)
+			return
+		_visual.global_position += to.normalized() * step
+		_visual.rotate_y(rotate_speed * 3.0 * delta)
+		if _halo != null:
+			_halo.visible = false
+
+func _on_body_entered(body: Node) -> void:
+	if _collected or body.is_in_group("bot_kart"):
+		return
+	if not body.has_method("forward_speed"):
+		return
+	_collect(body)
+
+func _collect(body: Node) -> void:
+	if _collected or body == null or body.is_in_group("bot_kart"):
+		return
+	_collected = true
+	_flying = false
+	_respawn_left = respawn_time
+	if _visual != null:
+		_visual.visible = false
+	if _halo != null:
+		_halo.visible = false
+	if _collision_shape != null:
+		_collision_shape.set_deferred("disabled", true)
+
+	var audio: Node = body.get("audio_manager") if "audio_manager" in body else null
+	var pos := (body as Node3D).global_position + Vector3.UP * 1.5 if body is Node3D else global_position
+	if collectible_type == CollectibleType.SOLAR_COIN:
+		var rm := get_tree().root.find_child("RaceManager", true, false)
+		if rm != null and rm.has_method("add_coin"):
+			rm.add_coin()
+		if body.has_method("on_coin_collected"):
+			body.on_coin_collected()
+		if audio != null and audio.has_method("play_coin"):
+			audio.play_coin()
+		_spawn_pickup_burst(pos, _color())
+		_spawn_text(pos, "+1", _color())
+	else:
+		var nitro_ctrl: Node = body.get("nitro") if "nitro" in body else null
+		if nitro_ctrl != null and nitro_ctrl.has_method("add_charge"):
+			nitro_ctrl.add_charge(nitro_restore_amount)
+		if audio != null and audio.has_method("play_nitro_cell"):
+			audio.play_nitro_cell()
+		_spawn_pickup_burst(pos, _color())
+		_spawn_text(pos, "+NITRO", _color())
+
+func reset_collectible() -> void:
+	_collected = false
+	_flying = false
+	_fly_speed = 0.0
+	if _visual != null:
+		_visual.visible = true
+		_visual.position = Vector3(0, hover_height, 0)
+		_visual.scale = Vector3.ONE * 0.01
+		create_tween().tween_property(_visual, "scale", Vector3.ONE * visual_scale, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if _halo != null:
+		_halo.visible = true
+	if _collision_shape != null:
+		_collision_shape.set_deferred("disabled", false)
+
+func _spawn_pickup_burst(pos: Vector3, color: Color) -> void:
+	var burst := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.6
+	sphere.height = 1.2
+	sphere.radial_segments = 8
+	sphere.rings = 4
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	burst.mesh = sphere
+	burst.material_override = mat
+	burst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_tree().current_scene.add_child(burst)
+	burst.global_position = pos
+	var tween := burst.create_tween()
+	tween.tween_property(burst, "scale", Vector3(3.0, 3.0, 3.0), 0.25)
+	tween.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.25)
+	tween.tween_callback(burst.queue_free)
+
+func _spawn_text(pos: Vector3, text: String, color: Color) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 96
+	label.outline_size = 18
+	label.modulate = color
+	label.outline_modulate = Color(0.02, 0.03, 0.1)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.fixed_size = false
+	label.pixel_size = 0.012
+	get_tree().current_scene.add_child(label)
+	label.global_position = pos
+	var tw := label.create_tween()
+	tw.tween_property(label, "global_position", pos + Vector3.UP * 2.2, 0.6).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(label, "modulate:a", 0.0, 0.6).set_delay(0.25)
+	tw.tween_callback(label.queue_free)

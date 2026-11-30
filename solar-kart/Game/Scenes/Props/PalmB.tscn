@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_palm_b.tres" id="1"]
+
+[sub_resource type="QuadMesh" id="Quad"]
+size = Vector2(9, 10.8)
+center_offset = Vector3(0, 5.4, 0)
+
+[node name="PalmB" type="Node3D"]
+
+[node name="Sprite" type="MeshInstance3D" parent="."]
+mesh = SubResource("Quad")
+material_override = ExtResource("1")
+cast_shadow = 0
+visibility_range_end = 700.0

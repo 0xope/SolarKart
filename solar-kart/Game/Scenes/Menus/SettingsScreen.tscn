@@ -1,0 +1,341 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Game/UI/SolarKartTheme.tres" id="1"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/SettingsScreen.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_back.png" id="3"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_flag.png" id="4"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_check.png" id="5"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_speaker.png" id="6"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_monitor.png" id="7"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_gamepad.png" id="8"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_helmet.png" id="9"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_wallet.png" id="10"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_reset.png" id="11"]
+
+
+[node name="Settings" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 1
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="BackButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 36.0
+offset_top = 28.0
+offset_right = 156.0
+offset_bottom = 124.0
+tooltip_text = "Back"
+icon = ExtResource("3")
+expand_icon = true
+icon_alignment = 1
+focus_mode = 0
+unique_name_in_owner = true
+
+[node name="TitleBanner" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 176.0
+offset_top = 28.0
+offset_right = 768.0
+offset_bottom = 124.0
+
+[node name="Row" type="HBoxContainer" parent="TitleBanner"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="FlagL" type="TextureRect" parent="TitleBanner/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Title" type="HBoxContainer" parent="TitleBanner/Row"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="A" type="Label" parent="TitleBanner/Row/Title"]
+layout_mode = 2
+text = "SETTINGS"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 60
+vertical_alignment = 1
+
+[node name="FlagR" type="TextureRect" parent="TitleBanner/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="SavedPill" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -300.0
+offset_top = 40.0
+offset_right = -36.0
+offset_bottom = 112.0
+theme_type_variation = &"Pill"
+unique_name_in_owner = true
+
+[node name="Row" type="HBoxContainer" parent="SavedPill"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="SavedPill/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(40, 40)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="SavedPill/Row"]
+layout_mode = 2
+text = "AUTO-SAVED"
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 24
+vertical_alignment = 1
+
+[node name="Columns" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 148.0
+offset_right = -36.0
+offset_bottom = -170.0
+theme_override_constants/separation = 22
+
+[node name="Audio" type="PanelContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Col" type="VBoxContainer" parent="Columns/Audio"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Head" type="HBoxContainer" parent="Columns/Audio/Col"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Columns/Audio/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="T" type="Label" parent="Columns/Audio/Col/Head"]
+layout_mode = 2
+text = "AUDIO"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(1, 0.8, 0.15, 1)
+vertical_alignment = 1
+
+[node name="AudioRows" type="VBoxContainer" parent="Columns/Audio/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+unique_name_in_owner = true
+
+[node name="Graphics" type="PanelContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Col" type="VBoxContainer" parent="Columns/Graphics"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Head" type="HBoxContainer" parent="Columns/Graphics/Col"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Columns/Graphics/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="T" type="Label" parent="Columns/Graphics/Col/Head"]
+layout_mode = 2
+text = "GRAPHICS"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(1, 0.8, 0.15, 1)
+vertical_alignment = 1
+
+[node name="GraphicsRows" type="VBoxContainer" parent="Columns/Graphics/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+unique_name_in_owner = true
+
+[node name="Gameplay" type="PanelContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Col" type="VBoxContainer" parent="Columns/Gameplay"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Head" type="HBoxContainer" parent="Columns/Gameplay/Col"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Columns/Gameplay/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="T" type="Label" parent="Columns/Gameplay/Col/Head"]
+layout_mode = 2
+text = "GAMEPLAY"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(1, 0.8, 0.15, 1)
+vertical_alignment = 1
+
+[node name="GameplayRows" type="VBoxContainer" parent="Columns/Gameplay/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+unique_name_in_owner = true
+
+[node name="Bottom" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -150.0
+offset_right = -36.0
+offset_bottom = -24.0
+theme_override_constants/separation = 22
+
+[node name="Account" type="PanelContainer" parent="Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Row" type="HBoxContainer" parent="Bottom/Account"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Avatar" type="TextureRect" parent="Bottom/Account/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(72, 72)
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Name" type="VBoxContainer" parent="Bottom/Account/Row"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="T" type="Label" parent="Bottom/Account/Row/Name"]
+layout_mode = 2
+text = "RACER NAME"
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+
+[node name="NameEdit" type="LineEdit" parent="Bottom/Account/Row/Name"]
+layout_mode = 2
+custom_minimum_size = Vector2(420, 56)
+max_length = 14
+placeholder_text = "PLAYER123"
+caret_blink = true
+unique_name_in_owner = true
+
+[node name="Gap" type="Control" parent="Bottom/Account/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Wallet" type="VBoxContainer" parent="Bottom/Account/Row"]
+layout_mode = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="T" type="Label" parent="Bottom/Account/Row/Wallet"]
+layout_mode = 2
+text = "WALLET"
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="WalletStatus" type="Label" parent="Bottom/Account/Row/Wallet"]
+layout_mode = 2
+text = "NOT CONNECTED"
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 2
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="WalletButton" type="Button" parent="Bottom/Account/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "MANAGE"
+theme_override_font_sizes/font_size = 26
+icon = ExtResource("10")
+expand_icon = true
+theme_override_constants/icon_max_width = 44
+focus_mode = 0
+unique_name_in_owner = true
+
+[node name="ResetButton" type="Button" parent="Bottom"]
+layout_mode = 2
+custom_minimum_size = Vector2(300, 0)
+text = "RESET\nDEFAULTS"
+theme_type_variation = &"RedButton"
+theme_override_font_sizes/font_size = 26
+icon = ExtResource("11")
+expand_icon = true
+theme_override_constants/icon_max_width = 48
+focus_mode = 0
+unique_name_in_owner = true

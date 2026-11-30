@@ -1,0 +1,418 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Game/UI/SolarKartTheme.tres" id="1"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/ModeScreen.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_back.png" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Assets/GUI/Components/Logo.png" id="4"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_flag.png" id="5"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/art_free.png" id="6"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_check.png" id="7"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/art_competitive.png" id="8"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_trophy.png" id="9"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_crown.png" id="10"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_bars.png" id="11"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_lock.png" id="12"]
+
+
+[node name="Mode" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 1
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="BackButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 36.0
+offset_top = 28.0
+offset_right = 156.0
+offset_bottom = 124.0
+icon = ExtResource("3")
+icon_alignment = 1
+expand_icon = true
+tooltip_text = "Back"
+unique_name_in_owner = true
+
+[node name="Logo" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -300.0
+offset_top = 0.0
+offset_right = 300.0
+offset_bottom = 200.0
+texture_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Banner" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -470.0
+offset_top = 200.0
+offset_right = 470.0
+offset_bottom = 290.0
+theme_type_variation = &"CardGold"
+
+[node name="Row" type="HBoxContainer" parent="Banner"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 22
+
+[node name="FlagL" type="TextureRect" parent="Banner/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Title" type="Label" parent="Banner/Row"]
+layout_mode = 2
+text = "CHOOSE YOUR RACE"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 52
+vertical_alignment = 1
+
+[node name="FlagR" type="TextureRect" parent="Banner/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+flip_h = true
+
+[node name="Cards" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -880.0
+offset_top = 320.0
+offset_right = 880.0
+offset_bottom = 960.0
+alignment = 1
+theme_override_constants/separation = 56
+
+[node name="FreeCard" type="PanelContainer" parent="Cards"]
+layout_mode = 2
+custom_minimum_size = Vector2(820, 600)
+size_flags_horizontal = 3
+
+[node name="Row" type="HBoxContainer" parent="Cards/FreeCard"]
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="ArtFrame" type="PanelContainer" parent="Cards/FreeCard/Row"]
+layout_mode = 2
+theme_type_variation = &"Pill"
+size_flags_vertical = 4
+
+[node name="Art" type="TextureRect" parent="Cards/FreeCard/Row/ArtFrame"]
+layout_mode = 2
+custom_minimum_size = Vector2(264, 312)
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 3
+
+[node name="Text" type="VBoxContainer" parent="Cards/FreeCard/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Cards/FreeCard/Row/Text"]
+layout_mode = 2
+text = "FREE\nRACE"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 50
+vertical_alignment = 1
+
+[node name="Desc" type="Label" parent="Cards/FreeCard/Row/Text"]
+layout_mode = 2
+text = "Practice and improve\nyour skills."
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 27
+vertical_alignment = 1
+
+[node name="Feature0" type="HBoxContainer" parent="Cards/FreeCard/Row/Text"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Cards/FreeCard/Row/Text/Feature0"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="Label" parent="Cards/FreeCard/Row/Text/Feature0"]
+layout_mode = 2
+text = "No entry fee"
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 27
+vertical_alignment = 1
+
+[node name="Feature1" type="HBoxContainer" parent="Cards/FreeCard/Row/Text"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Cards/FreeCard/Row/Text/Feature1"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="Label" parent="Cards/FreeCard/Row/Text/Feature1"]
+layout_mode = 2
+text = "No rewards"
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 27
+vertical_alignment = 1
+
+[node name="Feature2" type="HBoxContainer" parent="Cards/FreeCard/Row/Text"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Cards/FreeCard/Row/Text/Feature2"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="Label" parent="Cards/FreeCard/Row/Text/Feature2"]
+layout_mode = 2
+text = "Just for fun"
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 27
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="Cards/FreeCard/Row/Text"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="FreeButton" type="Button" parent="Cards/FreeCard/Row/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 96)
+theme_type_variation = &"GoldButton"
+text = "PLAY FREE  >>"
+unique_name_in_owner = true
+
+[node name="CompeteCard" type="PanelContainer" parent="Cards"]
+layout_mode = 2
+custom_minimum_size = Vector2(820, 600)
+size_flags_horizontal = 3
+theme_type_variation = &"CardGold"
+unique_name_in_owner = true
+
+[node name="Row" type="HBoxContainer" parent="Cards/CompeteCard"]
+layout_mode = 2
+modulate = Color(0.5, 0.5, 0.58, 1)
+theme_override_constants/separation = 26
+
+[node name="ArtFrame" type="PanelContainer" parent="Cards/CompeteCard/Row"]
+layout_mode = 2
+theme_type_variation = &"Pill"
+size_flags_vertical = 4
+
+[node name="Art" type="TextureRect" parent="Cards/CompeteCard/Row/ArtFrame"]
+layout_mode = 2
+custom_minimum_size = Vector2(264, 312)
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 3
+
+[node name="Text" type="VBoxContainer" parent="Cards/CompeteCard/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Cards/CompeteCard/Row/Text"]
+layout_mode = 2
+text = "COMPETITIVE\nRACE"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 50
+vertical_alignment = 1
+
+[node name="Desc" type="Label" parent="Cards/CompeteCard/Row/Text"]
+layout_mode = 2
+text = "Compete for rewards\nand climb the rankings."
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 27
+vertical_alignment = 1
+
+[node name="Feature0" type="HBoxContainer" parent="Cards/CompeteCard/Row/Text"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Cards/CompeteCard/Row/Text/Feature0"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="Label" parent="Cards/CompeteCard/Row/Text/Feature0"]
+layout_mode = 2
+text = "Earn SGA"
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 27
+vertical_alignment = 1
+
+[node name="Feature1" type="HBoxContainer" parent="Cards/CompeteCard/Row/Text"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Cards/CompeteCard/Row/Text/Feature1"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture = ExtResource("10")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="Label" parent="Cards/CompeteCard/Row/Text/Feature1"]
+layout_mode = 2
+text = "Top 50 Rewards"
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 27
+vertical_alignment = 1
+
+[node name="Feature2" type="HBoxContainer" parent="Cards/CompeteCard/Row/Text"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Cards/CompeteCard/Row/Text/Feature2"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture = ExtResource("11")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="Label" parent="Cards/CompeteCard/Row/Text/Feature2"]
+layout_mode = 2
+text = "Weekly Leaderboard"
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 27
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="Cards/CompeteCard/Row/Text"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CompeteButton" type="Button" parent="Cards/CompeteCard/Row/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 96)
+theme_type_variation = &"GoldButton"
+disabled = true
+text = "COMING SOON"
+unique_name_in_owner = true
+
+[node name="SoonOverlay" type="Control" parent="Cards/CompeteCard"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Badge" type="PanelContainer" parent="Cards/CompeteCard/SoonOverlay"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -230.0
+offset_top = -60.0
+offset_right = 230.0
+offset_bottom = 60.0
+rotation = -0.12
+pivot_offset = Vector2(230, 60)
+mouse_filter = 2
+theme_type_variation = &"Pill"
+
+[node name="Row" type="HBoxContainer" parent="Cards/CompeteCard/SoonOverlay/Badge"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="Lock" type="TextureRect" parent="Cards/CompeteCard/SoonOverlay/Badge/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+texture = ExtResource("12")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="Label" parent="Cards/CompeteCard/SoonOverlay/Badge/Row"]
+layout_mode = 2
+text = "COMING SOON"
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 48
+vertical_alignment = 1
+
+[node name="Ticker" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = -78.0
+offset_right = 420.0
+offset_bottom = -14.0
+theme_type_variation = &"Pill"
+
+[node name="Row" type="HBoxContainer" parent="Ticker"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 24
+
+[node name="FlagL" type="TextureRect" parent="Ticker/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="Label" parent="Ticker/Row"]
+layout_mode = 2
+text = "RACE  •  COMPETE  •  EARN"
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+
+[node name="FlagR" type="TextureRect" parent="Ticker/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+flip_h = true

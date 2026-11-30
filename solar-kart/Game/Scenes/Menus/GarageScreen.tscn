@@ -1,0 +1,432 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Game/UI/SolarKartTheme.tres" id="1"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/GarageScreen.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_back.png" id="3"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_flag.png" id="4"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_coin.png" id="5"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_gem.png" id="6"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_kart.png" id="7"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_palette.png" id="8"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_rainbow.png" id="9"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_horn.png" id="10"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_next.png" id="11"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/kart_red_fury.png" id="12"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_check.png" id="13"]
+
+
+[node name="Garage" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 1
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="BackButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 36.0
+offset_top = 28.0
+offset_right = 156.0
+offset_bottom = 124.0
+tooltip_text = "Back"
+icon = ExtResource("3")
+expand_icon = true
+icon_alignment = 1
+focus_mode = 0
+unique_name_in_owner = true
+
+[node name="TitleBanner" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 176.0
+offset_top = 28.0
+offset_right = 680.0
+offset_bottom = 124.0
+
+[node name="Row" type="HBoxContainer" parent="TitleBanner"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="FlagL" type="TextureRect" parent="TitleBanner/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Title" type="HBoxContainer" parent="TitleBanner/Row"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="A" type="Label" parent="TitleBanner/Row/Title"]
+layout_mode = 2
+text = "GARAGE"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 60
+vertical_alignment = 1
+
+[node name="FlagR" type="TextureRect" parent="TitleBanner/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Currencies" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -580.0
+offset_top = 34.0
+offset_right = -36.0
+offset_bottom = 118.0
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="Coins" type="PanelContainer" parent="Currencies"]
+layout_mode = 2
+custom_minimum_size = Vector2(250, 0)
+theme_type_variation = &"Pill"
+
+[node name="Row" type="HBoxContainer" parent="Currencies/Coins"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Currencies/Coins/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="CoinValue" type="Label" parent="Currencies/Coins/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1,250"
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 2
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="Gems" type="PanelContainer" parent="Currencies"]
+layout_mode = 2
+custom_minimum_size = Vector2(250, 0)
+theme_type_variation = &"Pill"
+
+[node name="Row" type="HBoxContainer" parent="Currencies/Gems"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Currencies/Gems/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="GemValue" type="Label" parent="Currencies/Gems/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "50"
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 2
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="Categories" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 36.0
+offset_top = 148.0
+offset_right = 266.0
+offset_bottom = 676.0
+theme_override_constants/separation = 14
+unique_name_in_owner = true
+
+[node name="karts" type="Button" parent="Categories"]
+layout_mode = 2
+custom_minimum_size = Vector2(230, 118)
+text = "KARTS"
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 26
+icon = ExtResource("7")
+expand_icon = true
+theme_override_constants/icon_max_width = 64
+icon_alignment = 1
+vertical_icon_alignment = 0
+focus_mode = 0
+
+[node name="skins" type="Button" parent="Categories"]
+layout_mode = 2
+custom_minimum_size = Vector2(230, 118)
+text = "SKINS"
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 26
+icon = ExtResource("8")
+expand_icon = true
+theme_override_constants/icon_max_width = 64
+icon_alignment = 1
+vertical_icon_alignment = 0
+focus_mode = 0
+
+[node name="trails" type="Button" parent="Categories"]
+layout_mode = 2
+custom_minimum_size = Vector2(230, 118)
+text = "TRAILS"
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 26
+icon = ExtResource("9")
+expand_icon = true
+theme_override_constants/icon_max_width = 64
+icon_alignment = 1
+vertical_icon_alignment = 0
+focus_mode = 0
+
+[node name="horns" type="Button" parent="Categories"]
+layout_mode = 2
+custom_minimum_size = Vector2(230, 118)
+text = "HORNS"
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 26
+icon = ExtResource("10")
+expand_icon = true
+theme_override_constants/icon_max_width = 64
+icon_alignment = 1
+vertical_icon_alignment = 0
+focus_mode = 0
+
+[node name="PrevKart" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 300.0
+offset_top = 380.0
+offset_right = 400.0
+offset_bottom = 480.0
+icon = ExtResource("3")
+expand_icon = true
+icon_alignment = 1
+focus_mode = 0
+unique_name_in_owner = true
+
+[node name="NextKart" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -648.0
+offset_top = 380.0
+offset_right = -548.0
+offset_bottom = 480.0
+icon = ExtResource("11")
+expand_icon = true
+icon_alignment = 1
+focus_mode = 0
+unique_name_in_owner = true
+
+[node name="StagePill" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -260.0
+offset_top = 656.0
+offset_right = 260.0
+offset_bottom = 724.0
+theme_type_variation = &"Pill"
+unique_name_in_owner = true
+
+[node name="StageLabel" type="Label" parent="StagePill"]
+layout_mode = 2
+text = "RED FURY  •  1 / 2"
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="Info" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -524.0
+offset_top = 148.0
+offset_right = -36.0
+offset_bottom = 740.0
+
+[node name="Col" type="VBoxContainer" parent="Info"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ItemName" type="Label" parent="Info/Col"]
+layout_mode = 2
+text = "RED FURY"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 46
+horizontal_alignment = 1
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="RarityHolder" type="CenterContainer" parent="Info/Col"]
+layout_mode = 2
+unique_name_in_owner = true
+
+[node name="ItemDesc" type="Label" parent="Info/Col"]
+layout_mode = 2
+text = "A classic all-rounder."
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+unique_name_in_owner = true
+
+[node name="PreviewArt" type="TextureRect" parent="Info/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(400, 210)
+size_flags_vertical = 3
+texture = ExtResource("12")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="Stats" type="VBoxContainer" parent="Info/Col"]
+layout_mode = 2
+theme_override_constants/separation = 10
+unique_name_in_owner = true
+
+[node name="CosmeticNote" type="Label" parent="Info/Col"]
+layout_mode = 2
+text = "COSMETIC ONLY  •  NO STAT BOOST"
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="StripScroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -330.0
+offset_right = -548.0
+offset_bottom = -36.0
+vertical_scroll_mode = 0
+horizontal_scroll_mode = 3
+unique_name_in_owner = true
+
+[node name="Strip" type="HBoxContainer" parent="StripScroll"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+unique_name_in_owner = true
+
+[node name="Power" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -524.0
+offset_top = -330.0
+offset_right = -36.0
+offset_bottom = -184.0
+
+[node name="Col" type="VBoxContainer" parent="Power"]
+layout_mode = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Title" type="Label" parent="Power/Col"]
+layout_mode = 2
+text = "TOTAL POWER"
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="Power/Col"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="PowerValue" type="Label" parent="Power/Col/Row"]
+layout_mode = 2
+text = "872"
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 66
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="Flag" type="TextureRect" parent="Power/Col/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="SaveButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -524.0
+offset_top = -168.0
+offset_right = -36.0
+offset_bottom = -36.0
+text = "SAVE & EQUIP"
+theme_type_variation = &"GoldButton"
+theme_override_font_sizes/font_size = 38
+icon = ExtResource("13")
+expand_icon = true
+theme_override_constants/icon_max_width = 52
+focus_mode = 0
+unique_name_in_owner = true

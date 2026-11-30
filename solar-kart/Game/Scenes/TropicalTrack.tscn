@@ -1,0 +1,1762 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Pixelate.gdshader" id="1"]
+[ext_resource type="Script" path="res://Game/Scripts/ArcadeAudio.gd" id="2"]
+[ext_resource type="Script" path="res://Game/Scripts/RaceManager.gd" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/RaceHUD.tscn" id="4"]
+[ext_resource type="Script" path="res://Game/Scripts/TrackPath.gd" id="5"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_asphalt.tres" id="6"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_curb.tres" id="7"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_sand.tres" id="8"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_line_white.tres" id="9"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_dash_yellow.tres" id="10"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_barrier.tres" id="11"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_checker_line.tres" id="12"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_pillar.tres" id="13"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_beam.tres" id="14"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_checker_banner.tres" id="15"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_grass.tres" id="16"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_mountain_far.tres" id="17"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_mountain_far_light.tres" id="18"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_mountain_near.tres" id="19"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_mountain_near_dark.tres" id="20"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_cloud_a.tres" id="21"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_cloud_b.tres" id="22"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_cloud_c.tres" id="23"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_sun.tres" id="24"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/Props/PalmA.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/Props/PalmB.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/Props/Bush.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/Props/Rock.tscn" id="28"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/Props/Hut.tscn" id="29"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/Props/ChevronSign.tscn" id="30"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/Collectibles/SolarCoin.tscn" id="31"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/Collectibles/NitroCell.tscn" id="32"]
+[ext_resource type="PackedScene" path="res://Game/Assets/enviroment/Props/3D/CheckeredFlag.glb" id="33"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/PlayerKart.tscn" id="34"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/ThirdPersonCamera.tscn" id="35"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/BotKart.tscn" id="36"]
+[ext_resource type="Script" path="res://Game/Scripts/RaceHUDExtras.gd" id="37"]
+[ext_resource type="Script" path="res://Game/Scripts/RaceFinishScreen.gd" id="38"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/UI/TouchControls.tscn" id="39"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/UI/PauseMenu.tscn" id="40"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.16, 0.42, 0.9, 1)
+sky_horizon_color = Color(0.8, 0.87, 0.97, 1)
+ground_bottom_color = Color(0.4, 0.55, 0.36, 1)
+ground_horizon_color = Color(0.8, 0.87, 0.97, 1)
+sun_angle_max = 30.0
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.78, 0.87, 0.96, 1)
+ambient_light_energy = 0.85
+tonemap_mode = 2
+glow_enabled = false
+fog_enabled = true
+fog_light_color = Color(0.8, 0.87, 0.97, 1)
+fog_density = 0.0009
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="Pixel"]
+shader = ExtResource("1")
+shader_parameter/target_width = 640.0
+shader_parameter/target_height = 360.0
+shader_parameter/color_levels = 32.0
+shader_parameter/saturation = 1.15
+shader_parameter/contrast = 1.06
+shader_parameter/dither_strength = 0.25
+shader_parameter/outline_threshold = 0.22
+shader_parameter/outline_strength = 0.22
+
+[sub_resource type="Curve3D" id="TrackCurve"]
+bake_interval = 1.0
+_data = {
+"points": PackedVector3Array(-4.49, 0, 0.24, 4.49, 0, -0.24, 0, 0, 0, -5.985, 0, 0.325, 5.985, 0, -0.325, 17.97, 0, -0.99, -5.985, 0, 0.305, 5.985, 0, -0.305, 35.91, 0, -1.95, -5.99, 0, 0.28, 5.99, 0, -0.28, 53.88, 0, -2.82, -5.99, 0, 0.24, 5.99, 0, -0.24, 71.85, 0, -3.63, -5.995, 0, 0.185, 5.995, 0, -0.185, 89.82, 0, -4.26, -5.995, 0, 0.125, 5.995, 0, -0.125, 107.82, 0, -4.74, -5.995, 0, 0.045, 5.995, 0, -0.045, 125.79, 0, -5.01, -5.995, 0, -0.06, 5.995, 0, 0.06, 143.79, 0, -5.01, -5.99, 0, -0.21, 5.99, 0, 0.21, 161.76, 0, -4.65, -5.98, 0, -0.435, 5.98, 0, 0.435, 179.73, 0, -3.75, -5.93, 0, -0.83, 5.93, 0, 0.83, 197.64, 0, -2.04, -5.805, 0, -1.44, 5.805, 0, 1.44, 215.31, 0, 1.23, -5.54, 0, -2.225, 5.54, 0, 2.225, 232.47, 0, 6.6, -5.055, 0, -3.155, 5.055, 0, 3.155, 248.55, 0, 14.58, -4.295, 0, -4.12, 4.295, 0, 4.12, 262.8, 0, 25.53, -3.355, 0, -4.925, 3.355, 0, 4.925, 274.32, 0, 39.3, -2.35, 0, -5.475, 2.35, 0, 5.475, 282.93, 0, 55.08, -1.18, 0, -5.825, 1.18, 0, 5.825, 288.42, 0, 72.15, -0.035, 0, -5.965, 0.035, 0, 5.965, 290.01, 0, 90.03, 0.925, 0, -5.9, -0.925, 0, 5.9, 288.63, 0, 107.94, 1.97, 0, -5.62, -1.97, 0, 5.62, 284.46, 0, 125.43, 3.38, 0, -4.79, -3.38, 0, 4.79, 276.81, 0, 141.66, 4.935, 0, -3.04, -4.935, 0, 3.04, 264.18, 0, 154.17, 5.795, 0, -1.385, -5.795, 0, 1.385, 247.2, 0, 159.9, 5.955, 0, -0.695, -5.955, 0, 0.695, 229.41, 0, 162.48, 5.97, 0, -0.555, -5.97, 0, 0.555, 211.47, 0, 164.07, 5.925, 0, -0.855, -5.925, 0, 0.855, 193.59, 0, 165.81, 5.575, 0, -1.955, -5.575, 0, 1.955, 175.92, 0, 169.2, 4.765, 0, -3.485, -4.765, 0, 3.485, 160.14, 0, 177.54, 3.755, 0, -4.61, -3.755, 0, 4.61, 147.33, 0, 190.11, 2.49, 0, -5.365, -2.49, 0, 5.365, 137.61, 0, 205.2, 0.445, 0, -5.78, -0.445, 0, 5.78, 132.39, 0, 222.3, -2.53, 0, -5.015, 2.53, 0, 5.015, 134.94, 0, 239.88, -4.715, 0, -3.555, 4.715, 0, 3.555, 147.57, 0, 252.39, -5.31, 0, -2.775, 5.31, 0, 2.775, 163.23, 0, 261.21, -5.39, 0, -2.63, 5.39, 0, 2.63, 179.43, 0, 269.04, -5.275, 0, -2.84, 5.275, 0, 2.84, 195.57, 0, 276.99, -4.745, 0, -3.565, 4.745, 0, 3.565, 211.08, 0, 286.08, -3.25, 0, -4.83, 3.25, 0, 4.83, 224.04, 0, 298.38, -1.495, 0, -5.745, 1.495, 0, 5.745, 230.58, 0, 315.06, -0.15, 0, -5.945, 0.15, 0, 5.945, 233.01, 0, 332.85, 1.28, 0, -5.785, -1.28, 0, 5.785, 231.48, 0, 350.73, 2.94, 0, -5.085, -2.94, 0, 5.085, 225.33, 0, 367.56, 4.53, 0, -3.73, -4.53, 0, 3.73, 213.84, 0, 381.24, 5.45, 0, -2.42, -5.45, 0, 2.42, 198.15, 0, 389.94, 5.74, 0, -1.7, -5.74, 0, 1.7, 181.14, 0, 395.76, 5.85, 0, -1.285, -5.85, 0, 1.285, 163.71, 0, 400.14, 5.915, 0, -0.96, -5.915, 0, 0.96, 146.04, 0, 403.47, 5.96, 0, -0.665, -5.96, 0, 0.665, 128.22, 0, 405.9, 5.985, 0, -0.35, -5.985, 0, 0.35, 110.28, 0, 407.46, 5.99, 0, 0.045, -5.99, 0, -0.045, 92.31, 0, 408, 5.945, 0, 0.64, -5.945, 0, -0.64, 74.34, 0, 407.19, 5.77, 0, 1.51, -5.77, 0, -1.51, 56.64, 0, 404.16, 5.47, 0, 2.405, -5.47, 0, -2.405, 39.72, 0, 398.13, 5.115, 0, 3.105, -5.115, 0, -3.105, 23.82, 0, 389.73, 4.73, 0, 3.67, -4.73, 0, -3.67, 9.03, 0, 379.5, 4.275, 0, 4.185, -4.275, 0, -4.185, -4.56, 0, 367.71, 3.63, 0, 4.735, -3.63, 0, -4.735, -16.62, 0, 354.39, 2.305, 0, 5.38, -2.305, 0, -5.38, -26.34, 0, 339.3, -0.44, 0, 5.625, 0.44, 0, -5.625, -30.45, 0, 322.11, -2.88, 0, 5.185, 2.88, 0, -5.185, -23.7, 0, 305.55, -3.655, 0, 4.745, 3.655, 0, -4.745, -13.17, 0, 291, -3.68, 0, 4.73, 3.68, 0, -4.73, -1.77, 0, 277.08, -2.89, 0, 5.165, 2.89, 0, -5.165, 8.91, 0, 262.62, 0.02, 0, 5.425, -0.02, 0, -5.425, 15.57, 0, 246.09, 3.54, 0, 4.44, -3.54, 0, -4.44, 8.79, 0, 230.07, 5.08, 0, 3.135, -5.08, 0, -3.135, -5.67, 0, 219.45, 5.385, 0, 2.63, -5.385, 0, -2.63, -21.69, 0, 211.26, 5.39, 0, 2.615, -5.39, 0, -2.615, -37.98, 0, 203.67, 5.175, 0, 3.005, -5.175, 0, -3.005, -54.03, 0, 195.57, 4.555, 0, 3.83, -4.555, 0, -3.83, -69.03, 0, 185.64, 3.865, 0, 4.56, -3.865, 0, -4.56, -81.36, 0, 172.59, 3.425, 0, 4.91, -3.425, 0, -4.91, -92.22, 0, 158.28, 3.005, 0, 5.18, -3.005, 0, -5.18, -101.91, 0, 143.13, 2.46, 0, 5.455, -2.46, 0, -5.455, -110.25, 0, 127.2, 1.61, 0, 5.74, -1.61, 0, -5.74, -116.67, 0, 110.4, 0.185, 0, 5.9, -0.185, 0, -5.9, -119.91, 0, 92.76, -1.465, 0, 5.74, 1.465, 0, -5.74, -117.78, 0, 75, -2.675, 0, 5.335, 2.675, 0, -5.335, -111.12, 0, 58.32, -3.46, 0, 4.875, 3.46, 0, -4.875, -101.73, 0, 42.99, -4.075, 0, 4.37, 4.075, 0, -4.37, -90.36, 0, 29.07, -4.69, 0, 3.68, 4.69, 0, -3.68, -77.28, 0, 16.77, -5.395, 0, 2.39, 5.395, 0, -2.39, -62.22, 0, 6.99, -5.88, 0, 0.965, 5.88, 0, -0.965, -44.91, 0, 2.43, -5.99, 0, 0.33, 5.99, 0, -0.33, -26.94, 0, 1.2, -4.49, 0, 0.2, 4.49, 0, -0.2, -8.97, 0, 0.45, -4.49, 0, 0.24, 4.49, 0, -0.24, 0, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 88
+
+[sub_resource type="PlaneMesh" id="Ground"]
+size = Vector2(4000, 4000)
+
+[sub_resource type="CylinderMesh" id="Cone"]
+top_radius = 0.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 6
+rings = 1
+
+[sub_resource type="PlaneMesh" id="StartLine"]
+size = Vector2(4, 24)
+
+[sub_resource type="BoxMesh" id="Pillar"]
+size = Vector3(1.2, 8, 1.2)
+
+[sub_resource type="BoxMesh" id="Beam"]
+size = Vector3(1.2, 0.9, 36)
+
+[sub_resource type="QuadMesh" id="Banner"]
+size = Vector2(34, 1.3)
+
+[sub_resource type="BoxShape3D" id="FlagPole"]
+size = Vector3(0.15, 3, 0.15)
+
+[sub_resource type="QuadMesh" id="SunQuad"]
+size = Vector2(230, 230)
+
+[sub_resource type="QuadMesh" id="Cloud0"]
+size = Vector2(207.8824, 90.9485)
+
+[sub_resource type="QuadMesh" id="Cloud1"]
+size = Vector2(211.4345, 105.7172)
+
+[sub_resource type="QuadMesh" id="Cloud2"]
+size = Vector2(165.0414, 61.8905)
+
+[sub_resource type="QuadMesh" id="Cloud3"]
+size = Vector2(169.4415, 74.1307)
+
+[sub_resource type="QuadMesh" id="Cloud4"]
+size = Vector2(160.6231, 80.3115)
+
+[sub_resource type="QuadMesh" id="Cloud5"]
+size = Vector2(168.6449, 63.2418)
+
+[sub_resource type="QuadMesh" id="Cloud6"]
+size = Vector2(226.9782, 99.3029)
+
+[sub_resource type="QuadMesh" id="Cloud7"]
+size = Vector2(181.4278, 90.7139)
+
+[sub_resource type="QuadMesh" id="Cloud8"]
+size = Vector2(227.1239, 85.1715)
+
+[sub_resource type="QuadMesh" id="Cloud9"]
+size = Vector2(188.1278, 82.3059)
+
+[sub_resource type="QuadMesh" id="Cloud10"]
+size = Vector2(180.5104, 90.2552)
+
+[sub_resource type="QuadMesh" id="Cloud11"]
+size = Vector2(272.6267, 102.235)
+
+[sub_resource type="QuadMesh" id="Cloud12"]
+size = Vector2(291.5642, 127.5593)
+
+[sub_resource type="QuadMesh" id="Cloud13"]
+size = Vector2(274.9837, 137.4918)
+
+[sub_resource type="QuadMesh" id="Cloud14"]
+size = Vector2(268.6579, 100.7467)
+
+[node name="TropicalTrack" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.825336, 0.399262, -0.399263, 0, 0.707107, 0.707107, 0.564643, -0.5836, 0.583601, 0, 20, 0)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.35
+shadow_enabled = true
+directional_shadow_max_distance = 300.0
+
+[node name="ArcadeAudio" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="RaceManager" type="Node" parent="."]
+script = ExtResource("3")
+road_reference_path = NodePath("../KartRing")
+enable_bots = true
+
+[node name="RaceHUD" parent="." instance=ExtResource("4")]
+
+[node name="KartRing" type="Node3D" parent="."]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="Track" type="Node3D" parent="."]
+
+[node name="TrackPath" type="Path3D" parent="Track"]
+curve = SubResource("TrackCurve")
+script = ExtResource("5")
+
+[node name="Road" type="CSGPolygon3D" parent="Track"]
+polygon = PackedVector2Array(-12, 0, -12, 0.06, 12, 0.06, 12, 0)
+mode = 2
+path_node = NodePath("../TrackPath")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 1
+path_local = false
+path_continuous_u = true
+path_u_distance = 24
+path_joined = false
+material = ExtResource("6")
+
+[node name="CurbL" type="CSGPolygon3D" parent="Track"]
+polygon = PackedVector2Array(12, 0, 12, 0.08, 13.8, 0.08, 13.8, 0)
+mode = 2
+path_node = NodePath("../TrackPath")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 1
+path_local = false
+path_continuous_u = true
+path_u_distance = 6
+path_joined = false
+material = ExtResource("7")
+
+[node name="CurbR" type="CSGPolygon3D" parent="Track"]
+polygon = PackedVector2Array(-13.8, 0, -13.8, 0.08, -12, 0.08, -12, 0)
+mode = 2
+path_node = NodePath("../TrackPath")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 1
+path_local = false
+path_continuous_u = true
+path_u_distance = 6
+path_joined = false
+material = ExtResource("7")
+
+[node name="VergeL" type="CSGPolygon3D" parent="Track"]
+polygon = PackedVector2Array(13.8, 0, 13.8, 0.06, 16.8, 0.06, 16.8, 0)
+mode = 2
+path_node = NodePath("../TrackPath")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 1
+path_local = false
+path_continuous_u = true
+path_u_distance = 8
+path_joined = false
+material = ExtResource("8")
+
+[node name="VergeR" type="CSGPolygon3D" parent="Track"]
+polygon = PackedVector2Array(-16.8, 0, -16.8, 0.06, -13.8, 0.06, -13.8, 0)
+mode = 2
+path_node = NodePath("../TrackPath")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 1
+path_local = false
+path_continuous_u = true
+path_u_distance = 8
+path_joined = false
+material = ExtResource("8")
+
+[node name="EdgeLineL" type="CSGPolygon3D" parent="Track"]
+polygon = PackedVector2Array(10.9, 0, 10.9, 0.1, 11.45, 0.1, 11.45, 0)
+mode = 2
+path_node = NodePath("../TrackPath")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 1
+path_local = false
+path_continuous_u = true
+path_u_distance = 10
+path_joined = false
+material = ExtResource("9")
+
+[node name="EdgeLineR" type="CSGPolygon3D" parent="Track"]
+polygon = PackedVector2Array(-11.45, 0, -11.45, 0.1, -10.9, 0.1, -10.9, 0)
+mode = 2
+path_node = NodePath("../TrackPath")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 1
+path_local = false
+path_continuous_u = true
+path_u_distance = 10
+path_joined = false
+material = ExtResource("9")
+
+[node name="CenterDashes" type="CSGPolygon3D" parent="Track"]
+polygon = PackedVector2Array(-0.3, 0, -0.3, 0.1, 0.3, 0.1, 0.3, 0)
+mode = 2
+path_node = NodePath("../TrackPath")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 1
+path_local = false
+path_continuous_u = true
+path_u_distance = 12
+path_joined = false
+material = ExtResource("10")
+
+[node name="BarrierL" type="CSGPolygon3D" parent="Track"]
+polygon = PackedVector2Array(16.8, 0, 16.8, 1.1, 17.5, 1.1, 17.5, 0)
+mode = 2
+path_node = NodePath("../TrackPath")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 1
+path_local = false
+path_continuous_u = true
+path_u_distance = 4
+path_joined = false
+material = ExtResource("11")
+use_collision = true
+
+[node name="BarrierR" type="CSGPolygon3D" parent="Track"]
+polygon = PackedVector2Array(-17.5, 0, -17.5, 1.1, -16.8, 1.1, -16.8, 0)
+mode = 2
+path_node = NodePath("../TrackPath")
+path_interval_type = 0
+path_interval = 1.5
+path_simplify_angle = 0.0
+path_rotation = 1
+path_local = false
+path_continuous_u = true
+path_u_distance = 4
+path_joined = false
+material = ExtResource("11")
+use_collision = true
+
+[node name="StartLine" type="MeshInstance3D" parent="Track"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+mesh = SubResource("StartLine")
+material_override = ExtResource("12")
+cast_shadow = 0
+
+[node name="Gantry" type="Node3D" parent="Track"]
+
+[node name="PillarL" type="MeshInstance3D" parent="Track/Gantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -17.15)
+mesh = SubResource("Pillar")
+material_override = ExtResource("13")
+
+[node name="PillarR" type="MeshInstance3D" parent="Track/Gantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 17.15)
+mesh = SubResource("Pillar")
+material_override = ExtResource("13")
+
+[node name="Beam" type="MeshInstance3D" parent="Track/Gantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.3, 0)
+mesh = SubResource("Beam")
+material_override = ExtResource("14")
+
+[node name="Banner" type="MeshInstance3D" parent="Track/Gantry"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 7.15, 0)
+mesh = SubResource("Banner")
+material_override = ExtResource("15")
+cast_shadow = 0
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Ground" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.5781, 0, 183.2453)
+mesh = SubResource("Ground")
+material_override = ExtResource("16")
+cast_shadow = 0
+
+[node name="Mountains" type="Node3D" parent="Scenery"]
+
+[node name="Far0" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(94.0207, 0, 0, 0, 283.0329, 0, 0, 0, 94.0207, 1298.2522, 139.5164, 93.4824)
+mesh = SubResource("Cone")
+material_override = ExtResource("17")
+cast_shadow = 0
+
+[node name="Far1" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(71.0073, 0, 0, 0, 201.0229, 0, 0, 0, 71.0073, 1068.9251, 98.5114, 763.0896)
+mesh = SubResource("Cone")
+material_override = ExtResource("18")
+cast_shadow = 0
+
+[node name="Far2" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(96.0375, 0, 0, 0, 176.9944, 0, 0, 0, 96.0375, 874.7006, 86.4972, 962.0428)
+mesh = SubResource("Cone")
+material_override = ExtResource("17")
+cast_shadow = 0
+
+[node name="Far3" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(85.1004, 0, 0, 0, 250.6965, 0, 0, 0, 85.1004, 396.6518, 123.3482, 1354.044)
+mesh = SubResource("Cone")
+material_override = ExtResource("18")
+cast_shadow = 0
+
+[node name="Far4" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(108.4398, 0, 0, 0, 167.3478, 0, 0, 0, 108.4398, -196.1817, 81.6739, 1280.4443)
+mesh = SubResource("Cone")
+material_override = ExtResource("17")
+cast_shadow = 0
+
+[node name="Far5" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(101.2925, 0, 0, 0, 215.191, 0, 0, 0, 101.2925, -631.7095, 105.5955, 1025.1115)
+mesh = SubResource("Cone")
+material_override = ExtResource("18")
+cast_shadow = 0
+
+[node name="Far6" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(116.7417, 0, 0, 0, 194.8185, 0, 0, 0, 116.7417, -998.5713, 95.4092, 725.7169)
+mesh = SubResource("Cone")
+material_override = ExtResource("17")
+cast_shadow = 0
+
+[node name="Far7" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(88.2759, 0, 0, 0, 266.0554, 0, 0, 0, 88.2759, -999.6908, 131.0277, 289.1119)
+mesh = SubResource("Cone")
+material_override = ExtResource("18")
+cast_shadow = 0
+
+[node name="Far8" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(117.9088, 0, 0, 0, 227.1976, 0, 0, 0, 117.9088, -912.9799, 111.5988, -337.3477)
+mesh = SubResource("Cone")
+material_override = ExtResource("17")
+cast_shadow = 0
+
+[node name="Far9" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(104.179, 0, 0, 0, 227.6839, 0, 0, 0, 104.179, -556.1545, 111.842, -700.4851)
+mesh = SubResource("Cone")
+material_override = ExtResource("18")
+cast_shadow = 0
+
+[node name="Far10" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(111.8867, 0, 0, 0, 198.6839, 0, 0, 0, 111.8867, -252.5148, 97.3419, -949.8654)
+mesh = SubResource("Cone")
+material_override = ExtResource("17")
+cast_shadow = 0
+
+[node name="Far11" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(90.4674, 0, 0, 0, 296.7401, 0, 0, 0, 90.4674, 255.8082, 146.3701, -920.0063)
+mesh = SubResource("Cone")
+material_override = ExtResource("18")
+cast_shadow = 0
+
+[node name="Far12" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(88.3945, 0, 0, 0, 239.6228, 0, 0, 0, 88.3945, 866.2621, 117.8114, -645.1958)
+mesh = SubResource("Cone")
+material_override = ExtResource("17")
+cast_shadow = 0
+
+[node name="Far13" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(91.2514, 0, 0, 0, 230.4317, 0, 0, 0, 91.2514, 1146.1211, 113.2158, -288.6331)
+mesh = SubResource("Cone")
+material_override = ExtResource("18")
+cast_shadow = 0
+
+[node name="Near0" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(62.5612, 0, 0, 0, 98.8647, 0, 0, 0, 62.5612, 864.3769, 47.4323, 269.7295)
+mesh = SubResource("Cone")
+material_override = ExtResource("19")
+cast_shadow = 0
+
+[node name="Near1" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(87.9473, 0, 0, 0, 66.74, 0, 0, 0, 87.9473, 776.1931, 31.37, 546.3446)
+mesh = SubResource("Cone")
+material_override = ExtResource("20")
+cast_shadow = 0
+
+[node name="Near2" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(71.0172, 0, 0, 0, 115.7456, 0, 0, 0, 71.0172, 603.4249, 55.8728, 766.4429)
+mesh = SubResource("Cone")
+material_override = ExtResource("19")
+cast_shadow = 0
+
+[node name="Near3" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(87.298, 0, 0, 0, 135.915, 0, 0, 0, 87.298, 304.9944, 65.9575, 906.278)
+mesh = SubResource("Cone")
+material_override = ExtResource("20")
+cast_shadow = 0
+
+[node name="Near4" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(88.4188, 0, 0, 0, 79.7382, 0, 0, 0, 88.4188, 23.7966, 37.8691, 1039.4795)
+mesh = SubResource("Cone")
+material_override = ExtResource("19")
+cast_shadow = 0
+
+[node name="Near5" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(93.6755, 0, 0, 0, 65.1951, 0, 0, 0, 93.6755, -224.8508, 30.5976, 862.9474)
+mesh = SubResource("Cone")
+material_override = ExtResource("20")
+cast_shadow = 0
+
+[node name="Near6" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(77.1989, 0, 0, 0, 55.5557, 0, 0, 0, 77.1989, -513.4168, 25.7778, 813.1538)
+mesh = SubResource("Cone")
+material_override = ExtResource("19")
+cast_shadow = 0
+
+[node name="Near7" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(66.0803, 0, 0, 0, 134.3112, 0, 0, 0, 66.0803, -588.5917, 65.1556, 510.9355)
+mesh = SubResource("Cone")
+material_override = ExtResource("20")
+cast_shadow = 0
+
+[node name="Near8" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(69.4599, 0, 0, 0, 139.7787, 0, 0, 0, 69.4599, -697.1163, 67.8894, 227.767)
+mesh = SubResource("Cone")
+material_override = ExtResource("19")
+cast_shadow = 0
+
+[node name="Near9" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(67.2154, 0, 0, 0, 86.888, 0, 0, 0, 67.2154, -617.4075, 41.444, -196.4979)
+mesh = SubResource("Cone")
+material_override = ExtResource("20")
+cast_shadow = 0
+
+[node name="Near10" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(93.6222, 0, 0, 0, 57.1279, 0, 0, 0, 93.6222, -466.1523, 26.5639, -496.0374)
+mesh = SubResource("Cone")
+material_override = ExtResource("19")
+cast_shadow = 0
+
+[node name="Near11" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(62.9374, 0, 0, 0, 109.6846, 0, 0, 0, 62.9374, -216.5526, 52.8423, -554.5807)
+mesh = SubResource("Cone")
+material_override = ExtResource("20")
+cast_shadow = 0
+
+[node name="Near12" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(99.7594, 0, 0, 0, 60.6324, 0, 0, 0, 99.7594, 177.9197, 28.3162, -615.8243)
+mesh = SubResource("Cone")
+material_override = ExtResource("19")
+cast_shadow = 0
+
+[node name="Near13" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(97.2176, 0, 0, 0, 89.6982, 0, 0, 0, 97.2176, 425.6076, 42.8491, -639.2901)
+mesh = SubResource("Cone")
+material_override = ExtResource("20")
+cast_shadow = 0
+
+[node name="Near14" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(71.3399, 0, 0, 0, 98.4807, 0, 0, 0, 71.3399, 701.7552, 47.2404, -319.962)
+mesh = SubResource("Cone")
+material_override = ExtResource("19")
+cast_shadow = 0
+
+[node name="Near15" type="MeshInstance3D" parent="Scenery/Mountains"]
+transform = Transform3D(84.0681, 0, 0, 0, 75.0337, 0, 0, 0, 84.0681, 911.2508, 35.5169, -60.5028)
+mesh = SubResource("Cone")
+material_override = ExtResource("20")
+cast_shadow = 0
+
+[node name="Sky" type="Node3D" parent="Scenery"]
+
+[node name="Cloud0" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1048.3511, 360.759, -115.9106)
+mesh = SubResource("Cloud0")
+material_override = ExtResource("21")
+cast_shadow = 0
+
+[node name="Cloud1" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -690.8699, 258.7256, 912.2842)
+mesh = SubResource("Cloud1")
+material_override = ExtResource("22")
+cast_shadow = 0
+
+[node name="Cloud2" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.9169, 379.9858, 1523.1382)
+mesh = SubResource("Cloud2")
+material_override = ExtResource("23")
+cast_shadow = 0
+
+[node name="Cloud3" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -591.3429, 330.5187, 1045.9131)
+mesh = SubResource("Cloud3")
+material_override = ExtResource("21")
+cast_shadow = 0
+
+[node name="Cloud4" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -788.3868, 269.4283, 473.3183)
+mesh = SubResource("Cloud4")
+material_override = ExtResource("22")
+cast_shadow = 0
+
+[node name="Cloud5" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1098.937, 230.5422, 154.845)
+mesh = SubResource("Cloud5")
+material_override = ExtResource("23")
+cast_shadow = 0
+
+[node name="Cloud6" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -162.197, 374.4525, -1282.3895)
+mesh = SubResource("Cloud6")
+material_override = ExtResource("21")
+cast_shadow = 0
+
+[node name="Cloud7" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -132.9678, 333.5591, -751.9744)
+mesh = SubResource("Cloud7")
+material_override = ExtResource("22")
+cast_shadow = 0
+
+[node name="Cloud8" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 324.938, 223.5961, 1228.9877)
+mesh = SubResource("Cloud8")
+material_override = ExtResource("23")
+cast_shadow = 0
+
+[node name="Cloud9" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -441.6225, 259.2633, 1107.836)
+mesh = SubResource("Cloud9")
+material_override = ExtResource("21")
+cast_shadow = 0
+
+[node name="Cloud10" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1021.0925, 398.1528, -272.5442)
+mesh = SubResource("Cloud10")
+material_override = ExtResource("22")
+cast_shadow = 0
+
+[node name="Cloud11" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -573.2573, 246.9978, -707.2113)
+mesh = SubResource("Cloud11")
+material_override = ExtResource("23")
+cast_shadow = 0
+
+[node name="Cloud12" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -821.2307, 324.1189, -153.6504)
+mesh = SubResource("Cloud12")
+material_override = ExtResource("21")
+cast_shadow = 0
+
+[node name="Cloud13" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -943.466, 313.2471, 1036.8911)
+mesh = SubResource("Cloud13")
+material_override = ExtResource("22")
+cast_shadow = 0
+
+[node name="Cloud14" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.4209, 255.727, -788.7918)
+mesh = SubResource("Cloud14")
+material_override = ExtResource("23")
+cast_shadow = 0
+
+[node name="PixelSun" type="MeshInstance3D" parent="Scenery/Sky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1150, 430, 340)
+mesh = SubResource("SunQuad")
+material_override = ExtResource("24")
+cast_shadow = 0
+
+[node name="Palms" type="Node3D" parent="Scenery"]
+
+[node name="Bushes" type="Node3D" parent="Scenery"]
+
+[node name="Rocks" type="Node3D" parent="Scenery"]
+
+[node name="Huts" type="Node3D" parent="Scenery"]
+
+[node name="Signs" type="Node3D" parent="Scenery"]
+
+[node name="Palm1" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.0375, 0, 0, 0, 1.0375, 0, -0, 0, 1.0375, -3.9705, 0, -25.268)
+
+[node name="Palm2" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.1989, 0, 0, 0, 1.1989, 0, -0, 0, 1.1989, -0.0369, 0, 21.6356)
+
+[node name="Palm3" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.178, 0, 0, 0, 1.178, 0, -0, 0, 1.178, 87.9738, 0, -30.5331)
+
+[node name="Palm4" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.2468, 0, 0, 0, 1.2468, 0, -0, 0, 1.2468, 181.6247, 0, -35.1921)
+
+[node name="Palm5" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.0629, 0, 0, 0, 1.0629, 0, -0, 0, 1.0629, 178.6829, 0, 25.5355)
+
+[node name="Palm6" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.0807, 0, 0, 0, 1.0807, 0, -0, 0, 1.0807, 211.0347, 0, -21.563)
+
+[node name="Palm7" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.2068, 0, 0, 0, 1.2068, 0, -0, 0, 1.2068, 204.7688, 0, 27.3844)
+
+[node name="Palm8" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.8629, 0, 0, 0, 0.8629, 0, -0, 0, 0.8629, 281.3663, 0, 5.0377)
+
+[node name="Palm9" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1953, 0, 0, 0, 1.1953, 0, -0, 0, 1.1953, 256.6784, 0, 60.8508)
+
+[node name="Palm10" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.0664, 0, 0, 0, 1.0664, 0, -0, 0, 1.0664, 320.4206, 0, 74.1212)
+
+[node name="Palm11" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.9254, 0, 0, 0, 0.9254, 0, -0, 0, 0.9254, 304.2587, 0, 146.746)
+
+[node name="Palm12" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.0119, 0, 0, 0, 1.0119, 0, -0, 0, 1.0119, 235.6901, 0, 194.9207)
+
+[node name="Palm13" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.2606, 0, 0, 0, 1.2606, 0, -0, 0, 1.2606, 228.5813, 0, 134.9012)
+
+[node name="Palm14" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.1326, 0, 0, 0, 1.1326, 0, -0, 0, 1.1326, 196.3682, 0, 135.0333)
+
+[node name="Palm15" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.0544, 0, 0, 0, 1.0544, 0, -0, 0, 1.0544, 183.8117, 0, 199.688)
+
+[node name="Palm16" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(0.8843, 0, 0, 0, 0.8843, 0, -0, 0, 0.8843, 155.0717, 0, 221.853)
+
+[node name="Palm17" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(0.9093, 0, 0, 0, 0.9093, 0, -0, 0, 0.9093, 114.5218, 0, 264.9854)
+
+[node name="Palm18" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.172, 0, 0, 0, 1.172, 0, -0, 0, 1.172, 174.4835, 0, 235.4697)
+
+[node name="Palm19" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.854, 0, 0, 0, 0.854, 0, -0, 0, 0.854, 202.5541, 0, 304.7547)
+
+[node name="Palm20" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1828, 0, 0, 0, 1.1828, 0, -0, 0, 1.1828, 256.0172, 0, 309.0909)
+
+[node name="Palm21" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.0191, 0, 0, 0, 1.0191, 0, -0, 0, 1.0191, 253.1963, 0, 347.4182)
+
+[node name="Palm22" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(0.9303, 0, 0, 0, 0.9303, 0, -0, 0, 0.9303, 198.1558, 0, 355.0028)
+
+[node name="Palm23" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1076, 0, 0, 0, 1.1076, 0, -0, 0, 1.1076, 174.7487, 0, 419.2477)
+
+[node name="Palm24" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.2574, 0, 0, 0, 1.2574, 0, -0, 0, 1.2574, 133.7829, 0, 378.2592)
+
+[node name="Palm25" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.2759, 0, 0, 0, 1.2759, 0, -0, 0, 1.2759, 113.0468, 0, 432.317)
+
+[node name="Palm26" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.008, 0, 0, 0, 1.008, 0, -0, 0, 1.008, 106.7855, 0, 381.4447)
+
+[node name="Palm27" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.257, 0, 0, 0, 1.257, 0, -0, 0, 1.257, 80.3777, 0, 440.2259)
+
+[node name="Palm28" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1486, 0, 0, 0, 1.1486, 0, -0, 0, 1.1486, 39.3692, 0, 430.9151)
+
+[node name="Palm29" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.1538, 0, 0, 0, 1.1538, 0, -0, 0, 1.1538, 62.7269, 0, 373.2719)
+
+[node name="Palm30" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.2125, 0, 0, 0, 1.2125, 0, -0, 0, 1.2125, -15.8061, 0, 387.0571)
+
+[node name="Palm31" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.1127, 0, 0, 0, 1.1127, 0, -0, 0, 1.1127, -46.6713, 0, 365.852)
+
+[node name="Palm32" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.865, 0, 0, 0, 0.865, 0, -0, 0, 0.865, -4.6845, 0, 328.1087)
+
+[node name="Palm33" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.2834, 0, 0, 0, 1.2834, 0, -0, 0, 1.2834, 6.1859, 0, 311.6991)
+
+[node name="Palm34" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(0.8904, 0, 0, 0, 0.8904, 0, -0, 0, 0.8904, 28.4593, 0, 289.0759)
+
+[node name="Palm35" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(0.8848, 0, 0, 0, 0.8848, 0, -0, 0, 0.8848, -17.4661, 0, 242.4918)
+
+[node name="Palm36" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(0.9854, 0, 0, 0, 0.9854, 0, -0, 0, 0.9854, -12.7631, 0, 239.4702)
+
+[node name="Palm37" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.2951, 0, 0, 0, 1.2951, 0, -0, 0, 1.2951, 11.6875, 0, 203.1677)
+
+[node name="Palm38" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.2682, 0, 0, 0, 1.2682, 0, -0, 0, 1.2682, -40.478, 0, 174.1806)
+
+[node name="Palm39" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.2226, 0, 0, 0, 1.2226, 0, -0, 0, 1.2226, -92.4167, 0, 192.3344)
+
+[node name="Palm40" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(0.9698, 0, 0, 0, 0.9698, 0, -0, 0, 0.9698, -77.6944, 0, 138.69)
+
+[node name="Palm41" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(0.8994, 0, 0, 0, 0.8994, 0, -0, 0, 0.8994, -135.2867, 0, 139.3)
+
+[node name="Palm42" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.9809, 0, 0, 0, 0.9809, 0, -0, 0, 0.9809, -141.4412, 0, 99.0886)
+
+[node name="Palm43" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1878, 0, 0, 0, 1.1878, 0, -0, 0, 1.1878, -66.2457, 0, 36.3512)
+
+[node name="Palm44" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.2715, 0, 0, 0, 1.2715, 0, -0, 0, 1.2715, -47.8521, 0, 28.2507)
+
+[node name="Palm45" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1966, 0, 0, 0, 1.1966, 0, -0, 0, 1.1966, -29.0196, 0, -25.1186)
+
+[node name="Bush1" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0582, 0, 0, 0, 1.0582, 0, -0, 0, 1.0582, -1.0381, 0, -19.4653)
+
+[node name="Bush2" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0725, 0, 0, 0, 1.0725, 0, -0, 0, 1.0725, 48.88, 0, 17.8209)
+
+[node name="Bush3" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.7169, 0, 0, 0, 0.7169, 0, -0, 0, 0.7169, 72.6199, 0, 15.5704)
+
+[node name="Bush4" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9153, 0, 0, 0, 0.9153, 0, -0, 0, 0.9153, 95.2656, 0, -22.9211)
+
+[node name="Bush5" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8916, 0, 0, 0, 0.8916, 0, -0, 0, 0.8916, 96.4037, 0, 15.0155)
+
+[node name="Bush6" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0805, 0, 0, 0, 1.0805, 0, -0, 0, 1.0805, 143.9776, 0, -23.7714)
+
+[node name="Bush7" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0834, 0, 0, 0, 1.0834, 0, -0, 0, 1.0834, 166.8547, 0, 15.7079)
+
+[node name="Bush8" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0089, 0, 0, 0, 1.0089, 0, -0, 0, 1.0089, 210.772, 0, 19.5713)
+
+[node name="Bush9" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.7958, 0, 0, 0, 0.7958, 0, -0, 0, 0.7958, 246.5174, 0, -9.5657)
+
+[node name="Bush10" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8066, 0, 0, 0, 0.8066, 0, -0, 0, 0.8066, 230.041, 0, 26.2483)
+
+[node name="Bush11" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9897, 0, 0, 0, 0.9897, 0, -0, 0, 0.9897, 266.0333, 0, 67.7383)
+
+[node name="Bush12" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.7532, 0, 0, 0, 0.7532, 0, -0, 0, 0.7532, 270.6191, 0, 85.1374)
+
+[node name="Bush13" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8894, 0, 0, 0, 0.8894, 0, -0, 0, 0.8894, 270.2775, 0, 105.1058)
+
+[node name="Bush14" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.72, 0, 0, 0, 0.72, 0, -0, 0, 0.72, 225.2147, 0, 182.2181)
+
+[node name="Bush15" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.7788, 0, 0, 0, 0.7788, 0, -0, 0, 0.7788, 221.6635, 0, 143.9224)
+
+[node name="Bush16" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9142, 0, 0, 0, 0.9142, 0, -0, 0, 0.9142, 201.5482, 0, 184.692)
+
+[node name="Bush17" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.7742, 0, 0, 0, 0.7742, 0, -0, 0, 0.7742, 124.2681, 0, 190.3649)
+
+[node name="Bush18" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8711, 0, 0, 0, 0.8711, 0, -0, 0, 0.8711, 112.7083, 0, 220.1628)
+
+[node name="Bush19" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8405, 0, 0, 0, 0.8405, 0, -0, 0, 0.8405, 152.3218, 0, 232.6738)
+
+[node name="Bush20" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.7037, 0, 0, 0, 0.7037, 0, -0, 0, 0.7037, 191.2514, 0, 296.989)
+
+[node name="Bush21" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9901, 0, 0, 0, 0.9901, 0, -0, 0, 0.9901, 235.025, 0, 280.0057)
+
+[node name="Bush22" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.99, 0, 0, 0, 0.99, 0, -0, 0, 0.99, 252.3087, 0, 339.7718)
+
+[node name="Bush23" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9562, 0, 0, 0, 0.9562, 0, -0, 0, 0.9562, 226.5326, 0, 397.1569)
+
+[node name="Bush24" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.876, 0, 0, 0, 0.876, 0, -0, 0, 0.876, 201.4742, 0, 365.7329)
+
+[node name="Bush25" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9584, 0, 0, 0, 0.9584, 0, -0, 0, 0.9584, 185.9685, 0, 373.8488)
+
+[node name="Bush26" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8249, 0, 0, 0, 0.8249, 0, -0, 0, 0.8249, 143.0684, 0, 385.1295)
+
+[node name="Bush27" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8371, 0, 0, 0, 0.8371, 0, -0, 0, 0.8371, 124.1736, 0, 426.6776)
+
+[node name="Bush28" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0709, 0, 0, 0, 1.0709, 0, -0, 0, 1.0709, 120.4702, 0, 387.8893)
+
+[node name="Bush29" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0522, 0, 0, 0, 1.0522, 0, -0, 0, 1.0522, 98.7071, 0, 427.7927)
+
+[node name="Bush30" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8972, 0, 0, 0, 0.8972, 0, -0, 0, 0.8972, 97.9135, 0, 388.1165)
+
+[node name="Bush31" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8687, 0, 0, 0, 0.8687, 0, -0, 0, 0.8687, 45.0129, 0, 420.4599)
+
+[node name="Bush32" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8879, 0, 0, 0, 0.8879, 0, -0, 0, 0.8879, 56.8121, 0, 384.3009)
+
+[node name="Bush33" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8236, 0, 0, 0, 0.8236, 0, -0, 0, 0.8236, 19.2335, 0, 410.3681)
+
+[node name="Bush34" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0554, 0, 0, 0, 1.0554, 0, -0, 0, 1.0554, 38.2016, 0, 376.1472)
+
+[node name="Bush35" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9699, 0, 0, 0, 0.9699, 0, -0, 0, 0.9699, -3.358, 0, 395.478)
+
+[node name="Bush36" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0561, 0, 0, 0, 1.0561, 0, -0, 0, 1.0561, 21.3927, 0, 363.5547)
+
+[node name="Bush37" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0782, 0, 0, 0, 1.0782, 0, -0, 0, 1.0782, -49.601, 0, 319.8684)
+
+[node name="Bush38" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8843, 0, 0, 0, 0.8843, 0, -0, 0, 0.8843, 8.7808, 0, 293.5347)
+
+[node name="Bush39" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.7994, 0, 0, 0, 0.7994, 0, -0, 0, 0.7994, 24.5837, 0, 272.4509)
+
+[node name="Bush40" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9341, 0, 0, 0, 0.9341, 0, -0, 0, 0.9341, 9.7281, 0, 207.083)
+
+[node name="Bush41" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.7919, 0, 0, 0, 0.7919, 0, -0, 0, 0.7919, -13.3865, 0, 193.6818)
+
+[node name="Bush42" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9182, 0, 0, 0, 0.9182, 0, -0, 0, 0.9182, -51.7526, 0, 218.1681)
+
+[node name="Bush43" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.7421, 0, 0, 0, 0.7421, 0, -0, 0, 0.7421, -96.1914, 0, 184.7815)
+
+[node name="Bush44" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0527, 0, 0, 0, 1.0527, 0, -0, 0, 1.0527, -65.9319, 0, 159.908)
+
+[node name="Bush45" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.7576, 0, 0, 0, 0.7576, 0, -0, 0, 0.7576, -111.5853, 0, 163.8724)
+
+[node name="Bush46" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0738, 0, 0, 0, 1.0738, 0, -0, 0, 1.0738, -135.491, 0, 115.9529)
+
+[node name="Bush47" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.7063, 0, 0, 0, 0.7063, 0, -0, 0, 0.7063, -130.713, 0, 56.2156)
+
+[node name="Bush48" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.7345, 0, 0, 0, 0.7345, 0, -0, 0, 0.7345, -73.226, 0, 37.8524)
+
+[node name="Bush49" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9738, 0, 0, 0, 0.9738, 0, -0, 0, 0.9738, -47.3297, 0, -17.1254)
+
+[node name="Bush50" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8415, 0, 0, 0, 0.8415, 0, -0, 0, 0.8415, 381.3353, 0, 161.9542)
+
+[node name="Rock1" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.0519, 0, 0, 0, 1.0519, 0, -0, 0, 1.0519, 250.0667, 0, 64.2837)
+
+[node name="Bush51" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.1008, 0, 0, 0, 1.1008, 0, -0, 0, 1.1008, 272.0003, 0, 321.4776)
+
+[node name="Rock2" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.1085, 0, 0, 0, 1.1085, 0, -0, 0, 1.1085, 442.41, 0, 295.9134)
+
+[node name="Bush52" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0048, 0, 0, 0, 1.0048, 0, -0, 0, 1.0048, 483.9272, 0, 400.8208)
+
+[node name="Palm46" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1693, 0, 0, 0, 1.1693, 0, -0, 0, 1.1693, -31.7951, 0, 596.1492)
+
+[node name="Rock3" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.2094, 0, 0, 0, 1.2094, 0, -0, 0, 1.2094, -204.3606, 0, 449.1695)
+
+[node name="Rock4" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.919, 0, 0, 0, 0.919, 0, -0, 0, 0.919, 205.218, 0, 213.9504)
+
+[node name="Bush53" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2107, 0, 0, 0, 1.2107, 0, -0, 0, 1.2107, -209.9889, 0, -112.537)
+
+[node name="Rock5" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.9037, 0, 0, 0, 0.9037, 0, -0, 0, 0.9037, 139.3413, 0, 475.231)
+
+[node name="Hut1" parent="Scenery/Huts" instance=ExtResource("29")]
+transform = Transform3D(1.5665, 0, 0.2381, 0, 1.5845, 0, -0.2381, 0, 1.5665, 186.3312, 0, 472.3119)
+
+[node name="Bush54" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2169, 0, 0, 0, 1.2169, 0, -0, 0, 1.2169, -209.5083, 0, 377.5725)
+
+[node name="Rock6" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.3518, 0, 0, 0, 1.3518, 0, -0, 0, 1.3518, 107.9723, 0, 172.7051)
+
+[node name="Rock7" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.0708, 0, 0, 0, 1.0708, 0, -0, 0, 1.0708, 289.8162, 0, 210.7928)
+
+[node name="Rock8" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.728, 0, 0, 0, 0.728, 0, -0, 0, 0.728, 214.0601, 0, 620.8578)
+
+[node name="Rock9" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.9685, 0, 0, 0, 0.9685, 0, -0, 0, 0.9685, -48.2679, 0, -75.2422)
+
+[node name="Hut2" parent="Scenery/Huts" instance=ExtResource("29")]
+transform = Transform3D(0.7853, 0, -1.0065, 0, 1.2766, 0, 1.0065, 0, 0.7853, -109.3351, 0, 249.6311)
+
+[node name="Palm47" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.3008, 0, 0, 0, 1.3008, 0, -0, 0, 1.3008, 479.4131, 0, -208.9878)
+
+[node name="Bush55" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9754, 0, 0, 0, 0.9754, 0, -0, 0, 0.9754, 54.0091, 0, -214.5591)
+
+[node name="Bush56" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0652, 0, 0, 0, 1.0652, 0, -0, 0, 1.0652, -178.9921, 0, 81.085)
+
+[node name="Bush57" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0505, 0, 0, 0, 1.0505, 0, -0, 0, 1.0505, 103.6356, 0, -159.626)
+
+[node name="Hut3" parent="Scenery/Huts" instance=ExtResource("29")]
+transform = Transform3D(-0.8089, 0, 1.0041, 0, 1.2894, 0, -1.0041, 0, -0.8089, -167.6373, 0, -23.4872)
+
+[node name="Rock10" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.6033, 0, 0, 0, 1.6033, 0, -0, 0, 1.6033, -40.0229, 0, -36.1079)
+
+[node name="Palm48" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.2423, 0, 0, 0, 1.2423, 0, -0, 0, 1.2423, -31.5081, 0, -193.4294)
+
+[node name="Bush58" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2389, 0, 0, 0, 1.2389, 0, -0, 0, 1.2389, 473.924, 0, -157.694)
+
+[node name="Hut4" parent="Scenery/Huts" instance=ExtResource("29")]
+transform = Transform3D(1.3694, 0, -0.4582, 0, 1.444, 0, 0.4582, 0, 1.3694, 369.8786, 0, 284.5644)
+
+[node name="Bush59" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9255, 0, 0, 0, 0.9255, 0, -0, 0, 0.9255, 485.3083, 0, 158.5343)
+
+[node name="Bush60" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8472, 0, 0, 0, 0.8472, 0, -0, 0, 0.8472, -118.9248, 0, 417.5534)
+
+[node name="Bush61" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8906, 0, 0, 0, 0.8906, 0, -0, 0, 0.8906, 230.0682, 0, -23.6148)
+
+[node name="Rock11" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.0814, 0, 0, 0, 1.0814, 0, -0, 0, 1.0814, 459.3083, 0, -38.1414)
+
+[node name="Palm49" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1593, 0, 0, 0, 1.1593, 0, -0, 0, 1.1593, -232.8268, 0, 150.5209)
+
+[node name="Bush62" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9606, 0, 0, 0, 0.9606, 0, -0, 0, 0.9606, 507.5903, 0, 617.2143)
+
+[node name="Bush63" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9556, 0, 0, 0, 0.9556, 0, -0, 0, 0.9556, -143.4222, 0, 273.3788)
+
+[node name="Rock12" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.5167, 0, 0, 0, 1.5167, 0, -0, 0, 1.5167, 74.2372, 0, -69.6595)
+
+[node name="Rock13" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.3927, 0, 0, 0, 1.3927, 0, -0, 0, 1.3927, 283.1256, 0, 280.1046)
+
+[node name="Bush64" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2428, 0, 0, 0, 1.2428, 0, -0, 0, 1.2428, 37.6271, 0, 305.8285)
+
+[node name="Rock14" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.0736, 0, 0, 0, 1.0736, 0, -0, 0, 1.0736, 71.7161, 0, 386.5909)
+
+[node name="Hut5" parent="Scenery/Huts" instance=ExtResource("29")]
+transform = Transform3D(1.1548, 0, 0.753, 0, 1.3786, 0, -0.753, 0, 1.1548, 76.4153, 0, 187.352)
+
+[node name="Rock15" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.8855, 0, 0, 0, 0.8855, 0, -0, 0, 0.8855, -72.3797, 0, 107.1829)
+
+[node name="Palm50" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.265, 0, 0, 0, 1.265, 0, -0, 0, 1.265, -114.3204, 0, -182.4794)
+
+[node name="Palm51" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.8826, 0, 0, 0, 0.8826, 0, -0, 0, 0.8826, -210.6204, 0, 529.8901)
+
+[node name="Bush65" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2288, 0, 0, 0, 1.2288, 0, -0, 0, 1.2288, -71.9038, 0, 298.8776)
+
+[node name="Rock16" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.0474, 0, 0, 0, 1.0474, 0, -0, 0, 1.0474, 240.1577, 0, 53.9883)
+
+[node name="Bush66" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.1308, 0, 0, 0, 1.1308, 0, -0, 0, 1.1308, -107.4212, 0, 558.5561)
+
+[node name="Bush67" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.1268, 0, 0, 0, 1.1268, 0, -0, 0, 1.1268, 406.3395, 0, 516.3597)
+
+[node name="Rock17" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.061, 0, 0, 0, 1.061, 0, -0, 0, 1.061, 289.908, 0, 316.2452)
+
+[node name="Palm52" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.0823, 0, 0, 0, 1.0823, 0, -0, 0, 1.0823, -247.0253, 0, 68.0986)
+
+[node name="Rock18" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.847, 0, 0, 0, 0.847, 0, -0, 0, 0.847, -49.4844, 0, 269.3803)
+
+[node name="Bush68" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8383, 0, 0, 0, 0.8383, 0, -0, 0, 0.8383, 241.2409, 0, 219.7138)
+
+[node name="Palm53" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.02, 0, 0, 0, 1.02, 0, -0, 0, 1.02, 4.3061, 0, 188.5107)
+
+[node name="Bush69" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2029, 0, 0, 0, 1.2029, 0, -0, 0, 1.2029, 387.1385, 0, 135.8224)
+
+[node name="Bush70" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2174, 0, 0, 0, 1.2174, 0, -0, 0, 1.2174, 320.2885, 0, 424.2367)
+
+[node name="Hut6" parent="Scenery/Huts" instance=ExtResource("29")]
+transform = Transform3D(-1.2658, 0, 0.9654, 0, 1.5919, 0, -0.9654, 0, -1.2658, 344.5126, 0, 532.6507)
+
+[node name="Palm54" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1703, 0, 0, 0, 1.1703, 0, -0, 0, 1.1703, 197.2864, 0, 116.3666)
+
+[node name="Rock19" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.5734, 0, 0, 0, 1.5734, 0, -0, 0, 1.5734, 431.7035, 0, 54.0807)
+
+[node name="Palm55" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.0443, 0, 0, 0, 1.0443, 0, -0, 0, 1.0443, -294.9512, 0, 201.4587)
+
+[node name="Rock20" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.7835, 0, 0, 0, 0.7835, 0, -0, 0, 0.7835, -298.5238, 0, 74.265)
+
+[node name="Palm56" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.9852, 0, 0, 0, 0.9852, 0, -0, 0, 0.9852, 494.0737, 0, -161.6521)
+
+[node name="Palm57" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.2129, 0, 0, 0, 1.2129, 0, -0, 0, 1.2129, -167.0426, 0, 143.6677)
+
+[node name="Rock21" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.9266, 0, 0, 0, 0.9266, 0, -0, 0, 0.9266, 487.0478, 0, 424.9591)
+
+[node name="Bush71" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.842, 0, 0, 0, 0.842, 0, -0, 0, 0.842, -338.4577, 0, 389.7831)
+
+[node name="Rock22" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.248, 0, 0, 0, 1.248, 0, -0, 0, 1.248, 165.4083, 0, 534.572)
+
+[node name="Rock23" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.002, 0, 0, 0, 1.002, 0, -0, 0, 1.002, -219.2962, 0, 30.3052)
+
+[node name="Palm58" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.2931, 0, 0, 0, 1.2931, 0, -0, 0, 1.2931, 386.8708, 0, 6.1213)
+
+[node name="Palm59" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.8971, 0, 0, 0, 0.8971, 0, -0, 0, 0.8971, -243.3726, 0, 439.9991)
+
+[node name="Rock24" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.0259, 0, 0, 0, 1.0259, 0, -0, 0, 1.0259, -82.4415, 0, -106.7658)
+
+[node name="Bush72" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9587, 0, 0, 0, 0.9587, 0, -0, 0, 0.9587, 470.3076, 0, -93.7144)
+
+[node name="Bush73" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0449, 0, 0, 0, 1.0449, 0, -0, 0, 1.0449, -283.7412, 0, 94.031)
+
+[node name="Rock25" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.9093, 0, 0, 0, 0.9093, 0, -0, 0, 0.9093, 488.6641, 0, 191.7184)
+
+[node name="Bush74" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.1484, 0, 0, 0, 1.1484, 0, -0, 0, 1.1484, -27.6795, 0, 152.8772)
+
+[node name="Rock26" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.4298, 0, 0, 0, 1.4298, 0, -0, 0, 1.4298, 456.5603, 0, 197.478)
+
+[node name="Palm60" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1908, 0, 0, 0, 1.1908, 0, -0, 0, 1.1908, -91.7139, 0, -96.9409)
+
+[node name="Palm61" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.9561, 0, 0, 0, 0.9561, 0, -0, 0, 0.9561, -136.6187, 0, -52.4141)
+
+[node name="Palm62" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.3991, 0, 0, 0, 1.3991, 0, -0, 0, 1.3991, 341.2487, 0, 211.1916)
+
+[node name="Bush75" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8776, 0, 0, 0, 0.8776, 0, -0, 0, 0.8776, 354.2308, 0, -83.2332)
+
+[node name="Palm63" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.2744, 0, 0, 0, 1.2744, 0, -0, 0, 1.2744, 153.8126, 0, 90.0644)
+
+[node name="Palm64" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1807, 0, 0, 0, 1.1807, 0, -0, 0, 1.1807, 294.8249, 0, -74.3662)
+
+[node name="Palm65" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.8226, 0, 0, 0, 0.8226, 0, -0, 0, 0.8226, 483.134, 0, -69.2194)
+
+[node name="Palm66" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(0.9508, 0, 0, 0, 0.9508, 0, -0, 0, 0.9508, -71.5082, 0, 245.7019)
+
+[node name="Palm67" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.8895, 0, 0, 0, 0.8895, 0, -0, 0, 0.8895, -82.1671, 0, 617.5181)
+
+[node name="Palm68" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.999, 0, 0, 0, 0.999, 0, -0, 0, 0.999, 58.5019, 0, -223.8768)
+
+[node name="Palm69" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.871, 0, 0, 0, 0.871, 0, -0, 0, 0.871, -93.9962, 0, 559.7331)
+
+[node name="Bush76" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.11, 0, 0, 0, 1.11, 0, -0, 0, 1.11, -42.7254, 0, -223.1756)
+
+[node name="Palm70" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.3916, 0, 0, 0, 1.3916, 0, -0, 0, 1.3916, 124.1597, 0, 113.3779)
+
+[node name="Bush77" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2388, 0, 0, 0, 1.2388, 0, -0, 0, 1.2388, 205.3021, 0, -215.7924)
+
+[node name="Bush78" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9705, 0, 0, 0, 0.9705, 0, -0, 0, 0.9705, 468.0804, 0, 237.6479)
+
+[node name="Palm71" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.9274, 0, 0, 0, 0.9274, 0, -0, 0, 0.9274, -35.1413, 0, -151.6874)
+
+[node name="Bush79" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2289, 0, 0, 0, 1.2289, 0, -0, 0, 1.2289, 32.6622, 0, 167.1291)
+
+[node name="Bush80" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2334, 0, 0, 0, 1.2334, 0, -0, 0, 1.2334, -113.2816, 0, -90.1726)
+
+[node name="Rock27" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.7473, 0, 0, 0, 0.7473, 0, -0, 0, 0.7473, 487.2732, 0, 263.0371)
+
+[node name="Rock28" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.718, 0, 0, 0, 0.718, 0, -0, 0, 0.718, 125.6859, 0, 571.6069)
+
+[node name="Palm72" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.1396, 0, 0, 0, 1.1396, 0, -0, 0, 1.1396, -111.5577, 0, 513.6398)
+
+[node name="Palm73" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.014, 0, 0, 0, 1.014, 0, -0, 0, 1.014, 327.0088, 0, 389.6106)
+
+[node name="Palm74" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.2336, 0, 0, 0, 1.2336, 0, -0, 0, 1.2336, 212.862, 0, 570.7328)
+
+[node name="Palm75" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(0.8765, 0, 0, 0, 0.8765, 0, -0, 0, 0.8765, 221.2055, 0, -134.7164)
+
+[node name="Palm76" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.2857, 0, 0, 0, 1.2857, 0, -0, 0, 1.2857, 507.2459, 0, 45.7125)
+
+[node name="Palm77" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.2692, 0, 0, 0, 1.2692, 0, -0, 0, 1.2692, -268.4667, 0, 545.0457)
+
+[node name="Rock29" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.4003, 0, 0, 0, 1.4003, 0, -0, 0, 1.4003, -280.442, 0, 478.6152)
+
+[node name="Palm78" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.0597, 0, 0, 0, 1.0597, 0, -0, 0, 1.0597, -276.6248, 0, 257.3188)
+
+[node name="Rock30" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.4892, 0, 0, 0, 1.4892, 0, -0, 0, 1.4892, 316.7446, 0, -104.4255)
+
+[node name="Bush81" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9522, 0, 0, 0, 0.9522, 0, -0, 0, 0.9522, -284.6814, 0, 351.5448)
+
+[node name="Palm79" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.026, 0, 0, 0, 1.026, 0, -0, 0, 1.026, 54.4985, 0, -153.2105)
+
+[node name="Palm80" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.008, 0, 0, 0, 1.008, 0, -0, 0, 1.008, 397.7284, 0, 112.0531)
+
+[node name="Rock31" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.6665, 0, 0, 0, 1.6665, 0, -0, 0, 1.6665, 243.8967, 0, -44.2542)
+
+[node name="Palm81" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.9934, 0, 0, 0, 0.9934, 0, -0, 0, 0.9934, -161.0229, 0, 414.5863)
+
+[node name="Palm82" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.9483, 0, 0, 0, 0.9483, 0, -0, 0, 0.9483, 220.3075, 0, -216.063)
+
+[node name="Bush82" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.1592, 0, 0, 0, 1.1592, 0, -0, 0, 1.1592, -195.5888, 0, 76.5582)
+
+[node name="Palm83" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.2533, 0, 0, 0, 1.2533, 0, -0, 0, 1.2533, -213.6395, 0, -222.7224)
+
+[node name="Rock32" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.7939, 0, 0, 0, 1.7939, 0, -0, 0, 1.7939, 427.2784, 0, -156.9125)
+
+[node name="Rock33" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.3492, 0, 0, 0, 1.3492, 0, -0, 0, 1.3492, -166.1976, 0, -70.1614)
+
+[node name="Palm84" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(0.9884, 0, 0, 0, 0.9884, 0, -0, 0, 0.9884, 359.4959, 0, 418.6837)
+
+[node name="Palm85" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.1841, 0, 0, 0, 1.1841, 0, -0, 0, 1.1841, 391.3335, 0, 244.0385)
+
+[node name="Rock34" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.2428, 0, 0, 0, 1.2428, 0, -0, 0, 1.2428, -211.6214, 0, -28.8131)
+
+[node name="Palm86" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.8211, 0, 0, 0, 0.8211, 0, -0, 0, 0.8211, 438.3479, 0, 611.983)
+
+[node name="Palm87" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.8779, 0, 0, 0, 0.8779, 0, -0, 0, 0.8779, 509.9308, 0, -43.6163)
+
+[node name="Bush83" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9171, 0, 0, 0, 0.9171, 0, -0, 0, 0.9171, 332.4229, 0, 117.6056)
+
+[node name="Bush84" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0091, 0, 0, 0, 1.0091, 0, -0, 0, 1.0091, -309.1732, 0, 205.9507)
+
+[node name="Palm88" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.3362, 0, 0, 0, 1.3362, 0, -0, 0, 1.3362, -338.7559, 0, 459.9197)
+
+[node name="Palm89" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(0.9318, 0, 0, 0, 0.9318, 0, -0, 0, 0.9318, -189.1447, 0, 5.9106)
+
+[node name="Palm90" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.3098, 0, 0, 0, 1.3098, 0, -0, 0, 1.3098, 175.896, 0, 201.2184)
+
+[node name="Bush85" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2036, 0, 0, 0, 1.2036, 0, -0, 0, 1.2036, 237.1996, 0, -14.2174)
+
+[node name="Rock35" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.0594, 0, 0, 0, 1.0594, 0, -0, 0, 1.0594, 320.7257, 0, -73.7757)
+
+[node name="Rock36" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.1162, 0, 0, 0, 1.1162, 0, -0, 0, 1.1162, -38.0519, 0, 270.6417)
+
+[node name="Palm91" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.0392, 0, 0, 0, 1.0392, 0, -0, 0, 1.0392, 213.0127, 0, -74.6425)
+
+[node name="Palm92" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.0564, 0, 0, 0, 1.0564, 0, -0, 0, 1.0564, 433.0043, 0, 91.106)
+
+[node name="Bush86" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.1333, 0, 0, 0, 1.1333, 0, -0, 0, 1.1333, -157.0507, 0, 582.4267)
+
+[node name="Bush87" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.1417, 0, 0, 0, 1.1417, 0, -0, 0, 1.1417, -177.6039, 0, 197.6809)
+
+[node name="Bush88" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9727, 0, 0, 0, 0.9727, 0, -0, 0, 0.9727, 185.3669, 0, 223.8656)
+
+[node name="Bush89" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8828, 0, 0, 0, 0.8828, 0, -0, 0, 0.8828, -90.7956, 0, 520.0646)
+
+[node name="Rock37" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.1067, 0, 0, 0, 1.1067, 0, -0, 0, 1.1067, 377.7026, 0, 627.0152)
+
+[node name="Bush90" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8199, 0, 0, 0, 0.8199, 0, -0, 0, 0.8199, -270.2131, 0, 81.7816)
+
+[node name="Palm93" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.8303, 0, 0, 0, 0.8303, 0, -0, 0, 0.8303, 354.3142, 0, 262.9654)
+
+[node name="Palm94" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.3698, 0, 0, 0, 1.3698, 0, -0, 0, 1.3698, -258.0416, 0, 330.316)
+
+[node name="Rock38" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.4639, 0, 0, 0, 1.4639, 0, -0, 0, 1.4639, 337.8977, 0, 108.5481)
+
+[node name="Bush91" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.943, 0, 0, 0, 0.943, 0, -0, 0, 0.943, 359.1489, 0, 420.8556)
+
+[node name="Palm95" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.2726, 0, 0, 0, 1.2726, 0, -0, 0, 1.2726, 327.1288, 0, -203.7586)
+
+[node name="Bush92" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.1344, 0, 0, 0, 1.1344, 0, -0, 0, 1.1344, 309.9593, 0, 481.5235)
+
+[node name="Bush93" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.1046, 0, 0, 0, 1.1046, 0, -0, 0, 1.1046, 297.5897, 0, -217.9216)
+
+[node name="Palm96" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.363, 0, 0, 0, 1.363, 0, -0, 0, 1.363, 178.4426, 0, 491.3938)
+
+[node name="Palm97" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.1566, 0, 0, 0, 1.1566, 0, -0, 0, 1.1566, -1.3408, 0, -214.2328)
+
+[node name="Rock39" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.7953, 0, 0, 0, 1.7953, 0, -0, 0, 1.7953, 245.0138, 0, -146.1513)
+
+[node name="Palm98" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.1876, 0, 0, 0, 1.1876, 0, -0, 0, 1.1876, 30.9635, 0, -217.7403)
+
+[node name="Palm99" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1345, 0, 0, 0, 1.1345, 0, -0, 0, 1.1345, 362.3913, 0, 125.9424)
+
+[node name="Rock40" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.1649, 0, 0, 0, 1.1649, 0, -0, 0, 1.1649, 80.5595, 0, 255.1334)
+
+[node name="Bush94" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2216, 0, 0, 0, 1.2216, 0, -0, 0, 1.2216, 413.2027, 0, -22.4507)
+
+[node name="Rock41" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.7472, 0, 0, 0, 0.7472, 0, -0, 0, 0.7472, -150.8358, 0, -160.436)
+
+[node name="Palm100" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.9553, 0, 0, 0, 0.9553, 0, -0, 0, 0.9553, -194.1898, 0, 507.5117)
+
+[node name="Palm101" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1984, 0, 0, 0, 1.1984, 0, -0, 0, 1.1984, 54.2207, 0, 302.6992)
+
+[node name="Bush95" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.1488, 0, 0, 0, 1.1488, 0, -0, 0, 1.1488, 408.0221, 0, 246.1445)
+
+[node name="Bush96" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0523, 0, 0, 0, 1.0523, 0, -0, 0, 1.0523, 64.0095, 0, 481.7365)
+
+[node name="Rock42" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.7761, 0, 0, 0, 0.7761, 0, -0, 0, 0.7761, -299.3045, 0, 27.3364)
+
+[node name="Bush97" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9862, 0, 0, 0, 0.9862, 0, -0, 0, 0.9862, 52.7592, 0, 274.5273)
+
+[node name="Palm102" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.1553, 0, 0, 0, 1.1553, 0, -0, 0, 1.1553, -103.1268, 0, -140.085)
+
+[node name="Palm103" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.3598, 0, 0, 0, 1.3598, 0, -0, 0, 1.3598, 390.2879, 0, 437.3057)
+
+[node name="Bush98" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8098, 0, 0, 0, 0.8098, 0, -0, 0, 0.8098, 428.8911, 0, 420.1984)
+
+[node name="Bush99" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2791, 0, 0, 0, 1.2791, 0, -0, 0, 1.2791, -125.1512, 0, 22.3233)
+
+[node name="Palm104" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.2306, 0, 0, 0, 1.2306, 0, -0, 0, 1.2306, 376.5011, 0, 133.0398)
+
+[node name="Bush100" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9685, 0, 0, 0, 0.9685, 0, -0, 0, 0.9685, -255.2589, 0, 219.3506)
+
+[node name="Rock43" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.1257, 0, 0, 0, 1.1257, 0, -0, 0, 1.1257, 441.3549, 0, 67.5708)
+
+[node name="Bush101" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8339, 0, 0, 0, 0.8339, 0, -0, 0, 0.8339, 291.5748, 0, 513.9278)
+
+[node name="Palm105" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.1634, 0, 0, 0, 1.1634, 0, -0, 0, 1.1634, 217.8349, 0, 493.2255)
+
+[node name="Palm106" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(1.0043, 0, 0, 0, 1.0043, 0, -0, 0, 1.0043, -339.6746, 0, 473.4147)
+
+[node name="Bush102" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2913, 0, 0, 0, 1.2913, 0, -0, 0, 1.2913, 240.0309, 0, 551.9214)
+
+[node name="Palm107" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.872, 0, 0, 0, 0.872, 0, -0, 0, 0.872, 395.0494, 0, 508.6063)
+
+[node name="Bush103" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8655, 0, 0, 0, 0.8655, 0, -0, 0, 0.8655, -308.4275, 0, 534.665)
+
+[node name="Bush104" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.963, 0, 0, 0, 0.963, 0, -0, 0, 0.963, 162.3048, 0, -212.9127)
+
+[node name="Bush105" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.1763, 0, 0, 0, 1.1763, 0, -0, 0, 1.1763, -108.1068, 0, 439.0984)
+
+[node name="Bush106" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8906, 0, 0, 0, 0.8906, 0, -0, 0, 0.8906, -191.1126, 0, 433.0329)
+
+[node name="Bush107" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9789, 0, 0, 0, 0.9789, 0, -0, 0, 0.9789, -305.2162, 0, 379.3142)
+
+[node name="Rock44" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.3862, 0, 0, 0, 1.3862, 0, -0, 0, 1.3862, 149.419, 0, -179.1744)
+
+[node name="Rock45" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.7445, 0, 0, 0, 0.7445, 0, -0, 0, 0.7445, -52.3196, 0, -111.6132)
+
+[node name="Bush108" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.2409, 0, 0, 0, 1.2409, 0, -0, 0, 1.2409, -252.8549, 0, 161.084)
+
+[node name="Bush109" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8225, 0, 0, 0, 0.8225, 0, -0, 0, 0.8225, -93.4054, 0, 563.0784)
+
+[node name="Rock46" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.68, 0, 0, 0, 1.68, 0, -0, 0, 1.68, -152.8725, 0, 429.2981)
+
+[node name="Bush110" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0707, 0, 0, 0, 1.0707, 0, -0, 0, 1.0707, -193.0572, 0, -210.14)
+
+[node name="Bush111" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9607, 0, 0, 0, 0.9607, 0, -0, 0, 0.9607, 324.6594, 0, 585.0841)
+
+[node name="Palm108" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.9392, 0, 0, 0, 0.9392, 0, -0, 0, 0.9392, 437.4123, 0, 535.1276)
+
+[node name="Palm109" parent="Scenery/Palms" instance=ExtResource("26")]
+transform = Transform3D(0.8739, 0, 0, 0, 0.8739, 0, -0, 0, 0.8739, -120.7121, 0, 482.5682)
+
+[node name="Palm110" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.1074, 0, 0, 0, 1.1074, 0, -0, 0, 1.1074, -4.2268, 0, 23.3605)
+
+[node name="Palm111" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(0.9727, 0, 0, 0, 0.9727, 0, -0, 0, 0.9727, -280.8639, 0, -128.326)
+
+[node name="Rock47" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.7912, 0, 0, 0, 1.7912, 0, -0, 0, 1.7912, 452.2825, 0, 430.1409)
+
+[node name="Rock48" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(0.8369, 0, 0, 0, 0.8369, 0, -0, 0, 0.8369, 71.798, 0, 591.0376)
+
+[node name="Bush112" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0021, 0, 0, 0, 1.0021, 0, -0, 0, 1.0021, 388.0625, 0, 349.9705)
+
+[node name="Palm112" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.3233, 0, 0, 0, 1.3233, 0, -0, 0, 1.3233, -225.4029, 0, 420.1025)
+
+[node name="Bush113" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8863, 0, 0, 0, 0.8863, 0, -0, 0, 0.8863, 379.6364, 0, 316.5822)
+
+[node name="Palm113" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.0199, 0, 0, 0, 1.0199, 0, -0, 0, 1.0199, -335.3818, 0, 190.5002)
+
+[node name="Bush114" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.9927, 0, 0, 0, 0.9927, 0, -0, 0, 0.9927, -288.5869, 0, -43.8644)
+
+[node name="Rock49" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.1962, 0, 0, 0, 1.1962, 0, -0, 0, 1.1962, -75.3036, 0, 136.2747)
+
+[node name="Rock50" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.1471, 0, 0, 0, 1.1471, 0, -0, 0, 1.1471, 322.218, 0, 559.8962)
+
+[node name="Bush115" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(0.8433, 0, 0, 0, 0.8433, 0, -0, 0, 0.8433, 438.9963, 0, 560.6287)
+
+[node name="Rock51" parent="Scenery/Rocks" instance=ExtResource("28")]
+transform = Transform3D(1.311, 0, 0, 0, 1.311, 0, -0, 0, 1.311, -262.4511, 0, -32.3438)
+
+[node name="Bush116" parent="Scenery/Bushes" instance=ExtResource("27")]
+transform = Transform3D(1.0972, 0, 0, 0, 1.0972, 0, -0, 0, 1.0972, 469.4693, 0, 515.2236)
+
+[node name="Palm114" parent="Scenery/Palms" instance=ExtResource("25")]
+transform = Transform3D(1.2884, 0, 0, 0, 1.2884, 0, -0, 0, 1.2884, -210.754, 0, 217.493)
+
+[node name="Chevron1" parent="Scenery/Signs" instance=ExtResource("30")]
+transform = Transform3D(-0.6454, 0, 0.7639, 0, 1, 0, -0.7639, 0, -0.6454, 281.973, 0, 166.0109)
+
+[node name="Chevron2" parent="Scenery/Signs" instance=ExtResource("30")]
+transform = Transform3D(0.9942, 0, -0.108, 0, 1, 0, 0.108, 0, 0.9942, 112.6063, 0, 220.1518)
+
+[node name="Chevron3" parent="Scenery/Signs" instance=ExtResource("30")]
+transform = Transform3D(0.7557, 0, 0.6549, 0, 1, 0, -0.6549, 0, 0.7557, 123.2918, 0, 257.8331)
+
+[node name="Chevron4" parent="Scenery/Signs" instance=ExtResource("30")]
+transform = Transform3D(-0.7318, 0, -0.6815, 0, 1, 0, 0.6815, 0, -0.7318, 234.883, 0, 280.1379)
+
+[node name="Chevron5" parent="Scenery/Signs" instance=ExtResource("30")]
+transform = Transform3D(-0.6235, 0, 0.7818, 0, 1, 0, -0.7818, 0, -0.6235, 226.247, 0, 396.7988)
+
+[node name="Chevron6" parent="Scenery/Signs" instance=ExtResource("30")]
+transform = Transform3D(0.9932, 0, -0.1163, 0, 1, 0, 0.1163, 0, 0.9932, -50.2151, 0, 319.7965)
+
+[node name="Chevron7" parent="Scenery/Signs" instance=ExtResource("30")]
+transform = Transform3D(-0.9661, 0, -0.2581, 0, 1, 0, 0.2581, 0, -0.9661, 34.2555, 0, 235.013)
+
+[node name="Collectibles" type="Node3D" parent="."]
+
+[node name="Coin1" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.85, 0, -3.63)
+
+[node name="Coin2" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.85, 0, -4.08)
+
+[node name="Coin3" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95.82, 0, -4.44)
+
+[node name="Coin4" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107.82, 0, -4.74)
+
+[node name="Coin5" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 119.79, 0, -4.95)
+
+[node name="Coin6" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216.607, 0, -4.0119)
+
+[node name="Coin7" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 228.5579, 0, -0.5561)
+
+[node name="Coin8" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240.2469, 0, 4.0643)
+
+[node name="Coin9" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 251.3877, 0, 9.9857)
+
+[node name="Coin10" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 261.7357, 0, 17.3739)
+
+[node name="Coin11" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 283.2933, 0, 107.1158)
+
+[node name="Coin12" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 280.9859, 0, 118.2652)
+
+[node name="Coin13" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 277.3786, 0, 128.9554)
+
+[node name="Coin14" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 272.2942, 0, 138.699)
+
+[node name="Coin15" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 265.645, 0, 146.6851)
+
+[node name="Coin16" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 175.92, 0, 169.2)
+
+[node name="Coin17" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165, 0, 174)
+
+[node name="Coin18" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.58, 0, 181.41)
+
+[node name="Coin19" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147.33, 0, 190.11)
+
+[node name="Coin20" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140.46, 0, 199.92)
+
+[node name="Coin21" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 181.7689, 0, 264.1728)
+
+[node name="Coin22" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 192.6341, 0, 269.4547)
+
+[node name="Coin23" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 203.4839, 0, 275.0959)
+
+[node name="Coin24" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 214.1467, 0, 281.6353)
+
+[node name="Coin25" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 224.2718, 0, 290.0198)
+
+[node name="Coin26" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 210.4733, 0, 377.018)
+
+[node name="Coin27" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201.2629, 0, 382.6613)
+
+[node name="Coin28" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190.7333, 0, 387.022)
+
+[node name="Coin29" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 179.6405, 0, 390.5724)
+
+[node name="Coin30" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168.3013, 0, 393.5687)
+
+[node name="Coin31" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.34, 0, 407.19)
+
+[node name="Coin32" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.49, 0, 405.51)
+
+[node name="Coin33" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.88, 0, 402.48)
+
+[node name="Coin34" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.72, 0, 398.13)
+
+[node name="Coin35" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.01, 0, 392.73)
+
+[node name="Coin36" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.8134, 0, 321.4822)
+
+[node name="Coin37" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5107, 0, 308.3767)
+
+[node name="Coin38" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.8296, 0, 297.4815)
+
+[node name="Coin39" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.3959, 0, 287.6382)
+
+[node name="Coin40" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7515, 0, 278.301)
+
+[node name="Coin41" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3836, 0, 206.3773)
+
+[node name="Coin42" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.2657, 0, 201.327)
+
+[node name="Coin43" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.0029, 0, 196.2413)
+
+[node name="Coin44" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.3961, 0, 190.8559)
+
+[node name="Coin45" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.1233, 0, 184.8531)
+
+[node name="Coin46" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -116.67, 0, 110.4)
+
+[node name="Coin47" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -119.31, 0, 98.73)
+
+[node name="Coin48" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -119.88, 0, 86.76)
+
+[node name="Coin49" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -117.78, 0, 75)
+
+[node name="Coin50" parent="Collectibles" instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -113.7, 0, 63.72)
+
+[node name="NitroCell1" parent="Collectibles" instance=ExtResource("32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 278.491, 0, 63.1083)
+
+[node name="NitroCell2" parent="Collectibles" instance=ExtResource("32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183.1394, 0, 402.6768)
+
+[node name="NitroCell3" parent="Collectibles" instance=ExtResource("32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103.7022, 0, 124.2057)
+
+[node name="CheckeredFlag_Left" parent="." instance=ExtResource("33")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, -13.5)
+
+[node name="FlagBody" type="StaticBody3D" parent="CheckeredFlag_Left"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CheckeredFlag_Left/FlagBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("FlagPole")
+
+[node name="CheckeredFlag_Right" parent="." instance=ExtResource("33")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 13.5)
+
+[node name="FlagBody" type="StaticBody3D" parent="CheckeredFlag_Right"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CheckeredFlag_Right/FlagBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("FlagPole")
+
+[node name="PlayerKart" parent="." instance=ExtResource("34")]
+transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, -24.2, 0, -4.9)
+road_reference_path = NodePath("../KartRing")
+
+[node name="ThirdPersonCamera" parent="." instance=ExtResource("35")]
+target_path = NodePath("../PlayerKart")
+
+[node name="Bots" type="Node3D" parent="."]
+
+[node name="Bot1" parent="Bots" instance=ExtResource("36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.55, 0, 7.65)
+grid_slot = 1
+
+[node name="Bot2" parent="Bots" instance=ExtResource("36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.78, 0, -3.12)
+grid_slot = 2
+
+[node name="Bot3" parent="Bots" instance=ExtResource("36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.27, 0, 11.4)
+grid_slot = 3
+
+[node name="PixelPost" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="PixelRect" type="ColorRect" parent="PixelPost"]
+material = SubResource("Pixel")
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RaceHUDExtras" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("37")
+
+[node name="RaceFinishScreen" type="CanvasLayer" parent="."]
+layer = 3
+script = ExtResource("38")
+
+[node name="TouchControls" parent="." instance=ExtResource("39")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("40")]

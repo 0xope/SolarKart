@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_hut_wall.tres" id="1"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_hut_roof.tres" id="2"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_hut_door.tres" id="3"]
+
+[sub_resource type="BoxMesh" id="Walls"]
+size = Vector3(3.6, 2.2, 3.2)
+
+[sub_resource type="PrismMesh" id="Roof"]
+size = Vector3(4.6, 1.8, 4.2)
+
+[sub_resource type="BoxMesh" id="Door"]
+size = Vector3(0.8, 1.4, 0.1)
+
+[node name="Hut" type="Node3D"]
+
+[node name="Walls" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("Walls")
+material_override = ExtResource("1")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+mesh = SubResource("Roof")
+material_override = ExtResource("2")
+
+[node name="Door" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 1.62)
+mesh = SubResource("Door")
+material_override = ExtResource("3")

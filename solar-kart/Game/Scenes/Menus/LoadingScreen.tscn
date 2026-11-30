@@ -1,0 +1,411 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Game/UI/SolarKartTheme.tres" id="1"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/LoadingScreen.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/track_tropical.png" id="3"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_flag.png" id="4"]
+[ext_resource type="Texture2D" path="res://Game/Assets/GUI/Components/Logo.png" id="5"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_globe.png" id="6"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/TrackMinimap.gd" id="7"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/kart_red_fury.png" id="8"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_bolt.png" id="9"]
+
+
+[node name="LoadingScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 1
+theme = ExtResource("1")
+script = ExtResource("2")
+mouse_filter = 0
+
+[node name="Art" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="Shade" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="Lines" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+clip_contents = true
+unique_name_in_owner = true
+
+[node name="ModePill" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 80.0
+offset_top = 60.0
+offset_right = 480.0
+offset_bottom = 132.0
+theme_type_variation = &"Pill"
+unique_name_in_owner = true
+
+[node name="Row" type="HBoxContainer" parent="ModePill"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ModeIcon" type="TextureRect" parent="ModePill/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="ModeLabel" type="Label" parent="ModePill/Row"]
+layout_mode = 2
+text = "FREE RACE"
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="Logo" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -440.0
+offset_top = 20.0
+offset_right = -60.0
+offset_bottom = 200.0
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 2
+mouse_filter = 2
+
+[node name="Info" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 80.0
+offset_top = 190.0
+offset_right = 1180.0
+offset_bottom = 640.0
+theme_override_constants/separation = 8
+unique_name_in_owner = true
+
+[node name="Region" type="Label" parent="Info"]
+layout_mode = 2
+text = "SOLAR ISLANDS"
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.35, 0.85, 1, 1)
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="TrackName" type="Label" parent="Info"]
+layout_mode = 2
+text = "TROPICAL RING"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 112
+vertical_alignment = 1
+theme_override_constants/outline_size = 18
+unique_name_in_owner = true
+
+[node name="Stars" type="HBoxContainer" parent="Info"]
+layout_mode = 2
+theme_override_constants/separation = 6
+unique_name_in_owner = true
+
+[node name="Tagline" type="Label" parent="Info"]
+layout_mode = 2
+text = ""
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 28
+vertical_alignment = 1
+autowrap_mode = 3
+unique_name_in_owner = true
+
+[node name="Chips" type="HBoxContainer" parent="Info"]
+layout_mode = 2
+theme_override_constants/separation = 14
+unique_name_in_owner = true
+
+[node name="MapPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -640.0
+offset_top = 230.0
+offset_right = -80.0
+offset_bottom = 700.0
+theme_type_variation = &"Well"
+
+[node name="Col" type="VBoxContainer" parent="MapPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Head" type="HBoxContainer" parent="MapPanel/Col"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="MapPanel/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(40, 40)
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="T" type="Label" parent="MapPanel/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "TRACK LAYOUT"
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 28
+vertical_alignment = 1
+
+[node name="Best" type="Label" parent="MapPanel/Col/Head"]
+layout_mode = 2
+text = "BEST --:--.--"
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 24
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="Minimap" type="Control" parent="MapPanel/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(520, 360)
+size_flags_vertical = 3
+script = ExtResource("7")
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="Loadout" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_top = -400.0
+offset_right = 760.0
+offset_bottom = -214.0
+
+[node name="Row" type="HBoxContainer" parent="Loadout"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="KartArt" type="TextureRect" parent="Loadout/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(240, 136)
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="List" type="VBoxContainer" parent="Loadout/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+alignment = 1
+unique_name_in_owner = true
+
+[node name="Tip" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 790.0
+offset_top = -400.0
+offset_right = -80.0
+offset_bottom = -214.0
+theme_type_variation = &"CardGold"
+
+[node name="Row" type="HBoxContainer" parent="Tip"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="IconBox" type="PanelContainer" parent="Tip/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"Pill"
+
+[node name="TipIcon" type="TextureRect" parent="Tip/Row/IconBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 64)
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="Col" type="VBoxContainer" parent="Tip/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="TipTitle" type="Label" parent="Tip/Row/Col"]
+layout_mode = 2
+text = "PRO TIP"
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="TipText" type="Label" parent="Tip/Row/Col"]
+layout_mode = 2
+text = ""
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 24
+vertical_alignment = 1
+autowrap_mode = 3
+unique_name_in_owner = true
+
+[node name="Progress" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_top = -188.0
+offset_right = -80.0
+offset_bottom = -48.0
+theme_override_constants/separation = 6
+
+[node name="Head" type="HBoxContainer" parent="Progress"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Status" type="Label" parent="Progress/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "LOADING TRACK..."
+theme_override_font_sizes/font_size = 32
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="Percent" type="Label" parent="Progress/Head"]
+layout_mode = 2
+text = "0%"
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 40
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="Bar" type="Control" parent="Progress"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="Track" type="PanelContainer" parent="Progress/Bar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"Well"
+
+[node name="Fill" type="PanelContainer" parent="Progress/Bar"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 40.0
+offset_bottom = 0.0
+mouse_filter = 2
+theme_type_variation = &"CardGold"
+unique_name_in_owner = true
+
+[node name="Flag" type="TextureRect" parent="Progress/Bar"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -30.0
+offset_top = -64.0
+offset_right = 34.0
+offset_bottom = 0.0
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Rider" type="TextureRect" parent="Progress/Bar"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = -80.0
+offset_top = -66.0
+offset_right = 80.0
+offset_bottom = 24.0
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="Flash" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 0)
+mouse_filter = 2
+unique_name_in_owner = true

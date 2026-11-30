@@ -1,0 +1,6 @@
+# Only what the race server needs is sent to Docker (keeps builds fast).
+*
+!server/
+!solar-kart/Game/Scripts/Net/
+!solar-kart/Game/Scenes/Net/OnlineServer.tscn
+!solar-kart/Game/Data/
