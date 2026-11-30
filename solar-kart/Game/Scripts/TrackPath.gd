@@ -14,6 +14,7 @@ extends Path3D
 @export var grid_row_spacing := 11.5
 
 var _pts := PackedVector3Array()
+var _grid := SegGrid.new()          # fast closest-segment lookup (road_info runs every frame)
 
 func _ready() -> void:
 	rebuild()
@@ -29,6 +30,7 @@ func rebuild() -> void:
 	while d < length - sample_spacing * 0.5:
 		_pts.append(to_global(curve.sample_baked(d, true)))
 		d += sample_spacing
+	_grid.build(_pts)
 
 ## World-space sample points around the loop, starting at the finish line.
 func points() -> PackedVector3Array:
@@ -43,15 +45,9 @@ func road_info(world_pos: Vector3) -> Dictionary:
 	var hw := road_half_width + curb_width
 	if n < 2:
 		return {"on_road": true, "distance": 0.0, "half_width": hw}
-	var p := Vector2(world_pos.x, world_pos.z)
-	var best := INF
-	for i in n:
-		var a := Vector2(pts[i].x, pts[i].z)
-		var b := Vector2(pts[(i + 1) % n].x, pts[(i + 1) % n].z)
-		var seg := b - a
-		var l2 := seg.length_squared()
-		var t := 0.0 if l2 == 0.0 else clampf((p - a).dot(seg) / l2, 0.0, 1.0)
-		best = minf(best, p.distance_to(a + seg * t))
+	if _grid.size() != n:
+		_grid.build(pts)
+	var best := _grid.nearest(world_pos).z
 	return {"on_road": best <= hw, "distance": best, "half_width": hw}
 
 ## A transform on the track `distance` metres from the line (negative = behind),

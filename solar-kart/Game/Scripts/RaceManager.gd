@@ -64,6 +64,7 @@ var _collectibles_container: Node3D
 # --- Placement / bots ----------------------------------------------------
 var _cl_pts: PackedVector3Array = PackedVector3Array()   # world-space centre-line
 var _cl_cum: PackedFloat32Array = PackedFloat32Array()   # arc length at each segment start
+var _cl_grid := SegGrid.new()                             # fast closest-segment lookup
 var _cl_len := 0.0
 var _racers: Array = []   # each: {node, is_player, name, laps, prev_s, progress, place}
 var _rl_pts: PackedVector3Array = PackedVector3Array()   # world-space racing line (bots)
@@ -227,6 +228,7 @@ func _finish_centerline() -> void:
 		var b := _cl_pts[(i + 1) % n]
 		total += Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
 	_cl_len = total
+	_cl_grid.build(_cl_pts)
 
 func _setup_racers() -> void:
 	_racers.clear()
@@ -341,23 +343,13 @@ func _project_s(world_pos: Vector3) -> float:
 	var n := _cl_pts.size()
 	if n < 2:
 		return 0.0
-	var p := Vector2(world_pos.x, world_pos.z)
-	var best_d := INF
-	var best_s := 0.0
-	for i in n:
-		var a := _cl_pts[i]
-		var b := _cl_pts[(i + 1) % n]
-		var a2 := Vector2(a.x, a.z)
-		var b2 := Vector2(b.x, b.z)
-		var seg := b2 - a2
-		var seg_len_sq := seg.length_squared()
-		var t := 0.0 if seg_len_sq == 0.0 else clampf((p - a2).dot(seg) / seg_len_sq, 0.0, 1.0)
-		var closest := a2 + seg * t
-		var d := p.distance_to(closest)
-		if d < best_d:
-			best_d = d
-			best_s = _cl_cum[i] + t * sqrt(seg_len_sq)
-	return best_s
+	if _cl_grid.size() != n or _cl_cum.size() != n:
+		_finish_centerline()
+	var h := _cl_grid.nearest(world_pos)
+	var i := int(h.x)
+	var a := _cl_pts[i]
+	var b := _cl_pts[(i + 1) % n]
+	return _cl_cum[i] + h.y * Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
 
 func _update_placements(delta: float = 0.0) -> void:
 	if _cl_pts.size() < 2 or _racers.is_empty():

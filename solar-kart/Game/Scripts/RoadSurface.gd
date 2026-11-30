@@ -4,6 +4,7 @@ extends RefCounted
 var _points := PackedVector2Array()
 var _half_widths := PackedFloat32Array()
 var _fallback_half_width := 4.0
+var _grid := SegGrid.new()
 
 func load_from_json(path: String, fallback_width: float) -> bool:
 	_points.clear()
@@ -45,24 +46,12 @@ func road_info(world_position: Vector3) -> Dictionary:
 	if _points.is_empty():
 		return {"on_road": true, "distance": 0.0, "half_width": _fallback_half_width}
 
-	var position := Vector2(world_position.x, world_position.z)
-	var best_distance := INF
-	var best_half_width := _fallback_half_width
-
-	for i in _points.size():
-		var j := (i + 1) % _points.size()
-		var a := _points[i]
-		var b := _points[j]
-		var segment := b - a
-		var segment_length_sq := segment.length_squared()
-		var t := 0.0 if segment_length_sq == 0.0 else clampf((position - a).dot(segment) / segment_length_sq, 0.0, 1.0)
-		var closest := a + segment * t
-		var distance := position.distance_to(closest)
-		var half_width := lerpf(_half_widths[i], _half_widths[j], t)
-
-		if distance < best_distance:
-			best_distance = distance
-			best_half_width = half_width
+	if _grid.size() != _points.size():
+		_grid.build(_points)
+	var h := _grid.nearest(world_position)
+	var i := int(h.x)
+	var best_distance := h.z
+	var best_half_width := lerpf(_half_widths[i], _half_widths[(i + 1) % _points.size()], h.y)
 
 	return {
 		"on_road": best_distance <= best_half_width,
