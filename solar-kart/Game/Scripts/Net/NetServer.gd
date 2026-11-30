@@ -1,111 +1,54 @@
 class_name NetServer
 extends Node
 
-## Race server (one match at a time). The SERVER owns the result: it projects
-## every reported position onto the track centre-line, counts laps itself and
-## decides the finishing order. Clients only drive their own kart.
+## The race server: owns the WebSocket port and puts every player into a room
+## (NetRoom). Each room runs its own lobby -> vote -> race -> result loop, so
+## many matches run side by side.
 ##
-## Anti-cheat (phase 3), all server-side:
-##   - Speed: progress along the track faster than NetProto.MAX_SPEED is
-##     rejected (teleports / speed hacks gain nothing) and flagged.
-##   - Sections: the track is cut into NetProto.SECTORS sections. A lap only
-##     counts if every section was driven ON the road. Shortcuts = no lap.
-##   - Off-road: progress made far off the road is not counted.
-##   - Review: a run with repeated flags is marked "review" in the result
-##     (phase 4 holds the prize of a run under review).
-##   - Proof: every accepted sample (10 per second) is saved per match to
-##     user://matches/ together with the result and the flags.
-##   - Leavers stay in the result as LEFT (no prize).
-##
-## Lobby vote: each player picks a track + lap count. Most votes wins; a tie
-## goes to the option picked first by the player who joined first (no dice).
-## No votes = the server's default (or the rotation).
-##
-## Leaving: lobby = free, slot frees up, countdown stops if too few remain.
-## After "start" = LEFT in the result. Silent for IDLE_TIMEOUT s = dropped.
+## Quick match: join the public room with the most players waiting (matches
+## fill and start sooner). All public lobbies full or racing -> open a new room.
+## Private room: "create" makes a room with a 4-letter code; friends join with
+## the code. Private rooms are never used for quick match.
+## Empty rooms close after ROOM_EMPTY_CLOSE seconds. At most NetProto.MAX_ROOMS.
 ##
 ## Phase 4 plugs the paid entry ticket into _ticket_ok().
 
-enum Phase { LOBBY, STARTING, RACING, DONE }
+const ROOM_EMPTY_CLOSE := 30.0     # seconds an empty room stays open (lets a private group rematch)
 
 var port := NetProto.DEFAULT_PORT
 var min_players := NetProto.MIN_PLAYERS
 var lobby_wait := 20.0
 var track_scene := "res://Game/Scenes/DowntownTrack.tscn"
 var rotate_tracks := false
-var laps := NetProto.DEFAULT_LAPS          # this match (set by the vote)
-var default_laps := NetProto.DEFAULT_LAPS  # used when nobody votes
+var default_laps := NetProto.DEFAULT_LAPS
 
 var _tcp := TCPServer.new()
 var _pending: Array = []            # {ws, age}: handshake / waiting for "hello"
-var _players := {}                  # id -> Dictionary (connected)
-var _gone := {}                     # id -> Dictionary (left during the match: listed as LEFT)
-var _next_id := 1
-var _phase := Phase.LOBBY
-var _lobby_timer := -1.0
-var _lobby_bc := 0.0
-var _t0_ms := 0                     # race clock zero (Time.get_ticks_msec)
-var _snap_acc := 0.0
-var _finish_order: Array = []
-var _grace_left := INF
-var _done_left := 0.0
-var _match_no := 0
-var _rotation_i := 0
-
-var _track: NetTrack
-var _tracks := {}                   # scene path -> NetTrack (cache)
+var _rooms: Array = []              # NetRoom
+var _empty_for := {}                # NetRoom -> seconds empty
+var _next_room := 1
 var _track_ok: Array = []           # indices into NetProto.TRACK_SCENES this server can run
-var _start_count := 0               # players on the grid when the match started
-var _match_ids: Array = []          # who raced in the current / last match
+var _rng := RandomNumberGenerator.new()
+var _stat_t := 0.0
 
 func start() -> bool:
-	laps = default_laps
-	var wanted := track_scene
+	_rng.randomize()
 	for i in NetProto.TRACK_SCENES.size():
-		if _use_track(NetProto.TRACK_SCENES[i]):
+		if NetRoom.preload_track(NetProto.TRACK_SCENES[i]):
 			_track_ok.append(i)
-	track_scene = wanted
-	if rotate_tracks:
-		track_scene = _available_tracks()[0] if not _available_tracks().is_empty() else track_scene
-	if not _use_track(track_scene):
-		push_error("NetServer: no track data for %s (run --export-tracks on a dev PC)" % track_scene)
-		return false
+	if not NetRoom.preload_track(track_scene):
+		if _track_ok.is_empty():
+			push_error("NetServer: no track data at all (run --export-tracks on a dev PC)")
+			return false
+		track_scene = NetProto.TRACK_SCENES[_track_ok[0]]
 	var err := _tcp.listen(port)
 	if err != OK:
 		push_error("NetServer: cannot listen on port %d (error %d)" % [port, err])
 		return false
-	print("[server] v%d listening on port %d | %s | %d laps | min %d players | %s | %d tracks votable"
-		% [NetProto.VERSION, port, track_scene.get_file(), laps, min_players, "rotating tracks" if rotate_tracks else "fixed track", _track_ok.size()])
+	print("[server] v%d listening on port %d | %s | %d laps | min %d players | %s | %d tracks votable | up to %d rooms"
+		% [NetProto.VERSION, port, track_scene.get_file(), default_laps, min_players,
+		"rotating tracks" if rotate_tracks else "fixed track", _track_ok.size(), NetProto.MAX_ROOMS])
 	return true
-
-# --- tracks --------------------------------------------------------------------
-
-func _use_track(path: String) -> bool:
-	if not _tracks.has(path):
-		var t := NetTrack.load_track(path)
-		if t == null:
-			return false
-		_tracks[path] = t
-		print("[server] track %s: %d points, %.0f m, road half-width %.1f m" % [path.get_file(), t.pts.size(), t.length, t.half_width])
-	_track = _tracks[path]
-	track_scene = path
-	return true
-
-func _available_tracks() -> Array:
-	var out: Array = []
-	for s in NetProto.TRACK_SCENES:
-		if FileAccess.file_exists(NetTrack.json_path(s)) or ResourceLoader.exists(s):
-			out.append(s)
-	return out
-
-func _next_track() -> void:
-	if not rotate_tracks:
-		return
-	var list := _available_tracks()
-	for i in list.size():
-		_rotation_i = (_rotation_i + 1) % list.size()
-		if _use_track(list[_rotation_i]):
-			return
 
 # --- main loop -----------------------------------------------------------------
 
@@ -118,8 +61,7 @@ func _process(delta: float) -> void:
 		if ws.accept_stream(peer) == OK:
 			_pending.append({"ws": ws, "age": 0.0})
 	_poll_pending(delta)
-	_poll_players(delta)
-	_tick(delta)
+	_cleanup(delta)
 
 func _poll_pending(delta: float) -> void:
 	var keep: Array = []
@@ -128,511 +70,129 @@ func _poll_pending(delta: float) -> void:
 		ws.poll()
 		item["age"] = float(item["age"]) + delta
 		var st := ws.get_ready_state()
-		var drop := st == WebSocketPeer.STATE_CLOSED or float(item["age"]) > 10.0
+		var done := st == WebSocketPeer.STATE_CLOSED or float(item["age"]) > 10.0
+		var admitted := false
 		if st == WebSocketPeer.STATE_OPEN:
-			while ws.get_available_packet_count() > 0 and not drop:
+			while ws.get_available_packet_count() > 0 and not done:
 				var msg := NetProto.decode(ws.get_packet().get_string_from_utf8())
 				if String(msg.get("t", "")) == "hello":
-					_admit(ws, msg)
-				drop = true                # first frame decides: admitted or refused
-		if drop:
-			if ws.get_ready_state() == WebSocketPeer.STATE_OPEN and not _is_admitted(ws):
+					admitted = _route(ws, msg)
+				done = true                # first frame decides: admitted or refused
+		if done:
+			if not admitted and ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
 				ws.close(1000)
 		else:
 			keep.append(item)
 	_pending = keep
 
-func _is_admitted(ws: WebSocketPeer) -> bool:
-	for id in _players:
-		if _players[id]["ws"] == ws:
-			return true
-	return false
-
 ## Phase 4: check the paid entry ticket here (single-use, issued by the wallet backend).
 func _ticket_ok(_ticket: String) -> bool:
 	return true
 
-func _admit(ws: WebSocketPeer, msg: Dictionary) -> void:
+## Put a new player in a room. Returns false (and tells them why) if refused.
+func _route(ws: WebSocketPeer, msg: Dictionary) -> bool:
 	if int(msg.get("ver", 0)) != NetProto.VERSION:
-		_send_raw(ws, {"t": "busy", "why": "Update the game (version mismatch)."})
-		return
-	var open := _phase == Phase.LOBBY or _phase == Phase.DONE     # DONE: join the next match early
-	if not open or _waiting_count() >= NetProto.MAX_PLAYERS:
-		_send_raw(ws, {"t": "busy", "why": "A race is already running or the room is full. Try again in a minute."})
-		return
+		return _refuse(ws, "Update the game (version mismatch).")
 	if not _ticket_ok(String(msg.get("ticket", ""))):
-		_send_raw(ws, {"t": "busy", "why": "Entry ticket not valid."})
-		return
-	var taken := {}
-	for id in _lobby_ids():
-		taken[int(_players[id]["slot"])] = true
-	var slot := 0
-	while taken.has(slot):
-		slot += 1
-	var nm := NetProto.clean_name(String(msg.get("name", "")))
-	var taken_names := {}
-	for id in _lobby_ids():
-		taken_names[String(_players[id]["name"])] = true
-	if taken_names.has(nm):                       # two "PLAYER123"s -> "PLAYER123 2"
-		var k := 2
-		var base := nm.left(NetProto.MAX_NAME - 2).strip_edges()
-		while taken_names.has("%s %d" % [base, k]):
-			k += 1
-		nm = "%s %d" % [base, k]
-	var pid := _next_id
-	_next_id += 1
-	_players[pid] = {"id": pid, "ws": ws, "slot": slot, "name": nm, "rate": 0.0,
-		"pos": Vector3.ZERO, "yaw": 0.0, "spd": 0.0,
-		"vt": -1, "vl": 0,                          # vote: track index / laps (-1 / 0 = any)
-		"ready": false,
-		"last_ms": Time.get_ticks_msec()}
-	_reset_run(_players[pid])
-	print("[server] + %s (id %d, slot %d) | %d in room" % [nm, pid, slot, _players.size()])
-	var pick := _vote_result()
-	_send(_players[pid], {
-		"t": "welcome", "id": pid, "slot": slot, "track": pick[0], "laps": pick[1],
-		"min": min_players, "players": _roster(), "tracks": _track_ok,
-		"lap_options": NetProto.LAP_OPTIONS,
-	})
-	_broadcast_lobby()
-
-func _reset_run(p: Dictionary) -> void:
-	p["have_s"] = false
-	p["prev_s"] = 0.0
-	p["laps"] = 0
-	p["progress"] = 0.0
-	p["finished"] = false
-	p["finish_ms"] = 0
-	p["acc_ms"] = 0                 # time of the last ACCEPTED sample
-	p["mask"] = 0                   # sections driven on this lap (bits)
-	p["last_mask"] = 0
-	p["flags"] = {}                 # reason -> count
-	p["review"] = false
-	p["replay"] = PackedFloat32Array()
-	p["rec_ms"] = 0
-
-func _poll_players(delta: float) -> void:
-	for id in _players.keys():
-		if not _players.has(id):
-			continue                       # removed by a reset earlier in this loop
-		var p: Dictionary = _players[id]
-		var ws: WebSocketPeer = p["ws"]
-		ws.poll()
-		p["rate"] = maxf(0.0, float(p["rate"]) - 120.0 * delta)
-		var st := ws.get_ready_state()
-		if st == WebSocketPeer.STATE_CLOSED:
-			_drop(id, "disconnected")
-			continue
-		if st != WebSocketPeer.STATE_OPEN:
-			continue
-		if Time.get_ticks_msec() - int(p["last_ms"]) > int(NetProto.IDLE_TIMEOUT * 1000.0):
-			_drop(id, "timed out")
-			continue
-		var kick := false
-		while ws.get_available_packet_count() > 0:
-			p["rate"] = float(p["rate"]) + 1.0
-			p["last_ms"] = Time.get_ticks_msec()
-			var raw := ws.get_packet().get_string_from_utf8()
-			if float(p["rate"]) > 240.0 or raw.length() > 512:
-				_flag(p, "flooding the server")
-				kick = true
-				break
-			var msg := NetProto.decode(raw)
-			match String(msg.get("t", "")):
-				"s":
-					_on_state(p, msg)
-				"vote":
-					_on_vote(p, msg)
-				"ping":
-					_send(p, {"t": "pong", "c": msg.get("c", 0)})   # keep-alive + ping measure
-				"ready":
-					if _phase == Phase.LOBBY or (_phase == Phase.DONE and not (id in _match_ids)):
-						p["ready"] = bool(msg.get("on", false))
-						_broadcast_lobby()
-				"bye":
-					kick = true
-		if kick:
-			_drop(id, "left")
-
-# --- lobby vote --------------------------------------------------------------------
-
-func _on_vote(p: Dictionary, msg: Dictionary) -> void:
-	if _phase != Phase.LOBBY and not (_phase == Phase.DONE and not (int(p["id"]) in _match_ids)):
-		return                              # the match is locked once it starts
-	var t := int(msg.get("track", -1))
-	var l := int(msg.get("laps", 0))
-	p["vt"] = t if t in _track_ok else -1
-	p["vl"] = l if l in NetProto.LAP_OPTIONS else 0
-	_broadcast_lobby()
-
-## [track_scene, laps] the match would use right now.
-func _vote_result() -> Array:
-	var ids := _lobby_ids()
-	ids.sort()                              # joined first = earlier in the list
-	var t := _winner(ids, "vt", -1)
-	var l := _winner(ids, "vl", 0)
-	var path: String = NetProto.TRACK_SCENES[t] if t >= 0 else track_scene
-	return [path, l if l > 0 else default_laps]
-
-## Most votes wins. Tie: the option that was picked by the earliest-joined player.
-func _winner(ids: Array, key: String, none: int) -> int:
-	var count := {}
-	var first := {}                         # option -> position of its earliest voter
-	for i in ids.size():
-		var v := int(_players[ids[i]][key])
-		if v == none:
-			continue
-		count[v] = int(count.get(v, 0)) + 1
-		if not first.has(v):
-			first[v] = i
-	var best := none
-	for v in count:
-		if best == none or int(count[v]) > int(count[best]) \
-				or (int(count[v]) == int(count[best]) and int(first[v]) < int(first[best])):
-			best = v
-	return best
-
-func _vote_counts(key: String, none: int) -> Dictionary:
-	var out := {}
-	for id in _lobby_ids():
-		var v := int(_players[id][key])
-		if v != none:
-			out[str(v)] = int(out.get(str(v), 0)) + 1
-	return out
-
-# --- state + anti-cheat ----------------------------------------------------------
-
-func _on_state(p: Dictionary, msg: Dictionary) -> void:
-	if _phase == Phase.LOBBY or _phase == Phase.DONE:
-		return
-	var a: Variant = msg.get("p")
-	if not (a is Array) or (a as Array).size() != 3:
-		return
-	var pos := Vector3(float(a[0]), float(a[1]), float(a[2]))
-	if not pos.is_finite():
-		return
-	p["pos"] = pos                  # what others see (display only)
-	p["yaw"] = float(msg.get("y", 0.0))
-	p["spd"] = clampf(float(msg.get("v", 0.0)), -99.0, 99.0)
-	if _phase == Phase.RACING and not bool(p["finished"]):
-		_track_progress(p, pos)
-
-func _track_progress(p: Dictionary, pos: Vector3) -> void:
-	var now := Time.get_ticks_msec()
-	var road := _track.half_width + NetProto.ROAD_MARGIN
-	var sd := Vector2(0.0, INF)
-	if bool(p["have_s"]):
-		# Search near where the kart was first, so a part of the track that
-		# passes close by is never mistaken for this one.
-		var dt0 := float(now - int(p["acc_ms"])) / 1000.0
-		sd = _track.project_near(pos, float(p["prev_s"]), NetProto.MAX_SPEED * dt0 + NetProto.SPEED_SLACK + 40.0)
-	if sd.y > road:
-		sd = _track.project(pos)
-	var s := sd.x
-	var on_road := sd.y <= road
-	if not bool(p["have_s"]):
-		p["have_s"] = true
-		p["prev_s"] = s
-		p["acc_ms"] = now
-		_record(p, now, pos)
-		return
-	var L := _track.length
-	var raw := s - float(p["prev_s"])
-	var step := raw
-	if step < -L * 0.5:
-		step += L
-	elif step > L * 0.5:
-		step -= L
-	var dt := maxf(0.001, float(now - int(p["acc_ms"])) / 1000.0)
-	# 1) speed: forward progress faster than any legal kart is not accepted
-	if step > NetProto.MAX_SPEED * dt + NetProto.SPEED_SLACK:
-		_flag(p, "too fast (%.0f m in %.2f s)" % [step, dt])
-		return
-	# 2) off-road: forward progress made far off the road does not count
-	if not on_road and step > 0.0:
-		return
-	# accepted
-	if on_road:
-		var sec := clampi(int(s / L * NetProto.SECTORS), 0, NetProto.SECTORS - 1)
-		p["mask"] = int(p["mask"]) | (1 << sec)
-	var full := (1 << NetProto.SECTORS) - 1
-	if raw < -L * 0.5:
-		# crossed the line forwards. The first crossing (from the grid) is the start.
-		if int(p["laps"]) == 0 or int(p["mask"]) == full:
-			p["laps"] = int(p["laps"]) + 1
-		else:
-			_flag(p, "lap without driving every section")
-			p["review"] = true
-		p["last_mask"] = full if int(p["laps"]) > 0 else int(p["mask"])
-		p["mask"] = 1                    # section 0 = just past the line
-	elif raw > L * 0.5:
-		# backwards over the line: undo, and the previous lap stays complete
-		p["laps"] = int(p["laps"]) - 1
-		p["mask"] = int(p["last_mask"])
-	p["prev_s"] = s
-	p["acc_ms"] = now
-	p["progress"] = float(int(p["laps"])) * L + s
-	_record(p, now, pos)
-	if int(p["laps"]) > laps:
-		p["finished"] = true
-		p["finish_ms"] = now - _t0_ms
-		_finish_order.append(int(p["id"]))
-		var place := _finish_order.size()
-		var t := float(int(p["finish_ms"])) / 1000.0
-		if t < (L * float(laps)) / NetProto.MAX_SPEED:
-			_flag(p, "impossible race time %.1f s" % t)
-			p["review"] = true
-		print("[server] %s finished #%d in %.2f s" % [p["name"], place, t])
-		if _grace_left == INF:
-			_grace_left = NetProto.FINISH_GRACE
-		_broadcast({"t": "fin", "id": p["id"], "name": p["name"], "place": place,
-			"time": snappedf(t, 0.001), "grace": snappedf(_grace_left, 0.1)})
-
-func _flag(p: Dictionary, reason: String) -> void:
-	var key := reason.get_slice(" (", 0)
-	var f: Dictionary = p["flags"]
-	f[key] = int(f.get(key, 0)) + 1
-	if int(f[key]) == 1 or int(f[key]) % 20 == 0:
-		print("[server] ! %s: %s (x%d)" % [p["name"], reason, int(f[key])])
-	var total := 0
-	for k in f:
-		total += int(f[k])
-	if total >= 10:
-		p["review"] = true
-
-## Proof: 10 accepted samples per second (time, x, z).
-func _record(p: Dictionary, now: int, pos: Vector3) -> void:
-	if now - int(p["rec_ms"]) < 100:
-		return
-	p["rec_ms"] = now
-	var r: PackedFloat32Array = p["replay"]
-	r.append(float(now - _t0_ms) / 1000.0)
-	r.append(snappedf(pos.x, 0.01))
-	r.append(snappedf(pos.z, 0.01))
-	p["replay"] = r
-
-# --- match flow ------------------------------------------------------------------------
-
-func _tick(delta: float) -> void:
-	match _phase:
-		Phase.LOBBY:
-			var n := _players.size()
-			if n >= min_players:
-				if _lobby_timer < 0.0:
-					_lobby_timer = lobby_wait
-					_broadcast_lobby()
-				if (n >= NetProto.MAX_PLAYERS or _all_ready()) and _lobby_timer > 3.0:
-					_lobby_timer = 3.0
-				_lobby_timer -= delta
-				_lobby_bc += delta
-				if _lobby_bc >= 1.0:
-					_lobby_bc = 0.0
-					_broadcast_lobby()
-				if _lobby_timer <= 0.0:
-					_begin()
-			elif _lobby_timer >= 0.0:
-				_lobby_timer = -1.0
-				_broadcast_lobby()
-		Phase.STARTING:
-			_snapshots(delta)
-			if Time.get_ticks_msec() >= _t0_ms:
-				_phase = Phase.RACING
-				print("[server] GO")
-		Phase.RACING:
-			_snapshots(delta)
-			if _grace_left != INF:
-				_grace_left -= delta
-			if _all_finished() or _grace_left <= 0.0:
-				_end_race()
-		Phase.DONE:
-			_done_left -= delta
-			if _done_left <= 0.0:
-				_reset()
-
-func _begin() -> void:
-	var pick := _vote_result()
-	if not _use_track(String(pick[0])):
-		push_warning("NetServer: voted track has no data, keeping %s" % track_scene)
-	laps = int(pick[1])
-	_start_count = _players.size()
-	_match_ids = _players.keys()
-	_phase = Phase.STARTING
-	_match_no += 1
-	_t0_ms = Time.get_ticks_msec() + int(NetProto.START_DELAY * 1000.0)
-	_finish_order.clear()
-	_gone.clear()
-	_grace_left = INF
-	for id in _players:
-		_reset_run(_players[id])
-	print("[server] match %d starts with %d players on %s" % [_match_no, _players.size(), track_scene.get_file()])
-	_broadcast({"t": "start", "in": NetProto.START_DELAY, "track": track_scene, "laps": laps, "players": _roster()})
-
-func _all_ready() -> bool:
-	for id in _lobby_ids():
-		if not bool(_players[id].get("ready", false)):
-			return false
-	return not _players.is_empty()
-
-func _all_finished() -> bool:
-	if _players.is_empty():
-		return true
-	for id in _players:
-		if not bool(_players[id]["finished"]):
-			return false
+		return _refuse(ws, "Entry ticket not valid.")
+	var room: NetRoom = null
+	var want := NetProto.clean_code(String(msg.get("room", "")))
+	if bool(msg.get("create", false)):
+		room = _new_room(true)
+		if room == null:
+			return _refuse(ws, "The server is full right now. Try again in a few minutes.")
+	elif want != "":
+		room = _find_code(want)
+		if room == null:
+			return _refuse(ws, "No room with code %s." % want)
+		if not room.can_take():
+			return _refuse(ws, "Room %s is racing or full. Try again when the race ends." % want)
+	else:
+		room = _quick_match()
+		if room == null:
+			room = _new_room(false)
+		if room == null:
+			return _refuse(ws, "All rooms are busy. Try again in a minute.")
+	room.admit(ws, msg)
+	_empty_for.erase(room)
 	return true
 
-func _end_race() -> void:
-	var everyone := {}
-	everyone.merge(_players)
-	everyone.merge(_gone)
-	var rows: Array = []
-	for id in _finish_order:
-		if everyone.has(id):
-			rows.append(everyone[id])
-	var racing: Array = []
-	var left: Array = []
-	for id in everyone:
-		var p: Dictionary = everyone[id]
-		if bool(p["finished"]):
+## Public room with the most players already waiting (fills matches fastest).
+## A room still in its lobby beats one showing the last result.
+func _quick_match() -> NetRoom:
+	var best: NetRoom = null
+	var best_score := -1
+	for r in _rooms:
+		var room := r as NetRoom
+		if room.code != "" or not room.can_take():
 			continue
-		if _gone.has(id):
-			left.append(p)
-		else:
-			racing.append(p)
-	racing.sort_custom(func(a, b): return float(a["progress"]) > float(b["progress"]))
-	rows.append_array(racing)
-	rows.append_array(left)
-	var order: Array = []
-	for i in rows.size():
-		var p: Dictionary = rows[i]
-		var fin := bool(p["finished"])
-		order.append({"id": p["id"], "name": p["name"], "place": i + 1, "fin": fin,
-			"time": snappedf(float(int(p["finish_ms"])) / 1000.0, 0.001) if fin else -1.0,
-			"left": _gone.has(int(p["id"])) and not fin, "review": bool(p["review"])})
-	print("[server] RESULT: ", JSON.stringify(order))
-	_save_proof(order, everyone)
-	_broadcast({"t": "result", "order": order})
-	_phase = Phase.DONE
-	_done_left = 15.0
+		var score := room.lobby_count() * 2 + (1 if room._phase == NetRoom.Phase.LOBBY else 0)
+		if score > best_score:
+			best = room
+			best_score = score
+	return best
 
-## Everything needed to settle a dispute later: result, flags and every run.
-func _save_proof(order: Array, everyone: Dictionary) -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://matches"))
-	var runs := {}
-	for id in everyone:
-		var p: Dictionary = everyone[id]
-		runs[str(id)] = {"name": p["name"], "flags": p["flags"], "review": p["review"],
-			"laps": p["laps"], "samples_t_x_z": Array(p["replay"])}
-	var path := "user://matches/match_%d_%d.json" % [int(Time.get_unix_time_from_system()), _match_no]
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		return
-	f.store_string(JSON.stringify({"version": NetProto.VERSION, "track": track_scene, "laps": laps,
-		"players_at_start": _start_count, "result": order, "runs": runs}))
-	print("[server] proof saved: ", ProjectSettings.globalize_path(path))
+func _find_code(c: String) -> NetRoom:
+	for r in _rooms:
+		if (r as NetRoom).code == c:
+			return r
+	return null
 
-## Players in the lobby. While the last result is shown (DONE) that is only
-## the ones who joined for the NEXT match, not the ones who just raced.
-func _lobby_ids() -> Array:
-	var out: Array = []
-	for id in _players:
-		if _phase != Phase.DONE or not (id in _match_ids):
-			out.append(id)
-	return out
+func _new_room(private: bool) -> NetRoom:
+	if _rooms.size() >= NetProto.MAX_ROOMS:
+		return null
+	var room := NetRoom.new()
+	room.room_no = _next_room
+	_next_room += 1
+	room.name = "Room%d" % room.room_no
+	if private:
+		room.code = _make_code()
+	room.setup({"min": min_players, "wait": lobby_wait, "laps": default_laps, "rotate": rotate_tracks,
+		"track": track_scene, "tracks_ok": _track_ok})
+	add_child(room)
+	_rooms.append(room)
+	print("[server] opened room %d%s | %d rooms" % [room.room_no, " (private " + room.code + ")" if private else "", _rooms.size()])
+	return room
 
-func _waiting_count() -> int:
-	return _lobby_ids().size()
+## Random code for a private room (only a name for the room: it decides nothing in a race).
+func _make_code() -> String:
+	for attempt in 50:
+		var c := ""
+		for i in NetProto.ROOM_CODE_LEN:
+			c += NetProto.ROOM_CODE_CHARS[_rng.randi_range(0, NetProto.ROOM_CODE_CHARS.length() - 1)]
+		if _find_code(c) == null:
+			return c
+	return "R%03d" % _next_room
 
-## After the result: close the last match's players (they rejoin with NEXT
-## MATCH), keep anyone who already joined for the next one.
-func _reset() -> void:
-	for id in _players.keys():
-		if id in _match_ids:
-			(_players[id]["ws"] as WebSocketPeer).close(1000)
-			_players.erase(id)
-	for id in _players:
-		_reset_run(_players[id])
-		_players[id]["ready"] = false
-	_match_ids.clear()
-	_gone.clear()
-	_phase = Phase.LOBBY
-	_lobby_timer = -1.0
-	_finish_order.clear()
-	_grace_left = INF
-	laps = default_laps
-	_next_track()
-	print("[server] ready for the next match (%s) | %d already waiting" % [track_scene.get_file(), _players.size()])
-	_broadcast_lobby()
+## Close rooms that stayed empty; keep the online count up to date.
+func _cleanup(delta: float) -> void:
+	var total := 0
+	for r in _rooms.duplicate():
+		var room := r as NetRoom
+		var n := room.player_count()
+		total += n
+		if n > 0:
+			_empty_for.erase(room)
+			continue
+		var t := float(_empty_for.get(room, 0.0)) + delta
+		_empty_for[room] = t
+		if t >= ROOM_EMPTY_CLOSE:
+			_rooms.erase(room)
+			_empty_for.erase(room)
+			print("[server] closed empty room %d | %d rooms" % [room.room_no, _rooms.size()])
+			room.queue_free()
+	NetRoom.online_total = total
+	_stat_t += delta
+	if _stat_t >= 60.0:
+		_stat_t = 0.0
+		var racing := 0
+		for r in _rooms:
+			if (r as NetRoom).is_racing():
+				racing += 1
+		print("[server] %d players online | %d rooms (%d racing)" % [total, _rooms.size(), racing])
 
-func _drop(id: int, why: String) -> void:
-	if not _players.has(id):
-		return
-	var p: Dictionary = _players[id]
-	print("[server] - %s (%s)" % [p["name"], why])
-	var ws: WebSocketPeer = p["ws"]
+func _refuse(ws: WebSocketPeer, why: String) -> bool:
 	if ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
-		ws.close(1000)
-	_players.erase(id)
-	if (_phase == Phase.STARTING or _phase == Phase.RACING) and not bool(p["finished"]):
-		_gone[id] = p                       # stays in the result as LEFT
-	elif _phase == Phase.RACING and bool(p["finished"]):
-		_gone[id] = p                       # finished, then closed the game: keep the result
-	var racing := 0
-	for k in _players:
-		if not bool(_players[k]["finished"]):
-			racing += 1
-	var in_lobby := _phase == Phase.LOBBY or (_phase == Phase.DONE and not (id in _match_ids))
-	_broadcast({"t": "left", "id": id, "name": p["name"], "why": why,
-		"during": "lobby" if in_lobby else "match", "racing": racing})
-	if in_lobby:
-		_broadcast_lobby()
-	if _phase != Phase.LOBBY and _players.is_empty():
-		if _phase == Phase.RACING or _phase == Phase.STARTING:
-			_end_race()
-		_reset()
-
-# --- sending -----------------------------------------------------------------------------
-
-func _snapshots(delta: float) -> void:
-	_snap_acc += delta
-	if _snap_acc < 1.0 / NetProto.TICK_HZ:
-		return
-	_snap_acc = 0.0
-	var k: Array = []
-	for id in _players:
-		var p: Dictionary = _players[id]
-		var pos: Vector3 = p["pos"]
-		k.append([id, snappedf(pos.x, 0.01), snappedf(pos.y, 0.01), snappedf(pos.z, 0.01),
-			snappedf(float(p["yaw"]), 0.001), snappedf(float(p["spd"]), 0.1),
-			clampi(int(p["laps"]), 0, 99), 1 if bool(p["finished"]) else 0])
-	_broadcast({"t": "snap", "rt": float(Time.get_ticks_msec() - _t0_ms) / 1000.0, "k": k})
-
-func _roster() -> Array:
-	var out: Array = []
-	for id in _lobby_ids():
-		out.append({"id": id, "name": _players[id]["name"], "slot": _players[id]["slot"],
-			"vt": _players[id]["vt"], "vl": _players[id]["vl"], "rdy": _players[id].get("ready", false)})
-	return out
-
-func _broadcast_lobby() -> void:
-	var pick := _vote_result()
-	_broadcast({"t": "lobby", "players": _roster(), "min": min_players, "track": pick[0], "laps": pick[1],
-		"track_votes": _vote_counts("vt", -1), "lap_votes": _vote_counts("vl", 0), "tracks": _track_ok,
-		"starts_in": maxf(_lobby_timer, 0.0) if _lobby_timer >= 0.0 else -1.0})
-
-func _broadcast(d: Dictionary) -> void:
-	var text := NetProto.encode(d)
-	for id in _players:
-		var ws: WebSocketPeer = _players[id]["ws"]
-		if ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
-			ws.send_text(text)
-
-func _send(p: Dictionary, d: Dictionary) -> void:
-	var ws: WebSocketPeer = p["ws"]
-	if ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
-		ws.send_text(NetProto.encode(d))
-
-func _send_raw(ws: WebSocketPeer, d: Dictionary) -> void:
-	if ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
-		ws.send_text(NetProto.encode(d))
+		ws.send_text(NetProto.encode({"t": "busy", "why": why}))
 		ws.poll()
+	return false

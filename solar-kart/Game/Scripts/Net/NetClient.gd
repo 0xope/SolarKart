@@ -40,6 +40,11 @@ var my_vote_track := -1
 var my_vote_laps := 0
 var _ping_acc := 0.0
 var my_ready := false
+var room_code := ""                # private room code ("" = public room). Kept after leaving, for rematch.
+var room_no := 0
+var online := 0                    # players on the whole server
+var _want_room := ""
+var _want_create := false
 var rtt_ms := -1                   # round trip to the server (ms), -1 = not measured yet
 
 var _ws: WebSocketPeer
@@ -69,8 +74,12 @@ static func _fix_scheme(raw: String) -> String:
 	# No scheme given (e.g. "solar-kart-server.onrender.com") -> assume secure hosted server.
 	return "wss://" + url
 
-func join(url: String, player_name: String, ticket := "") -> Error:
+## room: join a private room by code. create: open a new private room.
+## Neither = quick match (public room).
+func join(url: String, player_name: String, ticket := "", room := "", create := false) -> Error:
 	leave()
+	_want_room = NetProto.clean_code(room)
+	_want_create = create
 	_hello_name = NetProto.clean_name(player_name)
 	my_name = _hello_name
 	url = _fix_scheme(url)
@@ -158,7 +167,8 @@ func _process(delta: float) -> void:
 			if not _opened:
 				_opened = true
 				_ws.send_text(NetProto.encode({"t": "hello", "ver": NetProto.VERSION,
-					"name": _hello_name, "ticket": _ticket}))
+					"name": _hello_name, "ticket": _ticket, "room": _want_room, "create": _want_create}))
+				_want_create = false        # a reconnect must not open a second room
 				connected.emit()
 			_ping_acc += delta
 			if _ping_acc >= NetProto.PING_EVERY:
@@ -196,6 +206,9 @@ func _handle(msg: Dictionary) -> void:
 			min_players = int(msg.get("min", 2))
 			players = msg.get("players", [])
 			tracks_ok = _ints(msg.get("tracks", []))
+			room_code = String(msg.get("room", ""))
+			room_no = int(msg.get("room_no", 0))
+			_want_room = room_code
 			track_votes = {}
 			lap_votes = {}
 			if my_vote_track >= 0 or my_vote_laps > 0:
@@ -209,6 +222,7 @@ func _handle(msg: Dictionary) -> void:
 			track_votes = msg.get("track_votes", {})
 			lap_votes = msg.get("lap_votes", {})
 			tracks_ok = _ints(msg.get("tracks", tracks_ok))
+			online = int(msg.get("online", online))
 		"start":
 			players = msg.get("players", [])
 			track = String(msg.get("track", track))

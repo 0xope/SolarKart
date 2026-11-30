@@ -3,10 +3,10 @@ extends RefCounted
 
 ## Shared constants + helpers for the online race protocol (client AND server).
 ## Messages are small JSON text frames over a WebSocket. Each has a "t" (type):
-##   client -> server: hello, s (state), vote, ping, bye
+##   client -> server: hello (+ room code / create), s (state), vote, ready, ping, bye
 ##   server -> client: welcome, lobby, start, snap, fin, left, result, busy
 
-const VERSION := 3
+const VERSION := 4
 const MAX_PLAYERS := 6
 const MIN_PLAYERS := 2
 const DEFAULT_PORT := 9080
@@ -33,6 +33,9 @@ const LAP_OPTIONS := [1, 3, 5]
 const DEFAULT_LAPS := 3
 # Leaving: a player the server hears nothing from for this long is dropped.
 const IDLE_TIMEOUT := 25.0          # seconds
+const MAX_ROOMS := 30               # cap per server process (6 players each = 180 players)
+const ROOM_CODE_LEN := 4
+const ROOM_CODE_CHARS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # no 0/O, 1/I
 const PING_EVERY := 5.0             # client keep-alive while waiting in the lobby
 const FINISH_GRACE := 25.0         # after the first finisher, others get this long
 const MAX_NAME := 12
@@ -68,3 +71,11 @@ static func track_key(path: String) -> String:
 static func track_title(path: String) -> String:
 	var k := track_key(path)
 	return k.to_upper() + " CIRCUIT" if k != "" else "TRACK"
+
+## "k7qp " -> "K7QP"
+static func clean_code(raw: String) -> String:
+	var out := ""
+	for ch in raw.strip_edges().to_upper():
+		if String(ch) in ROOM_CODE_CHARS:
+			out += String(ch)
+	return out.left(ROOM_CODE_LEN)
