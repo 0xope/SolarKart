@@ -40,9 +40,9 @@ if (Test-Port) {
 Write-Host "Starting game window 1 (pad 1)..."
 if ($TwoScreens) { $Win1 = "--fullscreen --screen 0"; $Win2 = "--fullscreen --screen 1" }
 else             { $Win1 = "--windowed --resolution 960x540 --position 0,60"; $Win2 = "--windowed --resolution 960x540 --position 960,60" }
-Start-Process $Game -ArgumentList "--path `"$Proj`" $Win1 --max-fps 60 -- --pad=1 --lowgfx"
+Start-Process $Game -ArgumentList "--path `"$Proj`" $Win1 --max-fps 60 -- --pad=1 --lowgfx --server=ws://127.0.0.1:$Port"
 Start-Sleep -Seconds 2
 Write-Host "Starting game window 2 (pad 2)..."
-Start-Process $Game -ArgumentList "--path `"$Proj`" $Win2 --max-fps 60 -- --pad=2 --lowgfx"
+Start-Process $Game -ArgumentList "--path `"$Proj`" $Win2 --max-fps 60 -- --pad=2 --lowgfx --server=ws://127.0.0.1:$Port"
 
 Write-Host "Done. In both windows: PLAY > COMPETITIVE > FIND MATCH."

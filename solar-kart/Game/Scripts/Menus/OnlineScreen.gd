@@ -31,6 +31,7 @@ const RULES := [
 
 enum State { IDLE, CONNECTING, LOBBY, STARTING }
 
+## Always the hosted server. Local testing: start the game with -- --server=ws://127.0.0.1:9080
 static var server_url := NetProto.PUBLIC_URL if NetProto.PUBLIC_URL != "" else NetProto.DEFAULT_URL
 
 var _net: NetClient
@@ -64,7 +65,6 @@ var _main_btn: Button
 var _leave_btn: Button
 var _pad_btn: Button
 var _ping: Label
-var _url: LineEdit
 var _room_lbl: Label
 var _room_row: HBoxContainer
 var _code: LineEdit
@@ -77,7 +77,6 @@ func _ready() -> void:
 	_load_track_info()
 	var cfg := ConfigFile.new()
 	if cfg.load(CFG) == OK:
-		server_url = String(cfg.get_value("online", "server", server_url))
 		_vote_track = int(cfg.get_value("online", "vote_track", -1))
 		_vote_laps = int(cfg.get_value("online", "vote_laps", 0))
 		_seen_rules = bool(cfg.get_value("online", "seen_rules", false))
@@ -388,13 +387,6 @@ func _build_lobby() -> Control:
 	cb.pressed.connect(func(): _join("", true))
 	_room_row.add_child(cb)
 	col.add_child(_room_row)
-	_url = LineEdit.new()
-	_url.text = server_url
-	_url.custom_minimum_size = Vector2(0, 46)
-	_url.add_theme_font_size_override("font_size", 18)
-	_url.tooltip_text = "Server address"
-	_url.text_changed.connect(func(t: String): server_url = t.strip_edges())
-	col.add_child(_url)
 	return card
 
 # ================================================================== vote
@@ -433,7 +425,6 @@ func _send_vote() -> void:
 func _save_cfg() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(CFG)
-	cfg.set_value("online", "server", server_url)
 	cfg.set_value("online", "vote_track", _vote_track)
 	cfg.set_value("online", "vote_laps", _vote_laps)
 	cfg.set_value("online", "seen_rules", _seen_rules)
@@ -579,8 +570,6 @@ func _begin_race() -> void:
 
 func _set_state(s: State) -> void:
 	_state = s
-	_url.editable = s == State.IDLE
-	_url.visible = s == State.IDLE
 	_room_row.visible = s == State.IDLE
 	_main_btn.disabled = s == State.STARTING
 	_leave_btn.visible = s == State.LOBBY

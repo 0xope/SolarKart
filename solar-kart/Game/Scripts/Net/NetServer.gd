@@ -11,8 +11,14 @@ extends Node
 ## the code. Private rooms are never used for quick match.
 ## Empty rooms close after ROOM_EMPTY_CLOSE seconds. At most NetProto.MAX_ROOMS.
 ##
+## Keep-alive: Render's free plan puts the server to sleep after 15 minutes
+## without incoming traffic. Every KEEPALIVE_EVERY seconds the server opens a
+## WebSocket to its own public address (RENDER_EXTERNAL_URL, or KEEPALIVE_URL),
+## which counts as incoming traffic, so it never falls asleep.
+##
 ## Phase 4 plugs the paid entry ticket into _ticket_ok().
 
+const KEEPALIVE_EVERY := 600.0     # 10 min (Render sleeps after 15 min idle)
 const ROOM_EMPTY_CLOSE := 30.0     # seconds an empty room stays open (lets a private group rematch)
 
 var port := NetProto.DEFAULT_PORT
@@ -30,6 +36,10 @@ var _next_room := 1
 var _track_ok: Array = []           # indices into NetProto.TRACK_SCENES this server can run
 var _rng := RandomNumberGenerator.new()
 var _stat_t := 0.0
+var _ka_url := ""                   # wss://<name>.onrender.com, "" = off (local runs)
+var _ka_in := 60.0                  # first self-ping one minute after start
+var _ka_ws: WebSocketPeer
+var _ka_age := 0.0
 
 func start() -> bool:
 	_rng.randomize()
@@ -45,6 +55,9 @@ func start() -> bool:
 	if err != OK:
 		push_error("NetServer: cannot listen on port %d (error %d)" % [port, err])
 		return false
+	_ka_url = _keepalive_url()
+	if _ka_url != "":
+		print("[server] keep-alive on: pinging %s every %d min" % [_ka_url, int(KEEPALIVE_EVERY / 60.0)])
 	print("[server] v%d listening on port %d | %s | %d laps | min %d players | %s | %d tracks votable | up to %d rooms"
 		% [NetProto.VERSION, port, track_scene.get_file(), default_laps, min_players,
 		"rotating tracks" if rotate_tracks else "fixed track", _track_ok.size(), NetProto.MAX_ROOMS])
@@ -62,6 +75,7 @@ func _process(delta: float) -> void:
 			_pending.append({"ws": ws, "age": 0.0})
 	_poll_pending(delta)
 	_cleanup(delta)
+	_keepalive(delta)
 
 func _poll_pending(delta: float) -> void:
 	var keep: Array = []
@@ -190,6 +204,45 @@ func _cleanup(delta: float) -> void:
 			if (r as NetRoom).is_racing():
 				racing += 1
 		print("[server] %d players online | %d rooms (%d racing)" % [total, _rooms.size(), racing])
+
+# --- keep-alive (self-ping) --------------------------------------------------------
+
+func _keepalive_url() -> String:
+	var u := OS.get_environment("KEEPALIVE_URL")
+	if u == "":
+		u = OS.get_environment("RENDER_EXTERNAL_URL")     # set by Render, e.g. https://x.onrender.com
+	u = u.strip_edges()
+	if u.begins_with("https://"):
+		u = "wss://" + u.substr(8)
+	elif u.begins_with("http://"):
+		u = "ws://" + u.substr(7)
+	return u
+
+func _keepalive(delta: float) -> void:
+	if _ka_url == "":
+		return
+	if _ka_ws != null:
+		_ka_ws.poll()
+		_ka_age += delta
+		var st := _ka_ws.get_ready_state()
+		if st == WebSocketPeer.STATE_OPEN:
+			_ka_ws.send_text(NetProto.encode({"t": "keepalive"}))
+			_ka_ws.poll()
+			_ka_ws.close(1000)
+			_ka_ws = null
+		elif st == WebSocketPeer.STATE_CLOSED or _ka_age > 30.0:
+			print("[server] keep-alive: could not reach %s (will retry)" % _ka_url)
+			_ka_ws = null
+			_ka_in = 60.0
+		return
+	_ka_in -= delta
+	if _ka_in > 0.0:
+		return
+	_ka_in = KEEPALIVE_EVERY
+	_ka_age = 0.0
+	_ka_ws = WebSocketPeer.new()
+	if _ka_ws.connect_to_url(_ka_url) != OK:
+		_ka_ws = null
 
 func _refuse(ws: WebSocketPeer, why: String) -> bool:
 	if ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
