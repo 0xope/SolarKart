@@ -6,7 +6,8 @@ extends Control
 ## live pixel map, thumbnails, laps row). Most votes wins; a tie goes to the
 ## pick of whoever joined first. Your pick is remembered between matches.
 ## Right: the 6 grid slots (name, vote, ready), status, FIND MATCH / READY /
-## LEAVE, controller, ping, match rules.
+## LEAVE, private rooms (CREATE ROOM / JOIN with a code), controller, ping, rules.
+## FIND MATCH = quick match: the server puts you in the fullest public lobby.
 ## Phase 2: test season - no entry fee and no prizes yet (Phase 4 adds the
 ## entry ticket + fixed treasury prizes; the rules text is already final).
 
@@ -25,6 +26,7 @@ const RULES := [
 	["ico_flag", "THE SERVER DECIDES THE RESULT", "Laps and finishing order are checked on the server."],
 	["ico_check", "LEAVE BEFORE THE START FOR FREE", "Quitting during the race earns nothing."],
 	["ico_friends", "TRACK AND LAPS BY VOTE", "Most votes wins. A tie goes to the pick of whoever joined first."],
+	["ico_globe", "PRIVATE ROOMS ARE FOR FUN", "Race friends with a room code. Prizes only come from public matches."],
 ]
 
 enum State { IDLE, CONNECTING, LOBBY, STARTING }
@@ -63,6 +65,9 @@ var _leave_btn: Button
 var _pad_btn: Button
 var _ping: Label
 var _url: LineEdit
+var _room_lbl: Label
+var _room_row: HBoxContainer
+var _code: LineEdit
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -123,7 +128,7 @@ func on_enter() -> void:
 	if GameSession.online_autojoin:          # NEXT MATCH on the results screen
 		GameSession.online_autojoin = false
 		if not _net.is_open():
-			_join()
+			_join(_net.room_code)                # private room: back to the same friends
 	elif not _seen_rules:
 		_open_rules()
 
@@ -308,9 +313,11 @@ func _build_lobby() -> Control:
 	_count = UIKit.label("0 / %d" % NetProto.MAX_PLAYERS, 32, &"GoldLabel")
 	head.add_child(_count)
 	col.add_child(head)
+	_room_lbl = UIKit.colored("", 20, UIKit.CYAN)
+	col.add_child(_room_lbl)
 	for i in NetProto.MAX_PLAYERS:
 		var p := UIKit.panel(&"Row")
-		p.custom_minimum_size = Vector2(0, 62)
+		p.custom_minimum_size = Vector2(0, 56)
 		var row := UIKit.hbox(14)
 		var num := UIKit.label(str(i + 1), 28, &"CyanLabel", HORIZONTAL_ALIGNMENT_CENTER)
 		num.custom_minimum_size = Vector2(44, 0)
@@ -359,6 +366,28 @@ func _build_lobby() -> Control:
 	_ping.custom_minimum_size = Vector2(120, 0)
 	opts.add_child(_ping)
 	col.add_child(opts)
+	# Private rooms: [CODE] [JOIN ROOM] [CREATE ROOM]
+	_room_row = UIKit.hbox(10)
+	_code = LineEdit.new()
+	_code.placeholder_text = "ROOM CODE"
+	_code.max_length = NetProto.ROOM_CODE_LEN
+	_code.custom_minimum_size = Vector2(190, 54)
+	_code.add_theme_font_size_override("font_size", 24)
+	_code.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_code.text_submitted.connect(func(_t: String): _join_code())
+	_room_row.add_child(_code)
+	var jb := UIKit.button("JOIN ROOM", &"", "ico_friends", 20)
+	jb.custom_minimum_size = Vector2(0, 54)
+	jb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	jb.pressed.connect(_join_code)
+	_room_row.add_child(jb)
+	var cb := UIKit.button("CREATE ROOM", &"TabButton", "", 20)
+	cb.custom_minimum_size = Vector2(0, 54)
+	cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cb.tooltip_text = "Open a private room and share its code with friends"
+	cb.pressed.connect(func(): _join("", true))
+	_room_row.add_child(cb)
+	col.add_child(_room_row)
 	_url = LineEdit.new()
 	_url.text = server_url
 	_url.custom_minimum_size = Vector2(0, 46)
@@ -366,9 +395,6 @@ func _build_lobby() -> Control:
 	_url.tooltip_text = "Server address"
 	_url.text_changed.connect(func(t: String): server_url = t.strip_edges())
 	col.add_child(_url)
-	var pill := UIKit.value_pill("ico_info", "TEST SEASON  •  NO ENTRY FEE  •  NO PRIZES YET", 20, UIKit.CYAN)
-	pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(pill)
 	return card
 
 # ================================================================== vote
@@ -496,10 +522,18 @@ func _on_main() -> void:
 			_net.send_ready(not _net.my_ready)
 			_refresh()
 
-func _join() -> void:
+func _join_code() -> void:
+	var c := NetProto.clean_code(_code.text)
+	if c.length() != NetProto.ROOM_CODE_LEN:
+		toast.emit("TYPE THE %d-LETTER ROOM CODE" % NetProto.ROOM_CODE_LEN)
+		return
+	_join(c)
+
+## room "" + create false = quick match.
+func _join(room := "", create := false) -> void:
 	PlayerData.ensure_loaded()
 	_save_cfg()
-	var err := _net.join(server_url, PlayerData.player_name)
+	var err := _net.join(server_url, PlayerData.player_name, "", room, create)
 	if err != OK:
 		toast.emit("BAD SERVER ADDRESS")
 		return
@@ -547,6 +581,7 @@ func _set_state(s: State) -> void:
 	_state = s
 	_url.editable = s == State.IDLE
 	_url.visible = s == State.IDLE
+	_room_row.visible = s == State.IDLE
 	_main_btn.disabled = s == State.STARTING
 	_leave_btn.visible = s == State.LOBBY
 	match s:
@@ -554,7 +589,7 @@ func _set_state(s: State) -> void:
 			_main_btn.text = "FIND MATCH"
 			_main_btn.theme_type_variation = &"GoldButton"
 			_status.text = "READY TO RACE?"
-			_sub.text = "Pick a track and laps, then find a match. Most votes wins."
+			_sub.text = "Quick match with anyone, or create a private room for friends."
 		State.CONNECTING:
 			_main_btn.text = "CANCEL"
 			_main_btn.theme_type_variation = &"RedButton"
@@ -602,6 +637,12 @@ func _refresh() -> void:
 			_sub.text = "%d / %d READY  •  EVERYONE READY = START IN 3 s" % [ready_n, players.size()]
 		else:
 			_sub.text = "Vote, then press READY. Leaving before the start costs nothing."
+	if _state == State.IDLE or _state == State.CONNECTING:
+		_room_lbl.text = "QUICK MATCH OR PRIVATE ROOM"
+	elif _net.room_code != "":
+		_room_lbl.text = "PRIVATE ROOM  %s  •  SHARE THIS CODE  •  NO PRIZES" % _net.room_code
+	else:
+		_room_lbl.text = "PUBLIC ROOM %d  •  %d PLAYERS ONLINE" % [_net.room_no, maxi(_net.online, players.size())]
 	_show_vote()
 	_ping.text = ("PING %d ms" % _net.rtt_ms) if _state != State.IDLE and _net.rtt_ms >= 0 else ""
 

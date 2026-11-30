@@ -16,7 +16,7 @@ WORKDIR /app
 COPY server/project.godot ./project.godot
 COPY solar-kart/Game/Scripts/Net/NetProto.gd \
      solar-kart/Game/Scripts/Net/NetTrack.gd \
-     solar-kart/Game/Scripts/Net/NetServer.gd \
+     solar-kart/Game/Scripts/Net/NetServer.gd      solar-kart/Game/Scripts/Net/NetRoom.gd \
      solar-kart/Game/Scripts/Net/OnlineServer.gd \
      ./Game/Scripts/Net/
 COPY solar-kart/Game/Scenes/Net/OnlineServer.tscn ./Game/Scenes/Net/
