@@ -227,7 +227,8 @@ func _process(delta: float) -> void:
 	_snaps = 0
 	_stat_t = 0.0
 	var fps := Engine.get_frames_per_second()
-	_stats.text = "FPS %d  |  SERVER %d/s  |  %s" % [fps, roundi(ups), PadSlot.label()]
+	var ping := ("PING %d ms  |  " % _net.rtt_ms) if _net != null and _net.rtt_ms >= 0 else ""
+	_stats.text = "FPS %d  |  SERVER %d/s  |  %s%s" % [fps, roundi(ups), ping, PadSlot.label()]
 	_stats.add_theme_color_override("font_color", Color("7dff7a") if fps >= 50 and ups >= 15 else Color("ff6b6b"))
 
 ## Notice under the stats line. `secs` > 0 clears it after that long.

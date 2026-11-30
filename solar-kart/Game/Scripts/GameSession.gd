@@ -10,6 +10,7 @@ static var track_scene := "res://Game/Scenes/TropicalTrack.tscn"
 static var laps := 3
 static var opponents := 3
 static var online := false           # true while an online (server) race is running
+static var online_autojoin := false  # NEXT MATCH: the online screen finds a new match right away
 static var menu_start := ""          # screen MenuFlow opens on next load (e.g. "online" after a match)
 static var best_times := {}          # scene path -> seconds
 

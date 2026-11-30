@@ -39,6 +39,8 @@ var tracks_ok: Array = []          # track indices this server can run
 var my_vote_track := -1
 var my_vote_laps := 0
 var _ping_acc := 0.0
+var my_ready := false
+var rtt_ms := -1                   # round trip to the server (ms), -1 = not measured yet
 
 var _ws: WebSocketPeer
 var _opened := false
@@ -80,6 +82,9 @@ func join(url: String, player_name: String, ticket := "") -> Error:
 		return err
 	_opened = false
 	_age = 0.0
+	_ping_acc = NetProto.PING_EVERY - 0.5   # measure ping right after joining
+	my_ready = false
+	rtt_ms = -1
 	_retry_in = -1.0
 	waking = false
 	started = false
@@ -112,6 +117,12 @@ func send_vote(track_idx: int, lap_count: int) -> void:
 	my_vote_laps = lap_count
 	if is_open():
 		_ws.send_text(NetProto.encode({"t": "vote", "track": track_idx, "laps": lap_count}))
+
+## READY in the lobby: when everyone is ready the countdown drops to 3 s.
+func send_ready(on: bool) -> void:
+	my_ready = on
+	if is_open():
+		_ws.send_text(NetProto.encode({"t": "ready", "on": on}))
 
 func send_state(pos: Vector3, yaw: float, speed: float) -> void:
 	if not is_open():
@@ -152,7 +163,7 @@ func _process(delta: float) -> void:
 			_ping_acc += delta
 			if _ping_acc >= NetProto.PING_EVERY:
 				_ping_acc = 0.0
-				_ws.send_text(NetProto.encode({"t": "ping"}))   # tells the server we're still here
+				_ws.send_text(NetProto.encode({"t": "ping", "c": Time.get_ticks_msec()}))   # keep-alive + ping
 			while _ws != null and _ws.get_available_packet_count() > 0:
 				var msg := NetProto.decode(_ws.get_packet().get_string_from_utf8())
 				if not msg.is_empty():
@@ -206,6 +217,9 @@ func _handle(msg: Dictionary) -> void:
 			started = true
 		"result":
 			last_result = msg.get("order", [])
+			my_ready = false
+		"pong":
+			rtt_ms = Time.get_ticks_msec() - int(msg.get("c", Time.get_ticks_msec()))
 
 static func _ints(a: Variant) -> Array:
 	var out: Array = []

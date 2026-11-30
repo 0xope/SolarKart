@@ -56,6 +56,7 @@ var _track: NetTrack
 var _tracks := {}                   # scene path -> NetTrack (cache)
 var _track_ok: Array = []           # indices into NetProto.TRACK_SCENES this server can run
 var _start_count := 0               # players on the grid when the match started
+var _match_ids: Array = []          # who raced in the current / last match
 
 func start() -> bool:
 	laps = default_laps
@@ -155,21 +156,22 @@ func _admit(ws: WebSocketPeer, msg: Dictionary) -> void:
 	if int(msg.get("ver", 0)) != NetProto.VERSION:
 		_send_raw(ws, {"t": "busy", "why": "Update the game (version mismatch)."})
 		return
-	if _phase != Phase.LOBBY or _players.size() >= NetProto.MAX_PLAYERS:
+	var open := _phase == Phase.LOBBY or _phase == Phase.DONE     # DONE: join the next match early
+	if not open or _waiting_count() >= NetProto.MAX_PLAYERS:
 		_send_raw(ws, {"t": "busy", "why": "A race is already running or the room is full. Try again in a minute."})
 		return
 	if not _ticket_ok(String(msg.get("ticket", ""))):
 		_send_raw(ws, {"t": "busy", "why": "Entry ticket not valid."})
 		return
 	var taken := {}
-	for id in _players:
+	for id in _lobby_ids():
 		taken[int(_players[id]["slot"])] = true
 	var slot := 0
 	while taken.has(slot):
 		slot += 1
 	var nm := NetProto.clean_name(String(msg.get("name", "")))
 	var taken_names := {}
-	for id in _players:
+	for id in _lobby_ids():
 		taken_names[String(_players[id]["name"])] = true
 	if taken_names.has(nm):                       # two "PLAYER123"s -> "PLAYER123 2"
 		var k := 2
@@ -182,6 +184,7 @@ func _admit(ws: WebSocketPeer, msg: Dictionary) -> void:
 	_players[pid] = {"id": pid, "ws": ws, "slot": slot, "name": nm, "rate": 0.0,
 		"pos": Vector3.ZERO, "yaw": 0.0, "spd": 0.0,
 		"vt": -1, "vl": 0,                          # vote: track index / laps (-1 / 0 = any)
+		"ready": false,
 		"last_ms": Time.get_ticks_msec()}
 	_reset_run(_players[pid])
 	print("[server] + %s (id %d, slot %d) | %d in room" % [nm, pid, slot, _players.size()])
@@ -210,6 +213,8 @@ func _reset_run(p: Dictionary) -> void:
 
 func _poll_players(delta: float) -> void:
 	for id in _players.keys():
+		if not _players.has(id):
+			continue                       # removed by a reset earlier in this loop
 		var p: Dictionary = _players[id]
 		var ws: WebSocketPeer = p["ws"]
 		ws.poll()
@@ -239,7 +244,11 @@ func _poll_players(delta: float) -> void:
 				"vote":
 					_on_vote(p, msg)
 				"ping":
-					pass                   # keep-alive: last_ms is already updated
+					_send(p, {"t": "pong", "c": msg.get("c", 0)})   # keep-alive + ping measure
+				"ready":
+					if _phase == Phase.LOBBY or (_phase == Phase.DONE and not (id in _match_ids)):
+						p["ready"] = bool(msg.get("on", false))
+						_broadcast_lobby()
 				"bye":
 					kick = true
 		if kick:
@@ -248,7 +257,7 @@ func _poll_players(delta: float) -> void:
 # --- lobby vote --------------------------------------------------------------------
 
 func _on_vote(p: Dictionary, msg: Dictionary) -> void:
-	if _phase != Phase.LOBBY:
+	if _phase != Phase.LOBBY and not (_phase == Phase.DONE and not (int(p["id"]) in _match_ids)):
 		return                              # the match is locked once it starts
 	var t := int(msg.get("track", -1))
 	var l := int(msg.get("laps", 0))
@@ -258,7 +267,7 @@ func _on_vote(p: Dictionary, msg: Dictionary) -> void:
 
 ## [track_scene, laps] the match would use right now.
 func _vote_result() -> Array:
-	var ids := _players.keys()
+	var ids := _lobby_ids()
 	ids.sort()                              # joined first = earlier in the list
 	var t := _winner(ids, "vt", -1)
 	var l := _winner(ids, "vl", 0)
@@ -285,7 +294,7 @@ func _winner(ids: Array, key: String, none: int) -> int:
 
 func _vote_counts(key: String, none: int) -> Dictionary:
 	var out := {}
-	for id in _players:
+	for id in _lobby_ids():
 		var v := int(_players[id][key])
 		if v != none:
 			out[str(v)] = int(out.get(str(v), 0)) + 1
@@ -412,7 +421,7 @@ func _tick(delta: float) -> void:
 				if _lobby_timer < 0.0:
 					_lobby_timer = lobby_wait
 					_broadcast_lobby()
-				if n >= NetProto.MAX_PLAYERS and _lobby_timer > 3.0:
+				if (n >= NetProto.MAX_PLAYERS or _all_ready()) and _lobby_timer > 3.0:
 					_lobby_timer = 3.0
 				_lobby_timer -= delta
 				_lobby_bc += delta
@@ -446,6 +455,7 @@ func _begin() -> void:
 		push_warning("NetServer: voted track has no data, keeping %s" % track_scene)
 	laps = int(pick[1])
 	_start_count = _players.size()
+	_match_ids = _players.keys()
 	_phase = Phase.STARTING
 	_match_no += 1
 	_t0_ms = Time.get_ticks_msec() + int(NetProto.START_DELAY * 1000.0)
@@ -456,6 +466,12 @@ func _begin() -> void:
 		_reset_run(_players[id])
 	print("[server] match %d starts with %d players on %s" % [_match_no, _players.size(), track_scene.get_file()])
 	_broadcast({"t": "start", "in": NetProto.START_DELAY, "track": track_scene, "laps": laps, "players": _roster()})
+
+func _all_ready() -> bool:
+	for id in _lobby_ids():
+		if not bool(_players[id].get("ready", false)):
+			return false
+	return not _players.is_empty()
 
 func _all_finished() -> bool:
 	if _players.is_empty():
@@ -497,7 +513,7 @@ func _end_race() -> void:
 	_save_proof(order, everyone)
 	_broadcast({"t": "result", "order": order})
 	_phase = Phase.DONE
-	_done_left = 20.0
+	_done_left = 15.0
 
 ## Everything needed to settle a dispute later: result, flags and every run.
 func _save_proof(order: Array, everyone: Dictionary) -> void:
@@ -515,10 +531,29 @@ func _save_proof(order: Array, everyone: Dictionary) -> void:
 		"players_at_start": _start_count, "result": order, "runs": runs}))
 	print("[server] proof saved: ", ProjectSettings.globalize_path(path))
 
+## Players in the lobby. While the last result is shown (DONE) that is only
+## the ones who joined for the NEXT match, not the ones who just raced.
+func _lobby_ids() -> Array:
+	var out: Array = []
+	for id in _players:
+		if _phase != Phase.DONE or not (id in _match_ids):
+			out.append(id)
+	return out
+
+func _waiting_count() -> int:
+	return _lobby_ids().size()
+
+## After the result: close the last match's players (they rejoin with NEXT
+## MATCH), keep anyone who already joined for the next one.
 func _reset() -> void:
 	for id in _players.keys():
-		(_players[id]["ws"] as WebSocketPeer).close(1000)
-	_players.clear()
+		if id in _match_ids:
+			(_players[id]["ws"] as WebSocketPeer).close(1000)
+			_players.erase(id)
+	for id in _players:
+		_reset_run(_players[id])
+		_players[id]["ready"] = false
+	_match_ids.clear()
 	_gone.clear()
 	_phase = Phase.LOBBY
 	_lobby_timer = -1.0
@@ -526,7 +561,8 @@ func _reset() -> void:
 	_grace_left = INF
 	laps = default_laps
 	_next_track()
-	print("[server] ready for the next match (%s)" % track_scene.get_file())
+	print("[server] ready for the next match (%s) | %d already waiting" % [track_scene.get_file(), _players.size()])
+	_broadcast_lobby()
 
 func _drop(id: int, why: String) -> void:
 	if not _players.has(id):
@@ -545,11 +581,12 @@ func _drop(id: int, why: String) -> void:
 	for k in _players:
 		if not bool(_players[k]["finished"]):
 			racing += 1
+	var in_lobby := _phase == Phase.LOBBY or (_phase == Phase.DONE and not (id in _match_ids))
 	_broadcast({"t": "left", "id": id, "name": p["name"], "why": why,
-		"during": "lobby" if _phase == Phase.LOBBY else "match", "racing": racing})
-	if _phase == Phase.LOBBY:
+		"during": "lobby" if in_lobby else "match", "racing": racing})
+	if in_lobby:
 		_broadcast_lobby()
-	elif _players.is_empty():
+	if _phase != Phase.LOBBY and _players.is_empty():
 		if _phase == Phase.RACING or _phase == Phase.STARTING:
 			_end_race()
 		_reset()
@@ -572,9 +609,9 @@ func _snapshots(delta: float) -> void:
 
 func _roster() -> Array:
 	var out: Array = []
-	for id in _players:
+	for id in _lobby_ids():
 		out.append({"id": id, "name": _players[id]["name"], "slot": _players[id]["slot"],
-			"vt": _players[id]["vt"], "vl": _players[id]["vl"]})
+			"vt": _players[id]["vt"], "vl": _players[id]["vl"], "rdy": _players[id].get("ready", false)})
 	return out
 
 func _broadcast_lobby() -> void:

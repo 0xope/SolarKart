@@ -877,6 +877,7 @@ func _online_refresh() -> void:
 func _on_again() -> void:
 	if GameSession.online:
 		GameSession.menu_start = "online"   # online: back to the match screen, not a local restart
+		GameSession.online_autojoin = true  # ...and straight into the next match
 		_on_menu()
 		return
 	if _rm != null and _rm.has_method("restart_race"):
