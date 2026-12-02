@@ -15,9 +15,9 @@ const TRACKS := [
 	 "scene": "res://Game/Scenes/CanyonTrack.tscn", "json": "res://Game/Assets/enviroment/Tracks/SunsetCanyon/SunsetCanyon.json"},
 	{"name": "FROST PEAK", "region": "ICE VALLEY", "art": "frost", "stars": 3, "length": "2.7 KM", "corners": 17, "locked": false,
 	 "scene": "res://Game/Scenes/FrostTrack.tscn", "json": "res://Game/Assets/enviroment/Tracks/FrostPeak/FrostPeak.json"},
-	{"name": "DOWNTOWN DASH", "region": "SOLAR CITY", "art": "downtown", "stars": 4, "length": "2.3 KM", "corners": 14, "locked": false,
+	{"name": "DOWNTOWN DASH", "region": "SOLAR CITY", "art": "downtown", "stars": 4, "length": "2.3 KM", "corners": 14, "locked": true,
 	 "scene": "res://Game/Scenes/DowntownTrack.tscn", "json": "res://Game/Assets/enviroment/Tracks/DowntownDash/DowntownDash.json"},
-	{"name": "VOLCANO RUSH", "region": "EMBER PEAK", "art": "volcano", "stars": 5, "length": "2.9 KM", "corners": 20, "locked": false,
+	{"name": "VOLCANO RUSH", "region": "EMBER PEAK", "art": "volcano", "stars": 5, "length": "2.9 KM", "corners": 20, "locked": true,
 	 "scene": "res://Game/Scenes/VolcanoTrack.tscn", "json": "res://Game/Assets/enviroment/Tracks/VolcanoRush/VolcanoRush.json"},
 ]
 

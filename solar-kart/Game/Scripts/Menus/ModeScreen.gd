@@ -3,12 +3,15 @@ extends Control
 signal navigate(screen: String)
 signal toast(text: String)
 
+@export var COMPETITIVE_ENABLED := false
+
 func _ready() -> void:
 	%BackButton.pressed.connect(func(): navigate.emit("title"))
 	%FreeButton.pressed.connect(_pick.bind("free"))
 	%CompeteButton.pressed.connect(_pick.bind("competitive"))
 	%CompeteCard.gui_input.connect(_on_compete_card_input)
-	_enable_competitive()
+	if COMPETITIVE_ENABLED:
+		_enable_competitive()
 
 ## Competitive is live: online matches against real players.
 func _enable_competitive() -> void:
