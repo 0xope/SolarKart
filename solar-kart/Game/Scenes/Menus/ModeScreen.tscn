@@ -1,344 +1,336 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b3xlq3025ma6a"]
 
-[ext_resource type="Theme" path="res://Game/UI/SolarKartTheme.tres" id="1"]
-[ext_resource type="Script" path="res://Game/Scripts/Menus/ModeScreen.gd" id="2"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_back.png" id="3"]
-[ext_resource type="Texture2D" path="res://Game/Assets/GUI/Components/Logo.png" id="4"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_flag.png" id="5"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/art_free.png" id="6"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_check.png" id="7"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/art_competitive.png" id="8"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_trophy.png" id="9"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_crown.png" id="10"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_bars.png" id="11"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_lock.png" id="12"]
+[ext_resource type="Theme" uid="uid://ccgc6csliuk0" path="res://Game/UI/SolarKartTheme.tres" id="1"]
+[ext_resource type="Script" uid="uid://d0ywlxrbnf6qy" path="res://Game/Scripts/Menus/ModeScreen.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://chbf7tj4fqofc" path="res://Game/UI/Pixel/ico_back.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://cvjs5u5v24lrf" path="res://Game/Assets/GUI/Components/Logo.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://du2e7oyardfnp" path="res://Game/UI/Pixel/ico_flag.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://c33g06j8hbhsl" path="res://Game/UI/Pixel/art_free.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://1nyyeh3kgxmb" path="res://Game/UI/Pixel/ico_check.png" id="7"]
+[ext_resource type="Texture2D" uid="uid://bqkwg72v67qgy" path="res://Game/UI/Pixel/art_competitive.png" id="8"]
+[ext_resource type="Texture2D" uid="uid://5r8ar6w544xr" path="res://Game/UI/Pixel/ico_trophy.png" id="9"]
+[ext_resource type="Texture2D" uid="uid://c5fvrkyd33fjx" path="res://Game/UI/Pixel/ico_crown.png" id="10"]
+[ext_resource type="Texture2D" uid="uid://c7fo3rarqig5b" path="res://Game/UI/Pixel/ico_bars.png" id="11"]
+[ext_resource type="Texture2D" uid="uid://4srcsx2ytfn0" path="res://Game/UI/Pixel/ico_lock.png" id="12"]
 
-
-[node name="Mode" type="Control"]
+[node name="Mode" type="Control" unique_id=1190484504]
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture_filter = 1
 theme = ExtResource("1")
 script = ExtResource("2")
 
-[node name="BackButton" type="Button" parent="."]
+[node name="BackButton" type="Button" parent="." unique_id=1608488111]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 36.0
 offset_top = 28.0
 offset_right = 156.0
 offset_bottom = 124.0
+tooltip_text = "Back"
 icon = ExtResource("3")
 icon_alignment = 1
 expand_icon = true
-tooltip_text = "Back"
-unique_name_in_owner = true
 
-[node name="Logo" type="TextureRect" parent="."]
+[node name="Logo" type="TextureRect" parent="." unique_id=1678729368]
+texture_filter = 2
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
-anchor_top = 0.0
 anchor_right = 0.5
-anchor_bottom = 0.0
 offset_left = -300.0
-offset_top = 0.0
 offset_right = 300.0
 offset_bottom = 200.0
-texture_filter = 2
 texture = ExtResource("4")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Banner" type="PanelContainer" parent="."]
+[node name="Banner" type="PanelContainer" parent="." unique_id=1115661993]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
-anchor_top = 0.0
 anchor_right = 0.5
-anchor_bottom = 0.0
 offset_left = -470.0
 offset_top = 200.0
 offset_right = 470.0
 offset_bottom = 290.0
 theme_type_variation = &"CardGold"
 
-[node name="Row" type="HBoxContainer" parent="Banner"]
+[node name="Row" type="HBoxContainer" parent="Banner" unique_id=99026586]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 22
+alignment = 1
 
-[node name="FlagL" type="TextureRect" parent="Banner/Row"]
-layout_mode = 2
+[node name="FlagL" type="TextureRect" parent="Banner/Row" unique_id=1005947979]
 custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
 texture = ExtResource("5")
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 
-[node name="Title" type="Label" parent="Banner/Row"]
+[node name="Title" type="Label" parent="Banner/Row" unique_id=1022992904]
 layout_mode = 2
-text = "CHOOSE YOUR RACE"
 theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 52
+text = "CHOOSE YOUR RACE"
 vertical_alignment = 1
 
-[node name="FlagR" type="TextureRect" parent="Banner/Row"]
-layout_mode = 2
+[node name="FlagR" type="TextureRect" parent="Banner/Row" unique_id=431264790]
 custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
 texture = ExtResource("5")
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 flip_h = true
 
-[node name="Cards" type="HBoxContainer" parent="."]
+[node name="Cards" type="HBoxContainer" parent="." unique_id=1601544637]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
-anchor_top = 0.0
 anchor_right = 0.5
-anchor_bottom = 0.0
 offset_left = -880.0
 offset_top = 320.0
 offset_right = 880.0
 offset_bottom = 960.0
-alignment = 1
 theme_override_constants/separation = 56
+alignment = 1
 
-[node name="FreeCard" type="PanelContainer" parent="Cards"]
-layout_mode = 2
+[node name="FreeCard" type="PanelContainer" parent="Cards" unique_id=1457358094]
 custom_minimum_size = Vector2(820, 600)
+layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Row" type="HBoxContainer" parent="Cards/FreeCard"]
+[node name="Row" type="HBoxContainer" parent="Cards/FreeCard" unique_id=354874607]
 layout_mode = 2
 theme_override_constants/separation = 26
 
-[node name="ArtFrame" type="PanelContainer" parent="Cards/FreeCard/Row"]
+[node name="ArtFrame" type="PanelContainer" parent="Cards/FreeCard/Row" unique_id=1692889305]
 layout_mode = 2
-theme_type_variation = &"Pill"
 size_flags_vertical = 4
+theme_type_variation = &"Pill"
 
-[node name="Art" type="TextureRect" parent="Cards/FreeCard/Row/ArtFrame"]
-layout_mode = 2
+[node name="Art" type="TextureRect" parent="Cards/FreeCard/Row/ArtFrame" unique_id=1568337505]
 custom_minimum_size = Vector2(264, 312)
+layout_mode = 2
 texture = ExtResource("6")
 expand_mode = 1
 stretch_mode = 3
 
-[node name="Text" type="VBoxContainer" parent="Cards/FreeCard/Row"]
+[node name="Text" type="VBoxContainer" parent="Cards/FreeCard/Row" unique_id=2067936545]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Cards/FreeCard/Row/Text"]
+[node name="Title" type="Label" parent="Cards/FreeCard/Row/Text" unique_id=817856793]
 layout_mode = 2
-text = "FREE\nRACE"
 theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 50
+text = "FREE
+RACE"
 vertical_alignment = 1
 
-[node name="Desc" type="Label" parent="Cards/FreeCard/Row/Text"]
+[node name="Desc" type="Label" parent="Cards/FreeCard/Row/Text" unique_id=1994697891]
 layout_mode = 2
-text = "Practice and improve\nyour skills."
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 27
+text = "Practice and improve
+your skills."
 vertical_alignment = 1
 
-[node name="Feature0" type="HBoxContainer" parent="Cards/FreeCard/Row/Text"]
+[node name="Feature0" type="HBoxContainer" parent="Cards/FreeCard/Row/Text" unique_id=2021552761]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Icon" type="TextureRect" parent="Cards/FreeCard/Row/Text/Feature0"]
-layout_mode = 2
+[node name="Icon" type="TextureRect" parent="Cards/FreeCard/Row/Text/Feature0" unique_id=1249438539]
 custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
 texture = ExtResource("7")
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 
-[node name="Text" type="Label" parent="Cards/FreeCard/Row/Text/Feature0"]
+[node name="Text" type="Label" parent="Cards/FreeCard/Row/Text/Feature0" unique_id=1909937700]
 layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 27
 text = "No entry fee"
-theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 27
 vertical_alignment = 1
 
-[node name="Feature1" type="HBoxContainer" parent="Cards/FreeCard/Row/Text"]
+[node name="Feature1" type="HBoxContainer" parent="Cards/FreeCard/Row/Text" unique_id=1464124244]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Icon" type="TextureRect" parent="Cards/FreeCard/Row/Text/Feature1"]
-layout_mode = 2
+[node name="Icon" type="TextureRect" parent="Cards/FreeCard/Row/Text/Feature1" unique_id=1890120551]
 custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
 texture = ExtResource("7")
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 
-[node name="Text" type="Label" parent="Cards/FreeCard/Row/Text/Feature1"]
+[node name="Text" type="Label" parent="Cards/FreeCard/Row/Text/Feature1" unique_id=18014127]
 layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 27
 text = "No rewards"
-theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 27
 vertical_alignment = 1
 
-[node name="Feature2" type="HBoxContainer" parent="Cards/FreeCard/Row/Text"]
+[node name="Feature2" type="HBoxContainer" parent="Cards/FreeCard/Row/Text" unique_id=1487563060]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Icon" type="TextureRect" parent="Cards/FreeCard/Row/Text/Feature2"]
-layout_mode = 2
+[node name="Icon" type="TextureRect" parent="Cards/FreeCard/Row/Text/Feature2" unique_id=1484758321]
 custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
 texture = ExtResource("7")
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 
-[node name="Text" type="Label" parent="Cards/FreeCard/Row/Text/Feature2"]
+[node name="Text" type="Label" parent="Cards/FreeCard/Row/Text/Feature2" unique_id=74369597]
 layout_mode = 2
-text = "Just for fun"
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 27
+text = "Just for fun"
 vertical_alignment = 1
 
-[node name="Spacer" type="Control" parent="Cards/FreeCard/Row/Text"]
+[node name="Spacer" type="Control" parent="Cards/FreeCard/Row/Text" unique_id=584964884]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="FreeButton" type="Button" parent="Cards/FreeCard/Row/Text"]
-layout_mode = 2
+[node name="FreeButton" type="Button" parent="Cards/FreeCard/Row/Text" unique_id=1877118858]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
 theme_type_variation = &"GoldButton"
 text = "PLAY FREE  >>"
-unique_name_in_owner = true
 
-[node name="CompeteCard" type="PanelContainer" parent="Cards"]
-layout_mode = 2
+[node name="CompeteCard" type="PanelContainer" parent="Cards" unique_id=49487893]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(820, 600)
+layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"CardGold"
-unique_name_in_owner = true
 
-[node name="Row" type="HBoxContainer" parent="Cards/CompeteCard"]
-layout_mode = 2
+[node name="Row" type="HBoxContainer" parent="Cards/CompeteCard" unique_id=110372781]
 modulate = Color(0.5, 0.5, 0.58, 1)
+layout_mode = 2
 theme_override_constants/separation = 26
 
-[node name="ArtFrame" type="PanelContainer" parent="Cards/CompeteCard/Row"]
+[node name="ArtFrame" type="PanelContainer" parent="Cards/CompeteCard/Row" unique_id=349549050]
 layout_mode = 2
-theme_type_variation = &"Pill"
 size_flags_vertical = 4
+theme_type_variation = &"Pill"
 
-[node name="Art" type="TextureRect" parent="Cards/CompeteCard/Row/ArtFrame"]
-layout_mode = 2
+[node name="Art" type="TextureRect" parent="Cards/CompeteCard/Row/ArtFrame" unique_id=747408532]
 custom_minimum_size = Vector2(264, 312)
+layout_mode = 2
 texture = ExtResource("8")
 expand_mode = 1
 stretch_mode = 3
 
-[node name="Text" type="VBoxContainer" parent="Cards/CompeteCard/Row"]
+[node name="Text" type="VBoxContainer" parent="Cards/CompeteCard/Row" unique_id=1214625089]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Cards/CompeteCard/Row/Text"]
+[node name="Title" type="Label" parent="Cards/CompeteCard/Row/Text" unique_id=1363597835]
 layout_mode = 2
-text = "COMPETITIVE\nRACE"
 theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 50
+text = "COMPETITIVE
+RACE"
 vertical_alignment = 1
 
-[node name="Desc" type="Label" parent="Cards/CompeteCard/Row/Text"]
+[node name="Desc" type="Label" parent="Cards/CompeteCard/Row/Text" unique_id=1249867076]
 layout_mode = 2
-text = "Compete for rewards\nand climb the rankings."
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 27
+text = "Compete for rewards
+and climb the rankings."
 vertical_alignment = 1
 
-[node name="Feature0" type="HBoxContainer" parent="Cards/CompeteCard/Row/Text"]
+[node name="Feature0" type="HBoxContainer" parent="Cards/CompeteCard/Row/Text" unique_id=751205515]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Icon" type="TextureRect" parent="Cards/CompeteCard/Row/Text/Feature0"]
-layout_mode = 2
+[node name="Icon" type="TextureRect" parent="Cards/CompeteCard/Row/Text/Feature0" unique_id=1060716703]
 custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
 texture = ExtResource("9")
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 
-[node name="Text" type="Label" parent="Cards/CompeteCard/Row/Text/Feature0"]
+[node name="Text" type="Label" parent="Cards/CompeteCard/Row/Text/Feature0" unique_id=2054150787]
 layout_mode = 2
-text = "Earn SGA"
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 27
+text = "Earn SGA"
 vertical_alignment = 1
 
-[node name="Feature1" type="HBoxContainer" parent="Cards/CompeteCard/Row/Text"]
+[node name="Feature1" type="HBoxContainer" parent="Cards/CompeteCard/Row/Text" unique_id=952487123]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Icon" type="TextureRect" parent="Cards/CompeteCard/Row/Text/Feature1"]
-layout_mode = 2
+[node name="Icon" type="TextureRect" parent="Cards/CompeteCard/Row/Text/Feature1" unique_id=771435751]
 custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
 texture = ExtResource("10")
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 
-[node name="Text" type="Label" parent="Cards/CompeteCard/Row/Text/Feature1"]
+[node name="Text" type="Label" parent="Cards/CompeteCard/Row/Text/Feature1" unique_id=319389949]
 layout_mode = 2
-text = "Top 50 Rewards"
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 27
+text = "Top 50 Rewards"
 vertical_alignment = 1
 
-[node name="Feature2" type="HBoxContainer" parent="Cards/CompeteCard/Row/Text"]
+[node name="Feature2" type="HBoxContainer" parent="Cards/CompeteCard/Row/Text" unique_id=960138732]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Icon" type="TextureRect" parent="Cards/CompeteCard/Row/Text/Feature2"]
-layout_mode = 2
+[node name="Icon" type="TextureRect" parent="Cards/CompeteCard/Row/Text/Feature2" unique_id=1408867841]
 custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
 texture = ExtResource("11")
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 
-[node name="Text" type="Label" parent="Cards/CompeteCard/Row/Text/Feature2"]
+[node name="Text" type="Label" parent="Cards/CompeteCard/Row/Text/Feature2" unique_id=1088149724]
 layout_mode = 2
-text = "Weekly Leaderboard"
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 27
+text = "Weekly Leaderboard"
 vertical_alignment = 1
 
-[node name="Spacer" type="Control" parent="Cards/CompeteCard/Row/Text"]
+[node name="Spacer" type="Control" parent="Cards/CompeteCard/Row/Text" unique_id=2009182707]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="CompeteButton" type="Button" parent="Cards/CompeteCard/Row/Text"]
-layout_mode = 2
+[node name="CompeteButton" type="Button" parent="Cards/CompeteCard/Row/Text" unique_id=1532242646]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
 theme_type_variation = &"GoldButton"
 disabled = true
 text = "COMING SOON"
-unique_name_in_owner = true
 
-[node name="SoonOverlay" type="Control" parent="Cards/CompeteCard"]
+[node name="SoonOverlay" type="Control" parent="Cards/CompeteCard" unique_id=1032778398]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Badge" type="PanelContainer" parent="Cards/CompeteCard/SoonOverlay"]
+[node name="Badge" type="PanelContainer" parent="Cards/CompeteCard/SoonOverlay" unique_id=2040065108]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
@@ -354,28 +346,28 @@ pivot_offset = Vector2(230, 60)
 mouse_filter = 2
 theme_type_variation = &"Pill"
 
-[node name="Row" type="HBoxContainer" parent="Cards/CompeteCard/SoonOverlay/Badge"]
+[node name="Row" type="HBoxContainer" parent="Cards/CompeteCard/SoonOverlay/Badge" unique_id=792525134]
 layout_mode = 2
 mouse_filter = 2
-alignment = 1
 theme_override_constants/separation = 16
+alignment = 1
 
-[node name="Lock" type="TextureRect" parent="Cards/CompeteCard/SoonOverlay/Badge/Row"]
-layout_mode = 2
+[node name="Lock" type="TextureRect" parent="Cards/CompeteCard/SoonOverlay/Badge/Row" unique_id=1524307807]
 custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
 texture = ExtResource("12")
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 
-[node name="Text" type="Label" parent="Cards/CompeteCard/SoonOverlay/Badge/Row"]
+[node name="Text" type="Label" parent="Cards/CompeteCard/SoonOverlay/Badge/Row" unique_id=1396526561]
 layout_mode = 2
-text = "COMING SOON"
 theme_type_variation = &"GoldLabel"
 theme_override_font_sizes/font_size = 48
+text = "COMING SOON"
 vertical_alignment = 1
 
-[node name="Ticker" type="PanelContainer" parent="."]
+[node name="Ticker" type="PanelContainer" parent="." unique_id=1658822506]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
@@ -388,31 +380,31 @@ offset_right = 420.0
 offset_bottom = -14.0
 theme_type_variation = &"Pill"
 
-[node name="Row" type="HBoxContainer" parent="Ticker"]
+[node name="Row" type="HBoxContainer" parent="Ticker" unique_id=1603290320]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 24
+alignment = 1
 
-[node name="FlagL" type="TextureRect" parent="Ticker/Row"]
-layout_mode = 2
+[node name="FlagL" type="TextureRect" parent="Ticker/Row" unique_id=1873339589]
 custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
 texture = ExtResource("5")
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 
-[node name="Text" type="Label" parent="Ticker/Row"]
+[node name="Text" type="Label" parent="Ticker/Row" unique_id=700234864]
 layout_mode = 2
-text = "RACE  •  COMPETE  •  EARN"
 theme_type_variation = &"GoldLabel"
 theme_override_font_sizes/font_size = 30
+text = "RACE  •  COMPETE  •  EARN"
 vertical_alignment = 1
 
-[node name="FlagR" type="TextureRect" parent="Ticker/Row"]
-layout_mode = 2
+[node name="FlagR" type="TextureRect" parent="Ticker/Row" unique_id=1501768346]
 custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
 texture = ExtResource("5")
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 flip_h = true
