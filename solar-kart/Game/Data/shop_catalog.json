@@ -1,0 +1,418 @@
+{
+ "version": 3,
+ "note": "Generated from Game/Scripts/Menus/PlayerData.gd CATALOG. The server must charge these prices (SGA) and never trust a price sent by the game client. Starter karts red_fury and sand_hopper are free and not sold.",
+ "items": [
+  {
+   "id": "kart_street",
+   "cat": "karts",
+   "name": "STREET BLAZE",
+   "rarity": "rare",
+   "price": 900
+  },
+  {
+   "id": "kart_toon",
+   "cat": "karts",
+   "name": "TOON TURBO",
+   "rarity": "epic",
+   "price": 1600
+  },
+  {
+   "id": "kart_apex",
+   "cat": "karts",
+   "name": "APEX GT",
+   "rarity": "legendary",
+   "price": 2400
+  },
+  {
+   "id": "kart_racer_pro",
+   "cat": "skins",
+   "name": "RACER PRO",
+   "rarity": "epic",
+   "price": 1500
+  },
+  {
+   "id": "kart_neon_drift",
+   "cat": "skins",
+   "name": "NEON DRIFT",
+   "rarity": "rare",
+   "price": 1000
+  },
+  {
+   "id": "kart_turbo_beast",
+   "cat": "skins",
+   "name": "TURBO BEAST",
+   "rarity": "common",
+   "price": 500
+  },
+  {
+   "id": "kart_galaxy",
+   "cat": "skins",
+   "name": "GALAXY",
+   "rarity": "legendary",
+   "price": 2500
+  },
+  {
+   "id": "kart_sunset",
+   "cat": "skins",
+   "name": "SUNSET",
+   "rarity": "rare",
+   "price": 1000
+  },
+  {
+   "id": "kart_ocean",
+   "cat": "skins",
+   "name": "OCEAN BREEZE",
+   "rarity": "common",
+   "price": 500
+  },
+  {
+   "id": "skin_flame",
+   "cat": "skins",
+   "name": "FLAME JOB",
+   "rarity": "rare",
+   "price": 400
+  },
+  {
+   "id": "skin_chrome",
+   "cat": "skins",
+   "name": "CHROME",
+   "rarity": "epic",
+   "price": 800
+  },
+  {
+   "id": "skin_jungle",
+   "cat": "skins",
+   "name": "JUNGLE",
+   "rarity": "common",
+   "price": 200
+  },
+  {
+   "id": "skin_gold",
+   "cat": "skins",
+   "name": "GOLD RUSH",
+   "rarity": "legendary",
+   "price": 1500
+  },
+  {
+   "id": "skin_midnight",
+   "cat": "skins",
+   "name": "MIDNIGHT",
+   "rarity": "rare",
+   "price": 400
+  },
+  {
+   "id": "skin_candy",
+   "cat": "skins",
+   "name": "CANDY POP",
+   "rarity": "common",
+   "price": 200
+  },
+  {
+   "id": "skin_cyber",
+   "cat": "skins",
+   "name": "CYBER",
+   "rarity": "epic",
+   "price": 800
+  },
+  {
+   "id": "skin_solar",
+   "cat": "skins",
+   "name": "SOLAR PEARL",
+   "rarity": "legendary",
+   "price": 1500
+  },
+  {
+   "id": "skin_magma",
+   "cat": "skins",
+   "name": "MAGMA",
+   "rarity": "epic",
+   "price": 800
+  },
+  {
+   "id": "skin_glacier",
+   "cat": "skins",
+   "name": "GLACIER",
+   "rarity": "rare",
+   "price": 400
+  },
+  {
+   "id": "trail_rainbow",
+   "cat": "trails",
+   "name": "RAINBOW ROAD",
+   "rarity": "legendary",
+   "price": 1200
+  },
+  {
+   "id": "trail_gold",
+   "cat": "trails",
+   "name": "GOLD DUST",
+   "rarity": "legendary",
+   "price": 1200
+  },
+  {
+   "id": "trail_fire",
+   "cat": "trails",
+   "name": "BLAZE",
+   "rarity": "epic",
+   "price": 700
+  },
+  {
+   "id": "trail_neon",
+   "cat": "trails",
+   "name": "NEON WAVE",
+   "rarity": "epic",
+   "price": 700
+  },
+  {
+   "id": "trail_plasma",
+   "cat": "trails",
+   "name": "PLASMA",
+   "rarity": "epic",
+   "price": 700
+  },
+  {
+   "id": "trail_ice",
+   "cat": "trails",
+   "name": "FROSTBITE",
+   "rarity": "rare",
+   "price": 450
+  },
+  {
+   "id": "trail_solar",
+   "cat": "trails",
+   "name": "SOLAR FLARE",
+   "rarity": "rare",
+   "price": 450
+  },
+  {
+   "id": "trail_cyber",
+   "cat": "trails",
+   "name": "CYBER STREAK",
+   "rarity": "rare",
+   "price": 450
+  },
+  {
+   "id": "trail_toxic",
+   "cat": "trails",
+   "name": "TOXIC",
+   "rarity": "common",
+   "price": 250
+  },
+  {
+   "id": "glow_rainbow",
+   "cat": "glows",
+   "name": "RAINBOW GLOW",
+   "rarity": "legendary",
+   "price": 1200
+  },
+  {
+   "id": "glow_gold",
+   "cat": "glows",
+   "name": "GOLD GLOW",
+   "rarity": "epic",
+   "price": 700
+  },
+  {
+   "id": "glow_cyan",
+   "cat": "glows",
+   "name": "CYAN GLOW",
+   "rarity": "rare",
+   "price": 350
+  },
+  {
+   "id": "glow_magenta",
+   "cat": "glows",
+   "name": "MAGENTA GLOW",
+   "rarity": "rare",
+   "price": 350
+  },
+  {
+   "id": "glow_violet",
+   "cat": "glows",
+   "name": "VIOLET GLOW",
+   "rarity": "rare",
+   "price": 350
+  },
+  {
+   "id": "glow_lime",
+   "cat": "glows",
+   "name": "LIME GLOW",
+   "rarity": "common",
+   "price": 250
+  },
+  {
+   "id": "horn_classic",
+   "cat": "horns",
+   "name": "CLASSIC",
+   "rarity": "common",
+   "price": 0
+  },
+  {
+   "id": "horn_duck",
+   "cat": "horns",
+   "name": "RUBBER DUCK",
+   "rarity": "common",
+   "price": 100
+  },
+  {
+   "id": "horn_bell",
+   "cat": "horns",
+   "name": "BIKE BELL",
+   "rarity": "common",
+   "price": 100
+  },
+  {
+   "id": "horn_clown",
+   "cat": "horns",
+   "name": "CLOWN HONK",
+   "rarity": "common",
+   "price": 100
+  },
+  {
+   "id": "horn_air",
+   "cat": "horns",
+   "name": "AIR HORN",
+   "rarity": "rare",
+   "price": 150
+  },
+  {
+   "id": "horn_trumpet",
+   "cat": "horns",
+   "name": "FANFARE",
+   "rarity": "rare",
+   "price": 150
+  },
+  {
+   "id": "horn_train",
+   "cat": "horns",
+   "name": "TRAIN",
+   "rarity": "rare",
+   "price": 200
+  },
+  {
+   "id": "horn_laser",
+   "cat": "horns",
+   "name": "LASER",
+   "rarity": "epic",
+   "price": 300
+  },
+  {
+   "id": "horn_robot",
+   "cat": "horns",
+   "name": "ROBOT",
+   "rarity": "epic",
+   "price": 300
+  },
+  {
+   "id": "horn_royal",
+   "cat": "horns",
+   "name": "ROYAL",
+   "rarity": "legendary",
+   "price": 600
+  },
+  {
+   "id": "bundle_starter",
+   "cat": "bundles",
+   "name": "STARTER PACK",
+   "rarity": "common",
+   "price": 700,
+   "items": [
+    "kart_turbo_beast",
+    "trail_toxic",
+    "horn_duck"
+   ]
+  },
+  {
+   "id": "bundle_cyber",
+   "cat": "bundles",
+   "name": "CYBER KIT",
+   "rarity": "epic",
+   "price": 1250,
+   "items": [
+    "skin_cyber",
+    "trail_cyber",
+    "glow_cyan"
+   ]
+  },
+  {
+   "id": "bundle_toon",
+   "cat": "bundles",
+   "name": "TOON TOWN",
+   "rarity": "epic",
+   "price": 1650,
+   "items": [
+    "kart_toon",
+    "glow_magenta",
+    "horn_clown"
+   ]
+  },
+  {
+   "id": "bundle_neon",
+   "cat": "bundles",
+   "name": "NEON NIGHTS",
+   "rarity": "epic",
+   "price": 1800,
+   "items": [
+    "kart_neon_drift",
+    "trail_neon",
+    "horn_laser"
+   ]
+  },
+  {
+   "id": "bundle_legend",
+   "cat": "bundles",
+   "name": "SOLAR LEGEND",
+   "rarity": "legendary",
+   "price": 3800,
+   "items": [
+    "kart_galaxy",
+    "trail_rainbow",
+    "horn_royal"
+   ]
+  },
+  {
+   "id": "bundle_apex",
+   "cat": "bundles",
+   "name": "APEX CHAMPION",
+   "rarity": "legendary",
+   "price": 4400,
+   "items": [
+    "kart_apex",
+    "skin_solar",
+    "trail_gold",
+    "glow_gold"
+   ]
+  }
+ ],
+ "upgrades": {
+  "note": "Kart upgrades sold for SGA. Item id format: upg_<kart>_<stat>_<level> e.g. upg_red_fury_speed_3. Level n can only be bought when the player owns the kart and has level n-1. Upgrades also unlock with in-game coins (local), so the server should accept that a player may already have a level.",
+  "karts": [
+   "red_fury",
+   "sand_hopper",
+   "kart_street",
+   "kart_toon",
+   "kart_apex"
+  ],
+  "stats": [
+   "speed",
+   "accel",
+   "nitro",
+   "handling"
+  ],
+  "max_level": 5,
+  "sga_price_by_level": [
+   150,
+   300,
+   500,
+   750,
+   1100
+  ],
+  "effect_per_level": {
+   "speed": "+2% top speed",
+   "accel": "+4% acceleration",
+   "nitro": "+6% longer boost and faster refill",
+   "handling": "+3% steering and grip"
+  }
+ },
+ "coins_note": "Every item can also be bought with in-game coins (local, earned by racing) at SGA price x 2. Coin purchases never reach the server."
+}

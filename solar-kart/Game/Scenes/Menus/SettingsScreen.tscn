@@ -288,7 +288,7 @@ vertical_alignment = 1
 layout_mode = 2
 custom_minimum_size = Vector2(420, 56)
 max_length = 14
-placeholder_text = "PLAYER123"
+placeholder_text = "RACER"
 caret_blink = true
 unique_name_in_owner = true
 

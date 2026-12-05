@@ -65,8 +65,8 @@ func _ready() -> void:
 	add_to_group("racer")
 	_rng.randomize()
 	_wobble_t = _rng.randf() * TAU
+	KartStyler.style_bot(self, _rng)   # may swap the model, so look it up after
 	_model = get_node_or_null("KartModel") as Node3D
-	KartStyler.style_bot(self, _rng)
 
 # ------------------------------------------------------------ public API
 

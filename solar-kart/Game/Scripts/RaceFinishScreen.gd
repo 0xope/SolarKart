@@ -14,16 +14,17 @@ extends CanvasLayer
 ##   "FINISH!" slam + place -> orbit camera around your kart ->
 ##   results panels fly in (rows stagger, podium trophy pops, confetti).
 
-const NAVY := Color(0.03, 0.06, 0.2, 0.9)
-const NAVY_ROW := Color(0.05, 0.1, 0.26, 0.9)
-const CYAN := Color(0.2, 0.8, 1.0)
-const CYAN_GLOW := Color(0.15, 0.6, 1.0, 0.55)
-const GOLD := Color(1.0, 0.8, 0.12)
-const GOLD_DARK := Color(0.45, 0.3, 0.02, 0.95)
+# Neon Circuit palette (Game/UI/NeonUI.gd). Gold here = podium / rewards only.
+const NAVY := Color(0.02, 0.03, 0.07, 0.9)
+const NAVY_ROW := Color(0.043, 0.071, 0.141, 0.92)
+const CYAN := NeonUI.CYAN
+const CYAN_GLOW := Color(0.13, 0.9, 1.0, 0.3)
+const GOLD := NeonUI.GOLD
+const GOLD_DARK := Color(1.0, 0.79, 0.24, 0.14)
 const SILVER := Color(0.82, 0.86, 0.95)
 const BRONZE := Color(0.88, 0.5, 0.22)
-const INK := Color(0.02, 0.03, 0.1)
-const BOT_COLORS := [Color(1.0, 0.36, 0.3), Color(0.35, 0.85, 1.0), Color(0.5, 1.0, 0.45), Color(0.9, 0.5, 1.0)]
+const INK := NeonUI.INK
+const BOT_COLORS := NeonUI.RIVALS
 
 # ------------------------------------------------------------ drawn widgets
 
@@ -37,20 +38,20 @@ static func draw_checker(ci: CanvasItem, origin: Vector2, cells_x: int, cells_y:
 ## Slanted banner with glow border and checkered flags at both ends.
 class Banner extends Control:
 	var skew := 0.28
-	var fill := Color(0.03, 0.06, 0.2, 0.92)
-	var border := Color(0.2, 0.8, 1.0)
+	var fill := Color(0.02, 0.03, 0.07, 0.92)
+	var border := NeonUI.CYAN
 	var flags := true
 
 	func _draw() -> void:
 		var s := size
 		var k := s.y * skew
 		var outer := PackedVector2Array([Vector2(k - 6, -6), Vector2(s.x + 6, -6), Vector2(s.x - k + 6, s.y + 6), Vector2(-6, s.y + 6)])
-		draw_colored_polygon(outer, Color(border.r, border.g, border.b, 0.35))
+		draw_colored_polygon(outer, Color(border.r, border.g, border.b, 0.18))
 		var poly := PackedVector2Array([Vector2(k, 0), Vector2(s.x, 0), Vector2(s.x - k, s.y), Vector2(0, s.y)])
 		draw_colored_polygon(poly, fill)
 		var loop := poly.duplicate()
 		loop.append(poly[0])
-		draw_polyline(loop, border, 5.0)
+		draw_polyline(loop, border, 3.0)
 		if flags:
 			var cell := s.y * 0.16
 			RaceFinishScreen.draw_checker(self, Vector2(k + 18, s.y * 0.26), 4, 3, cell, skew)
@@ -79,10 +80,10 @@ class Avatar extends Control:
 	func _draw() -> void:
 		var c := size * 0.5
 		var r := minf(size.x, size.y) * 0.5
-		draw_circle(c, r, Color(0.2, 0.8, 1.0))
+		draw_circle(c, r, NeonUI.CYAN)
 		draw_circle(c, r - 4.0, col.darkened(0.35))
 		draw_circle(c + Vector2(0, -r * 0.18), r * 0.42, col)
-		var font := ThemeDB.fallback_font
+		var font := NeonUI.title_font()
 		var fs := int(r * 0.9)
 		var tw := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string_outline(font, c + Vector2(-tw * 0.5, fs * 0.38), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0.02, 0.03, 0.1))
@@ -171,7 +172,7 @@ var _ai_label: Label
 var _confetti: CPUParticles2D
 var _orbit_cam: Camera3D
 var _orbit_angle := 0.0
-var _font: SystemFont
+var _font: Font
 var _place := 0
 var _active := false
 var _refresh := 0.0
@@ -179,17 +180,11 @@ var _seq := 0
 var _container: SubViewportContainer
 var _sv: SubViewport
 
-@export_range(1, 4) var pixel_scale := 2
+@export_range(1, 4) var pixel_scale := 1   # 1 = crisp Neon Circuit look
 
 func _ready() -> void:
 	layer = 3   # above the world pixel filter and the HUD
-	_font = SystemFont.new()
-	_font.font_names = PackedStringArray(["Arial Black", "Impact", "Segoe UI Black", "Arial"])
-	_font.font_italic = true
-	_font.font_weight = 900
-	# Hard-edged glyph pixels: clean pixel text instead of blurry blocks.
-	_font.antialiasing = TextServer.FONT_ANTIALIASING_NONE if pixel_scale > 1 else TextServer.FONT_ANTIALIASING_GRAY
-	_font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+	_font = NeonUI.title_font()
 	_build()
 	call_deferred("_connect")
 
@@ -216,11 +211,11 @@ func _ls(fs: int, col: Color, outline: int = 8) -> LabelSettings:
 	s.font = _font
 	s.font_size = fs
 	s.font_color = col
-	s.outline_size = outline
+	s.outline_size = maxi(2, outline / 2)
 	s.outline_color = INK
 	s.shadow_size = 0
-	s.shadow_offset = Vector2(4, 4)
-	s.shadow_color = Color(0.0, 0.0, 0.05, 0.8)
+	s.shadow_offset = Vector2(0, 3)
+	s.shadow_color = Color(0.0, 0.0, 0.03, 0.55)
 	return s
 
 func _label(text: String, fs: int, col: Color, outline: int = 8) -> Label:
@@ -235,13 +230,13 @@ func _panel_style(bg: Color, border: Color, glow: Color, skew: float = 0.0, bord
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.border_color = border
-	s.set_border_width_all(border_w)
-	s.set_corner_radius_all(18)
-	s.corner_detail = 1
+	s.set_border_width_all(clampi(border_w - 2, 1, 3))
+	s.set_corner_radius_all(14)
+	s.corner_detail = 1   # chamfered corners
 	s.shadow_color = glow
-	s.shadow_size = 12
-	s.skew = Vector2(skew, 0)
-	s.anti_aliasing = false
+	s.shadow_size = 14
+	s.skew = Vector2(skew * 0.6, 0)
+	s.anti_aliasing = true
 	s.content_margin_left = 22
 	s.content_margin_right = 22
 	s.content_margin_top = 14
@@ -275,7 +270,7 @@ func _fmt(t: float) -> String:
 
 func _color_for(e: Dictionary) -> Color:
 	if e["is_player"]:
-		return GOLD
+		return CYAN
 	return BOT_COLORS[int(e["id"]) % BOT_COLORS.size()]
 
 func _button(text: String, primary: bool, cb: Callable) -> Button:
@@ -288,8 +283,8 @@ func _button(text: String, primary: bool, cb: Callable) -> Button:
 	b.add_theme_color_override("font_color", fg)
 	b.add_theme_color_override("font_hover_color", fg)
 	b.add_theme_color_override("font_pressed_color", fg)
-	var bg := GOLD if primary else NAVY
-	var edge := Color(1.0, 0.95, 0.6) if primary else CYAN
+	var bg := CYAN if primary else NAVY
+	var edge := Color("8FF3FF") if primary else Color(0.13, 0.9, 1.0, 0.6)
 	b.add_theme_stylebox_override("normal", _panel_style(bg, edge, Color(edge.r, edge.g, edge.b, 0.45), 0.2, 4))
 	b.add_theme_stylebox_override("hover", _panel_style(bg.lightened(0.15), Color.WHITE, Color(1, 1, 1, 0.6), 0.2, 4))
 	b.add_theme_stylebox_override("pressed", _panel_style(bg.darkened(0.25), edge, Color(0, 0, 0, 0), 0.2, 4))
@@ -344,7 +339,7 @@ func _build() -> void:
 	th.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title.add_child(th)
 	th.add_child(_label("RACE", 76, Color.WHITE, 12))
-	th.add_child(_label("RESULTS", 76, GOLD, 12))
+	th.add_child(_label("RESULTS", 76, CYAN, 12))
 
 	_sub = PanelContainer.new()
 	_sub.add_theme_stylebox_override("panel", _panel_style(NAVY, CYAN, CYAN_GLOW, 0.25, 4))
@@ -490,7 +485,7 @@ func _build() -> void:
 	_confetti.scale_amount_max = 16.0
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
-	g.colors = PackedColorArray([GOLD, CYAN, Color(1.0, 0.35, 0.3), Color(0.5, 1.0, 0.45), Color.WHITE])
+	g.colors = PackedColorArray([CYAN, NeonUI.MAGENTA, NeonUI.VIOLET, GOLD, Color.WHITE])
 	_confetti.color_initial_ramp = g
 	_root.add_child(_confetti)
 
@@ -615,7 +610,7 @@ func _show_results() -> void:
 	_sub_label.label_settings.font_color = GOLD if place == 1 else Color.WHITE
 	var best := float(_hud.get("_best_lap")) if _hud != null else INF
 	var top := float(_hud.get("_top_kmh")) if _hud != null else 0.0
-	_ticker_label.text = "BEST LAP  %s     COINS  %d     TOP SPEED  %d KM/H     +%d XP" % ["--:--.--" if best == INF else _fmt(best), int(_rm.get("coins")), int(top), PlayerData.last_xp]
+	_ticker_label.text = "BEST LAP  %s     +%d COINS     TOP SPEED  %d KM/H     +%d XP" % ["--:--.--" if best == INF else _fmt(best), PlayerData.last_coins, int(top), PlayerData.last_xp]
 	if GameSession.mode != "competitive":
 		_apply_free_summary(place)
 	_update_ai_label()
@@ -642,7 +637,7 @@ func _show_results() -> void:
 		get_tree().create_timer(2.2, true, false, true).timeout.connect(func(): _confetti.emitting = false)
 
 ## Free Race results: mode headline + footer with medal, records and challenges
-## (Free Race gives no XP / coins, so those are not shown).
+## (Free Race gives no XP; it does pay coins).
 func _apply_free_summary(place: int) -> void:
 	var fr: Dictionary = FreeRaceData.last_result
 	if fr.is_empty():
@@ -672,6 +667,7 @@ func _apply_free_summary(place: int) -> void:
 	if bool(fr.get("new_record", false)) or bool(fr.get("new_best_lap", false)):
 		parts.append("NEW RECORD!")
 	parts.append("CHALLENGES  %d/%d" % [int(fr.get("challenges_done", 0)), FreeRaceData.CHALLENGES.size()])
+	parts.append("+%d COINS" % PlayerData.last_coins)
 	_ticker_label.text = "     ".join(parts)
 	# Sounds: medal jingle first, then the "new record" sting.
 	var delay := 0.9
@@ -790,15 +786,15 @@ func _fill(standings: Array) -> void:
 		if place == 1:
 			style = _panel_style(GOLD_DARK, GOLD, Color(1.0, 0.75, 0.1, 0.5), 0.0, 4)
 		elif is_player:
-			style = _panel_style(Color(0.06, 0.25, 0.5, 0.95), CYAN, CYAN_GLOW, 0.0, 4)
+			style = _panel_style(Color(0.13, 0.9, 1.0, 0.16), CYAN, CYAN_GLOW, 0.0, 4)
 		else:
-			style = _panel_style(NAVY_ROW, Color(0.15, 0.3, 0.6), Color(0, 0, 0, 0), 0.0, 2)
+			style = _panel_style(NAVY_ROW, NeonUI.LINE, Color(0, 0, 0, 0), 0.0, 3)
 		if out:
 			style = _panel_style(Color(0.22, 0.05, 0.08, 0.95), Color(0.85, 0.25, 0.25), Color(0.8, 0.1, 0.1, 0.35), 0.0, 3)
 		style.content_margin_top = 6
 		style.content_margin_bottom = 6
 		panel.add_theme_stylebox_override("panel", style)
-		(r["name"] as Label).label_settings.font_color = GOLD if is_player else Color.WHITE
+		(r["name"] as Label).label_settings.font_color = CYAN if is_player else NeonUI.TEXT
 	if standings.size() > 0:
 		var w: Dictionary = standings[0]
 		_winner_name.text = "YOU!" if w["is_player"] else String(w["name"])
@@ -844,7 +840,7 @@ func _fill_lap_row(r: Dictionary, e: Dictionary) -> void:
 	if is_best:
 		style = _panel_style(GOLD_DARK, GOLD, Color(1.0, 0.75, 0.1, 0.4), 0.0, 3)
 	else:
-		style = _panel_style(NAVY_ROW, Color(0.15, 0.3, 0.6), Color(0, 0, 0, 0), 0.0, 2)
+		style = _panel_style(NAVY_ROW, NeonUI.LINE, Color(0, 0, 0, 0), 0.0, 3)
 	style.content_margin_top = 6
 	style.content_margin_bottom = 6
 	(r["panel"] as PanelContainer).add_theme_stylebox_override("panel", style)

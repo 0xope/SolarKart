@@ -11,14 +11,18 @@ extends CanvasLayer
 ##   Centre: countdown, banners, WRONG WAY; bottom-centre drift meter
 ##   Speed lines on a layer UNDER the pixel filter so they get pixelated too.
 
-const NAVY := Color(0.04, 0.07, 0.2, 0.86)
-const CYAN := Color(0.25, 0.85, 1.0)
-const GOLD := Color(1.0, 0.85, 0.2)
-const RED := Color(1.0, 0.3, 0.25)
-const GREEN := Color(0.4, 1.0, 0.45)
-const OUTLINE := Color(0.02, 0.03, 0.1)
-const BOT_COLORS := [Color(1.0, 0.36, 0.3), Color(0.35, 0.85, 1.0), Color(0.5, 1.0, 0.45), Color(0.9, 0.5, 1.0)]
-const TIER_COLORS := [Color(0.3, 0.75, 1.0), Color(1.0, 0.6, 0.15), Color(0.85, 0.4, 1.0)]
+# Neon Circuit palette (Game/UI/NeonUI.gd): cyan = you, magenta = rivals/laps, gold = money.
+const NAVY := Color(0.02, 0.03, 0.07, 0.78)
+const CYAN := NeonUI.CYAN
+const MAGENTA := NeonUI.MAGENTA
+const VIOLET := NeonUI.VIOLET
+const GOLD := NeonUI.GOLD
+const RED := NeonUI.RED
+const GREEN := NeonUI.GREEN
+const MUTED := NeonUI.MUTED
+const OUTLINE := NeonUI.INK
+const BOT_COLORS := NeonUI.RIVALS
+const TIER_COLORS := NeonUI.TIERS
 const GAUGE_MAX_KMH := 200.0
 const OLD_HUD_HIDE := ["Root/TopLeft", "Root/TopCenter", "Root/TopRight/CoinPanel", "Root/BottomLeft", "Root/BottomRight"]
 
@@ -36,8 +40,9 @@ class MiniMap extends Control:
 			return
 		var closed := pts.duplicate()
 		closed.append(pts[0])
-		draw_polyline(closed, Color(0.02, 0.03, 0.1), 10.0)
-		draw_polyline(closed, Color(0.82, 0.86, 0.94), 5.0)
+		draw_polyline(closed, Color(0.02, 0.03, 0.07, 0.9), 12.0)
+		draw_polyline(closed, Color(0.16, 0.23, 0.4), 6.0)
+		draw_polyline(closed, Color(0.13, 0.9, 1.0, 0.35), 2.0)
 		draw_rect(Rect2(pts[0] - Vector2(5, 5), Vector2(10, 10)), Color(1, 1, 1))
 		draw_rect(Rect2(pts[0] - Vector2(5, 5), Vector2(5, 5)), Color(0, 0, 0))
 		draw_rect(Rect2(pts[0], Vector2(5, 5)), Color(0, 0, 0))
@@ -47,8 +52,11 @@ class MiniMap extends Control:
 					continue
 				var p: Vector2 = d["p"]
 				var r := 8.0 if d["player"] else 6.0
-				draw_circle(p, r + 2.5, Color(0.02, 0.03, 0.1))
-				draw_circle(p, r, d["col"])
+				var col: Color = d["col"]
+				if d["player"]:
+					draw_circle(p, r + 7.0, Color(col.r, col.g, col.b, 0.25))
+				draw_circle(p, r + 2.5, Color(0.02, 0.03, 0.07))
+				draw_circle(p, r, col)
 
 class Gauge extends Control:
 	var speed_ratio := 0.0
@@ -58,9 +66,9 @@ class Gauge extends Control:
 	var box_style: StyleBoxFlat
 
 	func _seg_color(f: float) -> Color:
-		if f < 0.6:
-			return Color(0.25, 0.85, 1.0).lerp(Color(1.0, 0.85, 0.2), f / 0.6)
-		return Color(1.0, 0.85, 0.2).lerp(Color(1.0, 0.3, 0.25), (f - 0.6) / 0.4)
+		if f < 0.65:
+			return NeonUI.CYAN.lerp(NeonUI.VIOLET, f / 0.65)
+		return NeonUI.VIOLET.lerp(NeonUI.MAGENTA, (f - 0.65) / 0.35)
 
 	func _draw() -> void:
 		if box_style != null:
@@ -72,8 +80,11 @@ class Gauge extends Control:
 		for i in segs:
 			var f0 := float(i) / float(segs)
 			var f1 := float(i + 1) / float(segs) - 0.012
-			var col := _seg_color(f0) if f0 < speed_ratio else Color(1, 1, 1, 0.12)
-			draw_arc(c, 96.0, lerpf(a0, a1, f0), lerpf(a0, a1, f1), 4, col, 16.0)
+			var lit := f0 < speed_ratio
+			var col := _seg_color(f0) if lit else Color(1, 1, 1, 0.08)
+			if lit:
+				draw_arc(c, 96.0, lerpf(a0, a1, f0), lerpf(a0, a1, f1), 4, Color(col.r, col.g, col.b, 0.22), 28.0)
+			draw_arc(c, 96.0, lerpf(a0, a1, f0), lerpf(a0, a1, f1), 4, col, 14.0)
 		# Nitro bar
 		var n := 12
 		var gap := 4.0
@@ -81,15 +92,19 @@ class Gauge extends Control:
 		var by := size.y - 44.0
 		var bw := size.x - 44.0
 		var sw := (bw - gap * float(n - 1)) / float(n)
-		var fill_col := Color(0.25, 0.85, 1.0)
+		var fill_col := NeonUI.CYAN
 		if boosting:
-			fill_col = Color(0.55, 0.95, 1.0).lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 22.0))
+			fill_col = NeonUI.MAGENTA.lerp(Color.WHITE, 0.35 + 0.35 * sin(t * 22.0))
+		var k := 6.0   # slant
 		for i in n:
 			var x := bx + float(i) * (sw + gap)
-			draw_rect(Rect2(x, by, sw, 20.0), Color(1, 1, 1, 0.12))
+			draw_colored_polygon(_slant(x, by, sw, 20.0, k), Color(1, 1, 1, 0.08))
 			var fill := clampf(nitro_ratio * float(n) - float(i), 0.0, 1.0)
 			if fill > 0.0:
-				draw_rect(Rect2(x, by, sw * fill, 20.0), fill_col)
+				draw_colored_polygon(_slant(x, by, sw * fill, 20.0, k), fill_col)
+
+	func _slant(x: float, y: float, w: float, h: float, k: float) -> PackedVector2Array:
+		return PackedVector2Array([Vector2(x + k, y), Vector2(x + w + k, y), Vector2(x + w, y + h), Vector2(x, y + h)])
 
 class CoinIcon extends Control:
 	func _draw() -> void:
@@ -182,7 +197,7 @@ var _top_kmh := 0.0
 
 func _ready() -> void:
 	layer = 2
-	_row_player_style = _style(GOLD, Color(0.3, 0.22, 0.02, 0.85))
+	_row_player_style = _style(CYAN, Color(0.13, 0.9, 1.0, 0.16))
 	_row_plain_style = _style(Color(0, 0, 0, 0), Color(0, 0, 0, 0))
 	_build_ui()
 	call_deferred("_connect")
@@ -190,11 +205,7 @@ func _ready() -> void:
 # ------------------------------------------------------------ helpers
 
 func _style(border: Color, bg: Color = NAVY) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = border
-	s.set_border_width_all(3)
-	s.set_corner_radius_all(10)
+	var s := NeonUI.style(border, bg, 2, 0.0, 0.0, 8)
 	s.content_margin_left = 14
 	s.content_margin_right = 14
 	s.content_margin_top = 8
@@ -204,12 +215,8 @@ func _style(border: Color, bg: Color = NAVY) -> StyleBoxFlat:
 func _label(text: String, font_size: int, col: Color, outline: int = 6) -> Label:
 	var l := Label.new()
 	l.text = text
-	var ls := LabelSettings.new()
-	ls.font_size = font_size
-	ls.font_color = col
-	ls.outline_size = outline
-	ls.outline_color = OUTLINE
-	l.label_settings = ls
+	# Small captions use the upright body font; everything else the heavy italic.
+	l.label_settings = NeonUI.label_settings(font_size, col, maxi(2, outline / 2), font_size <= 20)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
@@ -223,7 +230,7 @@ func _anchor(c: Control, ax: float, ay: float, left: float, top: float, right: f
 	c.offset_right = right
 	c.offset_bottom = bottom
 
-func _panel(border: Color = CYAN) -> PanelContainer:
+func _panel(border: Color = Color(0.13, 0.9, 1.0, 0.55)) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", _style(border))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -271,21 +278,21 @@ func _build_ui() -> void:
 	race.add_child(rh)
 	var lap_box := VBoxContainer.new()
 	lap_box.add_theme_constant_override("separation", -6)
-	lap_box.add_child(_label("LAP", 20, CYAN, 4))
+	lap_box.add_child(_label("LAP", 18, MAGENTA, 4))
 	_lap_value = _label("1/3", 54, Color.WHITE, 8)
 	lap_box.add_child(_lap_value)
 	rh.add_child(lap_box)
 	var time_box := VBoxContainer.new()
 	time_box.add_theme_constant_override("separation", -2)
-	time_box.add_child(_label("TIME", 20, CYAN, 4))
+	time_box.add_child(_label("TIME", 18, CYAN, 4))
 	_time_value = _label("00:00.00", 40, Color.WHITE, 6)
 	time_box.add_child(_time_value)
-	_last_value = _label("LAST --:--.--", 18, Color(0.7, 0.78, 0.92), 4)
+	_last_value = _label("LAST --:--.--", 18, MUTED, 4)
 	time_box.add_child(_last_value)
 	rh.add_child(time_box)
 
 	# --- Standings (under race panel)
-	var stand := _panel()
+	var stand := _panel(NeonUI.LINE)
 	_anchor(stand, 0.0, 0.0, 40, 160, 400, 160)
 	root.add_child(stand)
 	_gameplay_nodes.append(stand)
@@ -306,7 +313,7 @@ func _build_ui() -> void:
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var nm := _label("NAME", 24, Color.WHITE)
 		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var lap := _label("L1/3", 18, Color(0.75, 0.82, 0.95), 4)
+		var lap := _label("L1/3", 18, MUTED, 4)
 		hb.add_child(place)
 		hb.add_child(chip)
 		hb.add_child(nm)
@@ -350,15 +357,15 @@ func _build_ui() -> void:
 	_speed_label.position = Vector2(0, 78)
 	_speed_label.size = Vector2(340, 80)
 	_gauge.add_child(_speed_label)
-	var kmh := _label("KM/H", 20, CYAN, 4)
+	var kmh := _label("KM/H", 18, MUTED, 4)
 	kmh.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	kmh.position = Vector2(0, 150)
 	kmh.size = Vector2(340, 26)
 	_gauge.add_child(kmh)
-	var nitro_lbl := _label("NITRO", 20, CYAN, 4)
+	var nitro_lbl := _label("NITRO", 18, CYAN, 4)
 	nitro_lbl.position = Vector2(22, 196)
 	_gauge.add_child(nitro_lbl)
-	_nitro_hint = _label("HOLD SPACE", 18, Color(0.8, 0.86, 0.95), 4)
+	_nitro_hint = _label("HOLD SPACE", 18, MUTED, 4)
 	_nitro_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_nitro_hint.position = Vector2(120, 197)
 	_nitro_hint.size = Vector2(198, 24)
@@ -372,22 +379,22 @@ func _build_ui() -> void:
 	_anchor(pb, 1.0, 1.0, -520, -210, -50, -40)
 	root.add_child(pb)
 	_gameplay_nodes.append(pb)
-	_place_label = _label("1ST", 136, GOLD, 20)
-	_place_total = _label("/4", 46, Color.WHITE, 10)
+	_place_label = _label("1ST", 136, CYAN, 20)
+	_place_total = _label("/4", 46, MUTED, 10)
 	_place_total.size_flags_vertical = Control.SIZE_SHRINK_END
 	pb.add_child(_place_label)
 	pb.add_child(_place_total)
 	_place_box = pb
 
 	# --- Centre: countdown, banner, popup, wrong way
-	_count = _label("", 230, GOLD, 26)
+	_count = _label("", 230, CYAN, 26)
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_anchor(_count, 0.5, 0.5, -400, -260, 400, 40)
 	_count.visible = false
 	root.add_child(_count)
 
-	_banner = _label("", 84, GOLD, 14)
+	_banner = _label("", 84, CYAN, 14)
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_anchor(_banner, 0.5, 0.5, -600, -260, 600, -150)
 	_banner.visible = false
@@ -420,11 +427,11 @@ func _build_ui() -> void:
 	for i in 3:
 		var pip := ColorRect.new()
 		pip.custom_minimum_size = Vector2(58, 18)
-		pip.color = Color(1, 1, 1, 0.15)
+		pip.color = Color(1, 1, 1, 0.1)
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dh.add_child(pip)
 		_pips.append(pip)
-	_turbo_label = _label("MINI-TURBO!", 44, Color(1.0, 0.65, 0.2), 10)
+	_turbo_label = _label("MINI-TURBO!", 44, MAGENTA, 10)
 	_turbo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_anchor(_turbo_label, 0.5, 1.0, -300, -210, 300, -145)
 	_turbo_label.visible = false
@@ -461,9 +468,9 @@ func _racing() -> bool:
 	return _rm != null and int(_rm.get("state")) == 1
 
 func _on_countdown(text: String) -> void:
-	var cols := {"3": RED, "2": Color(1.0, 0.6, 0.2), "1": GOLD, "GO!": GREEN}
+	var cols := {"3": MAGENTA, "2": VIOLET, "1": CYAN, "GO!": GREEN}
 	_count.text = text
-	_count.label_settings.font_color = cols.get(text, GOLD)
+	_count.label_settings.font_color = cols.get(text, CYAN)
 	_count.visible = true
 	_count.modulate.a = 1.0
 	_pop(_count, 1.8)
@@ -491,7 +498,7 @@ func _on_lap(lap: int, total: int) -> void:
 	if total >= 99:
 		return
 	if lap == total:
-		_show_banner("FINAL LAP!", GOLD)
+		_show_banner("FINAL LAP!", MAGENTA)
 	else:
 		_show_banner("LAP %d/%d" % [lap, total], CYAN)
 
@@ -561,7 +568,7 @@ func _update_race_panel() -> void:
 
 func _color_for(entry: Dictionary) -> Color:
 	if entry["is_player"]:
-		return GOLD
+		return CYAN
 	return BOT_COLORS[int(entry["id"]) % BOT_COLORS.size()]
 
 func _update_standings(standings: Array) -> void:
@@ -578,7 +585,7 @@ func _update_standings(standings: Array) -> void:
 		(row["name"] as Label).text = String(e["name"])
 		(row["lap"] as Label).text = "L%d/%d" % [int(e["lap"]), int(_rm.get("total_laps"))]
 		(row["chip"] as ColorRect).color = _color_for(e)
-		var tint := GOLD if is_player else Color.WHITE
+		var tint := CYAN if is_player else NeonUI.TEXT
 		(row["name"] as Label).label_settings.font_color = tint
 		(row["place"] as Label).label_settings.font_color = tint
 		panel.add_theme_stylebox_override("panel", _row_player_style if is_player else _row_plain_style)
@@ -593,7 +600,7 @@ func _update_position(standings: Array) -> void:
 	_place_total.text = "/%d" % standings.size()
 	if place != _shown_place:
 		_place_label.text = _ordinal(place)
-		_place_label.label_settings.font_color = GOLD if place == 1 else Color.WHITE
+		_place_label.label_settings.font_color = CYAN
 		if _shown_place != 0:
 			_pop(_place_box, 1.25)
 		_shown_place = place
@@ -660,7 +667,7 @@ func _update_gauge(delta: float) -> void:
 			_nitro_hint.label_settings.font_color = CYAN.lerp(Color.WHITE, 0.5 + 0.5 * sin(_time * 6.0))
 		else:
 			_nitro_hint.text = "CHARGING"
-			_nitro_hint.label_settings.font_color = Color(0.6, 0.66, 0.78)
+			_nitro_hint.label_settings.font_color = MUTED
 	_gauge.queue_redraw()
 	# Speed lines: strong during boost, faint near top speed.
 	var top_speed := clampf((kmh / 3.6 - 30.0) / 10.0, 0.0, 1.0) * 0.25
@@ -675,7 +682,7 @@ func _update_drift() -> void:
 	_drift_panel.modulate.a = move_toward(_drift_panel.modulate.a, 1.0 if drifting else 0.0, 0.15)
 	for i in _pips.size():
 		var pip: ColorRect = _pips[i]
-		pip.color = TIER_COLORS[i] if tier > i else Color(1, 1, 1, 0.15)
+		pip.color = TIER_COLORS[i] if tier > i else Color(1, 1, 1, 0.1)
 	_drift_label.label_settings.font_color = TIER_COLORS[tier - 1] if tier > 0 else Color.WHITE
 	var turbo: bool = _kart.mini_turbo_active()
 	if turbo and not _was_turbo:

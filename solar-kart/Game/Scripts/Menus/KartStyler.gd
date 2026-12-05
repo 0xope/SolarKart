@@ -1,30 +1,57 @@
 class_name KartStyler
 extends RefCounted
 
-## Turns a loadout (kart / skin / trail / horn) into real 3D: swaps the kart
-## model, repaints the "Paint" + "Accent" materials, builds the trail particles
-## and synthesizes the horn. Used by the race (PlayerKart), the bots, and the
-## live garage preview in the menu.
+## Turns a loadout (kart / skin / trail / glow / horn) into real 3D: swaps the
+## kart model, repaints it, builds the trail particles and underglow, and
+## synthesizes the horn. Used by the race (PlayerKart), the bots, and the live
+## garage preview in the menu.
+##
+## Every kart is cosmetic only: chassis never changes physics online (see
+## PlayerKart._apply_loadout).
 
-const MODELS := {
-	"red_fury": "res://Game/Assets/kart/Cars/RedFury/RedFury_godot_-z.glb",
-	"sand_hopper": "res://Game/Assets/kart/Cars/SandHopper/SandHopper_godot_-z.glb",
+const SHADER_PATH := "res://Game/Shaders/KartRecolor.gdshader"
+
+## Every drivable chassis. All are fitted to the same footprint: nose toward -Z,
+## wheels on y = 0, about 2.2 m wide.
+##   paint "names"  = repaint surfaces named Paint / PaintPlain / Accent (our own models)
+##   paint "flat"   = repaint the listed body / trim materials with flat colour
+##   paint "shader" = recolour a texture atlas with KartRecolor.gdshader
+##   fit            = wrap the model in Body > model with this scale / yaw / offset
+##   rear           = z of the back bumper (trail + underglow placement)
+const CHASSIS := {
+	"red_fury": {"path": "res://Game/Assets/kart/Cars/RedFury/RedFury_godot_-z.glb", "paint": "names", "rear": 2.1},
+	"sand_hopper": {"path": "res://Game/Assets/kart/Cars/SandHopper/SandHopper_godot_-z.glb", "paint": "names", "rear": 2.1},
+	# kart.glb, rebuilt by tools: low-poly wheels, scale baked in, Red Fury node names.
+	"kart_apex": {"path": "res://Game/Assets/kart/Apex/kart_apex.glb", "paint": "shader", "rear": 2.0,
+		"surfaces": ["kart_body"], "mode": 1, "body_hue": 0.0, "trim_hue": 0.032, "body_v": 0.95, "trim_v": 0.58},
+	"kart_street": {"path": "res://Game/Assets/kart/go_kart.glb", "paint": "flat", "rear": 1.85,
+		"fit": true, "scale": 0.0107, "yaw": PI, "offset": Vector3(-0.0574, 0.5858, 0.598),
+		"body": ["Material"], "trim": ["Material.003"]},
+	"kart_toon": {"path": "res://Game/Assets/kart/cartoonish_go-kart.glb", "paint": "shader", "rear": 1.65,
+		"fit": true, "scale": 1.4, "yaw": PI, "offset": Vector3(-0.0191, 0.0451, 0.676),
+		"surfaces": ["blinn1SG"], "mode": 0, "body_hue": 0.658, "trim_hue": 0.078, "body_v": 0.81, "trim_v": 0.99},
 }
 
 ## id -> [paint, accent, accent_glows, metallic, roughness]
 const PAINTS := {
+	# liveries (were "body kits")
 	"kart_racer_pro": [Color(0.86, 0.07, 0.06), Color(0.95, 0.95, 0.97), false, 0.2, 0.45],
 	"kart_neon_drift": [Color(0.04, 0.04, 0.07), Color(0.1, 0.9, 1.0), true, 0.3, 0.35],
 	"kart_turbo_beast": [Color(1.0, 0.78, 0.08), Color(0.05, 0.05, 0.06), false, 0.15, 0.5],
 	"kart_galaxy": [Color(0.38, 0.12, 0.8), Color(1.0, 0.3, 0.85), true, 0.4, 0.3],
 	"kart_sunset": [Color(1.0, 0.42, 0.06), Color(1.0, 0.82, 0.2), false, 0.2, 0.45],
 	"kart_ocean": [Color(0.04, 0.7, 0.68), Color(0.95, 0.97, 1.0), false, 0.2, 0.4],
+	# paints
 	"skin_flame": [Color(0.95, 0.2, 0.04), Color(1.0, 0.8, 0.1), true, 0.2, 0.4],
 	"skin_chrome": [Color(0.82, 0.85, 0.9), Color(0.55, 0.58, 0.65), false, 0.95, 0.12],
 	"skin_jungle": [Color(0.22, 0.45, 0.14), Color(0.62, 0.5, 0.3), false, 0.0, 0.8],
 	"skin_gold": [Color(1.0, 0.74, 0.16), Color(1.0, 0.95, 0.8), false, 0.85, 0.2],
 	"skin_midnight": [Color(0.05, 0.07, 0.22), Color(0.6, 0.25, 1.0), true, 0.35, 0.3],
 	"skin_candy": [Color(1.0, 0.42, 0.75), Color(1.0, 1.0, 1.0), false, 0.1, 0.25],
+	"skin_cyber": [Color(0.03, 0.04, 0.07), Color(0.13, 0.9, 1.0), true, 0.45, 0.3],
+	"skin_solar": [Color(0.96, 0.96, 0.98), Color(1.0, 0.79, 0.24), true, 0.5, 0.25],
+	"skin_magma": [Color(0.16, 0.03, 0.02), Color(1.0, 0.36, 0.05), true, 0.2, 0.55],
+	"skin_glacier": [Color(0.62, 0.84, 0.98), Color(1.0, 1.0, 1.0), false, 0.6, 0.18],
 }
 
 const TRAILS := {
@@ -34,31 +61,82 @@ const TRAILS := {
 	"trail_solar": [Color(1, 0.85, 0.2), Color(1, 0.6, 0.1), Color(1, 1, 0.7)],
 	"trail_neon": [Color(1, 0.25, 0.85), Color(0.2, 0.9, 1)],
 	"trail_toxic": [Color(0.4, 1, 0.2), Color(0.8, 1, 0.3), Color(0.2, 0.7, 0.1)],
+	"trail_cyber": [Color(0.13, 0.9, 1.0), Color(0.75, 0.98, 1.0), Color(1, 1, 1)],
+	"trail_plasma": [Color(0.61, 0.42, 1.0), Color(1.0, 0.24, 0.8), Color(0.85, 0.6, 1.0)],
+	"trail_gold": [Color(1.0, 0.79, 0.24), Color(1.0, 0.93, 0.6), Color(1, 1, 1)],
 }
 
+## Underglow colours ("glow_rainbow" cycles through RAINBOW).
+const GLOWS := {
+	"glow_cyan": Color(0.13, 0.9, 1.0),
+	"glow_magenta": Color(1.0, 0.24, 0.8),
+	"glow_violet": Color(0.61, 0.42, 1.0),
+	"glow_lime": Color(0.49, 1.0, 0.31),
+	"glow_gold": Color(1.0, 0.79, 0.24),
+	"glow_rainbow": Color(1.0, 0.3, 0.3),
+}
+const RAINBOW := [Color(1, 0.25, 0.25), Color(1, 0.65, 0.1), Color(1, 0.95, 0.2), Color(0.3, 1, 0.4), Color(0.13, 0.9, 1.0), Color(0.61, 0.42, 1.0)]
+
+## Horn id -> synth recipe (see _synth_horn).
+const HORNS := {
+	"horn_classic": "classic", "horn_air": "air", "horn_duck": "duck", "horn_trumpet": "fanfare",
+	"horn_laser": "laser", "horn_royal": "royal", "horn_bell": "bell", "horn_train": "train",
+	"horn_robot": "robot", "horn_clown": "clown",
+}
+
+## Karts the AI may drive (any chassis; looks only).
+const BOT_CHASSIS := ["sand_hopper", "red_fury", "kart_street", "kart_toon", "kart_apex"]
+
 static var _mat_cache := {}
+static var _horn_cache := {}
+static var _shader: Shader
 
+# ------------------------------------------------------------------ chassis
 static func chassis_for(kart_id: String) -> String:
-	return kart_id if MODELS.has(kart_id) else "red_fury"
+	return kart_id if CHASSIS.has(kart_id) else "red_fury"
 
-## Skin wins over a body kit's own livery; stock karts keep their factory paint.
+## Where the back of this kart is (trail / effects sit just behind it).
+static func rear_z(kart_id: String) -> float:
+	return float(CHASSIS[chassis_for(kart_id)].get("rear", 2.1))
+
+## Skin wins over a kart's own factory look. Empty = factory paint.
 static func paint_for(loadout: Dictionary) -> String:
 	var skin := str(loadout.get("skin", ""))
-	if skin != "":
-		return skin
-	var kart := str(loadout.get("kart", ""))
-	return kart if PAINTS.has(kart) else ""
+	return skin if PAINTS.has(skin) else ""
+
+## Which chassis a model node is (meta set by swap_model, else its scene file).
+static func chassis_of(model: Node) -> String:
+	if model == null:
+		return "red_fury"
+	if model.has_meta("sk_chassis"):
+		return str(model.get_meta("sk_chassis"))
+	for k in CHASSIS:
+		if CHASSIS[k]["path"] == model.scene_file_path:
+			return k
+	return "red_fury"
 
 ## Replaces the child named "KartModel" with the chosen chassis (no-op if it already matches).
 static func swap_model(kart_root: Node3D, kart_id: String) -> Node3D:
+	var cid := chassis_for(kart_id)
+	var spec: Dictionary = CHASSIS[cid]
 	var old := kart_root.get_node_or_null("KartModel") as Node3D
-	var path: String = MODELS[chassis_for(kart_id)]
-	if old != null and old.scene_file_path == path:
+	if old != null and chassis_of(old) == cid:
 		return old
-	var scene := load(path) as PackedScene
+	var scene := load(str(spec["path"])) as PackedScene
 	if scene == null:
+		push_warning("KartStyler: missing kart model %s" % spec["path"])
 		return old
-	var m := scene.instantiate() as Node3D
+	var inst := scene.instantiate() as Node3D
+	_strip_extras(inst)
+	var m: Node3D = inst
+	if bool(spec.get("fit", false)):
+		m = Node3D.new()
+		var body := Node3D.new()
+		body.name = "Body"   # PlayerKart leans / bounces this
+		inst.transform = Transform3D(Basis(Vector3.UP, float(spec["yaw"])).scaled(Vector3.ONE * float(spec["scale"])), spec["offset"])
+		body.add_child(inst)
+		m.add_child(body)
+	m.set_meta("sk_chassis", cid)
 	if old != null:
 		m.transform = old.transform
 		kart_root.remove_child(old)
@@ -67,32 +145,68 @@ static func swap_model(kart_root: Node3D, kart_id: String) -> Node3D:
 	kart_root.add_child(m)
 	return m
 
-## Repaints every Paint / PaintPlain / Accent surface. Empty id = factory paint.
-static func apply_paint(root: Node, paint_id: String) -> void:
-	_paint(root, PAINTS.get(paint_id, []), paint_id)
+## Sketchfab exports can carry cameras and lights: never let them into the game.
+static func _strip_extras(n: Node) -> void:
+	for c in n.get_children():
+		if c is Camera3D or c is Light3D:
+			n.remove_child(c)
+			c.queue_free()
+		else:
+			_strip_extras(c)
 
-static func _paint(n: Node, p: Array, paint_id: String) -> void:
+# ------------------------------------------------------------------ paint
+## Repaints a kart model. Empty id = factory paint.
+static func apply_paint(root: Node, paint_id: String) -> void:
+	var cid := chassis_of(root)
+	_paint(root, PAINTS.get(paint_id, []), paint_id, cid, CHASSIS[cid])
+
+static func _norm(s: String) -> String:
+	return s.replace(".", "_").to_lower()
+
+static func _has_name(list: Array, nm: String) -> bool:
+	var n := _norm(nm)
+	for x in list:
+		if _norm(str(x)) == n:
+			return true
+	return false
+
+static func _paint(n: Node, p: Array, paint_id: String, cid: String, spec: Dictionary) -> void:
 	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
 		var mi := n as MeshInstance3D
 		if not mi.has_meta("sk_names"):
 			var found := PackedStringArray()
+			var texs: Array = []
 			for i in mi.mesh.get_surface_count():
 				var m := mi.get_active_material(i)
 				found.append(m.resource_name if m != null else "")
+				texs.append((m as BaseMaterial3D).albedo_texture if m is BaseMaterial3D else null)
 			mi.set_meta("sk_names", found)
+			mi.set_meta("sk_texs", texs)
 		var names: PackedStringArray = mi.get_meta("sk_names")
+		var texs: Array = mi.get_meta("sk_texs")
 		for i in names.size():
-			var nm := names[i]
-			if p.is_empty():
-				mi.set_surface_override_material(i, null)
-			elif nm == "Paint" or nm == "PaintPlain":
-				mi.set_surface_override_material(i, _mat(paint_id, false, p))
-			elif nm == "Accent":
-				mi.set_surface_override_material(i, _mat(paint_id, true, p))
-			else:
-				mi.set_surface_override_material(i, null)
+			mi.set_surface_override_material(i, null if p.is_empty() else _surface_mat(names[i], texs[i], p, paint_id, cid, spec))
 	for c in n.get_children():
-		_paint(c, p, paint_id)
+		_paint(c, p, paint_id, cid, spec)
+
+static func _surface_mat(nm: String, tex: Variant, p: Array, paint_id: String, cid: String, spec: Dictionary) -> Material:
+	match str(spec.get("paint", "names")):
+		"names":
+			if nm == "Paint" or nm == "PaintPlain":
+				return _mat(paint_id, false, p)
+			if nm == "Accent":
+				return _mat(paint_id, true, p)
+		"flat":
+			if _has_name(spec.get("body", []), nm):
+				return _mat(paint_id, false, p)
+			if _has_name(spec.get("trim", []), nm):
+				return _mat(paint_id, true, p)
+		"shader":
+			if _has_name(spec.get("surfaces", []), nm):
+				if tex is Texture2D:
+					return _recolor_mat(cid, paint_id, tex as Texture2D, p, spec)
+				return _mat(paint_id, false, p)   # no texture found: flat paint
+	return null
 
 static func _mat(paint_id: String, accent: bool, p: Array) -> StandardMaterial3D:
 	var key := paint_id + ("_a" if accent else "_p")
@@ -110,6 +224,31 @@ static func _mat(paint_id: String, accent: bool, p: Array) -> StandardMaterial3D
 	_mat_cache[key] = m
 	return m
 
+static func _recolor_mat(cid: String, paint_id: String, tex: Texture2D, p: Array, spec: Dictionary) -> Material:
+	var key := cid + "|" + paint_id
+	if _mat_cache.has(key):
+		return _mat_cache[key]
+	if _shader == null:
+		_shader = load(SHADER_PATH) as Shader
+	if _shader == null:
+		return _mat(paint_id, false, p)
+	var m := ShaderMaterial.new()
+	m.shader = _shader
+	m.set_shader_parameter("albedo_tex", tex)
+	m.set_shader_parameter("mode", int(spec.get("mode", 0)))
+	m.set_shader_parameter("body_hue", float(spec.get("body_hue", 0.66)))
+	m.set_shader_parameter("trim_hue", float(spec.get("trim_hue", 0.08)))
+	m.set_shader_parameter("body_ref_v", float(spec.get("body_v", 0.82)))
+	m.set_shader_parameter("trim_ref_v", float(spec.get("trim_v", 0.95)))
+	m.set_shader_parameter("paint", p[0])
+	m.set_shader_parameter("accent", p[1])
+	m.set_shader_parameter("accent_glow", bool(p[2]))
+	m.set_shader_parameter("paint_metallic", float(p[3]))
+	m.set_shader_parameter("paint_roughness", float(p[4]))
+	_mat_cache[key] = m
+	return m
+
+# ------------------------------------------------------------------ trail
 ## Particle trail for the back of the kart. Returns null for "no trail".
 static func make_trail(trail_id: String) -> CPUParticles3D:
 	var cols: Array = TRAILS.get(trail_id, [])
@@ -158,29 +297,207 @@ static func make_trail(trail_id: String) -> CPUParticles3D:
 	p.mesh = quad
 	return p
 
-## Two short square-wave blasts at the horn's pitch.
-static func horn_stream(pitch: float) -> AudioStreamWAV:
-	var rate := 22050
+# ------------------------------------------------------------------ underglow
+## Neon light pool under the kart. Returns null for "no glow".
+static func make_glow(glow_id: String) -> Node3D:
+	if not GLOWS.has(glow_id):
+		return null
+	var col: Color = GLOWS[glow_id]
+	var root := Node3D.new()
+	root.name = "Underglow"
+	var pool := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(3.0, 5.4)
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1, 1, 1, 0.95))
+	grad.set_color(1, Color(1, 1, 1, 0.0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 64
+	gt.height = 64
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_texture = gt
+	mat.albedo_color = col
+	plane.material = mat
+	pool.mesh = plane
+	pool.position.y = 0.05
+	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(pool)
+	var light := OmniLight3D.new()
+	light.light_color = col
+	light.light_energy = 1.4
+	light.omni_range = 3.4
+	light.position.y = 0.3
+	light.shadow_enabled = false
+	root.add_child(light)
+	if glow_id == "glow_rainbow":
+		var cycle := func() -> void:
+			var tw := root.create_tween().set_loops()
+			for c in RAINBOW:
+				tw.tween_property(mat, "albedo_color", c, 0.55)
+				tw.parallel().tween_property(light, "light_color", c, 0.55)
+		root.tree_entered.connect(cycle, CONNECT_ONE_SHOT)
+	return root
+
+# ------------------------------------------------------------------ horns
+## The horn sound for a catalog id (cached; unknown ids get the classic horn).
+static func horn_for(horn_id: String) -> AudioStreamWAV:
+	var kind: String = HORNS.get(horn_id, "classic")
+	if not _horn_cache.has(kind):
+		_horn_cache[kind] = _synth_horn(kind)
+	return _horn_cache[kind]
+
+## Old API (pitch only). Kept so older callers still work.
+static func horn_stream(_pitch: float) -> AudioStreamWAV:
+	return horn_for("horn_classic")
+
+const RATE := 22050
+
+static func _synth_horn(kind: String) -> AudioStreamWAV:
+	var s: Array = []   # plain Array: passed by reference to the helpers
+	match kind:
+		"air":
+			_tone(s, 0.0, 0.75, [311.1, 392.0, 466.2], "saw", 0.02, 0.12, 4.0)
+		"duck":
+			for k in 2:
+				_sweep(s, k * 0.2, 0.14, 430.0, 290.0, "nasal")
+		"fanfare":
+			var notes := [523.3, 659.3, 784.0, 1046.5]
+			var lens := [0.1, 0.1, 0.1, 0.3]
+			var t := 0.0
+			for i in notes.size():
+				_tone(s, t, lens[i], [notes[i]], "brass", 0.01, 0.05, 0.0)
+				t += lens[i] + 0.015
+		"laser":
+			for k in 2:
+				_zap(s, k * 0.2, 0.17)
+		"royal":
+			_tone(s, 0.0, 0.12, [392.0], "brass", 0.01, 0.03, 0.0)
+			_tone(s, 0.14, 0.5, [523.3, 659.3, 784.0], "brass", 0.02, 0.15, 5.0)
+		"bell":
+			for k in 2:
+				_bell(s, k * 0.2, 0.5)
+		"train":
+			_tone(s, 0.0, 0.95, [185.0, 233.1, 277.2], "saw", 0.06, 0.2, 3.0)
+		"robot":
+			var steps := [880.0, 1320.0, 660.0, 1560.0, 990.0, 1980.0]
+			for i in steps.size():
+				_tone(s, i * 0.062, 0.05, [steps[i]], "square", 0.003, 0.008, 0.0)
+		"clown":
+			for k in 2:
+				_sweep(s, k * 0.24, 0.18, 290.0, 250.0, "honk")
+		_:
+			# classic: two short two-tone beeps
+			_tone(s, 0.0, 0.17, [520.0, 655.0], "square", 0.005, 0.02, 0.0)
+			_tone(s, 0.22, 0.2, [520.0, 655.0], "square", 0.005, 0.03, 0.0)
+	return _to_wav(s)
+
+static func _ensure(s: Array, end_t: float) -> void:
+	var n := int(end_t * RATE) + 1
+	if s.size() < n:
+		var old := s.size()
+		s.resize(n)
+		for i in range(old, n):
+			s[i] = 0.0
+
+static func _env(t: float, length: float, attack: float, release: float) -> float:
+	return minf(1.0, t / maxf(attack, 0.0001)) * clampf((length - t) / maxf(release, 0.0001), 0.0, 1.0)
+
+static func _wave(kind: String, ph: float) -> float:
+	var x := fmod(ph, 1.0)
+	match kind:
+		"saw":
+			return 2.0 * x - 1.0
+		"square":
+			return 1.0 if x < 0.5 else -1.0
+		"brass":
+			var v := 0.0
+			for k in range(1, 7):
+				v += sin(TAU * ph * k) / pow(float(k), 1.3)
+			return v * 0.55
+	return sin(TAU * ph)
+
+## Chord of steady tones with optional vibrato (Hz).
+static func _tone(s: Array, start: float, length: float, freqs: Array, kind: String, attack: float, release: float, vibrato: float) -> void:
+	_ensure(s, start + length)
+	var i0 := int(start * RATE)
+	var n := int(length * RATE)
+	var amp := 0.6 / float(freqs.size())
+	for f in freqs:
+		var ph := 0.0
+		for i in n:
+			var t := float(i) / RATE
+			var fv := float(f) * (1.0 + (0.006 * sin(TAU * vibrato * t) if vibrato > 0.0 else 0.0))
+			ph += fv / RATE
+			s[i0 + i] += _wave(kind, ph) * amp * _env(t, length, attack, release)
+
+## Pitch slide with a nasal (duck) or squeezed (clown) colour.
+static func _sweep(s: Array, start: float, length: float, f0: float, f1: float, colour: String) -> void:
+	_ensure(s, start + length)
+	var i0 := int(start * RATE)
+	var n := int(length * RATE)
+	var ph := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var f := lerpf(f0, f1, t / length)
+		ph += f / RATE
+		var v := _wave("saw", ph)
+		if colour == "nasal":
+			v *= 0.55 + 0.45 * sin(TAU * 1150.0 * t)
+		else:
+			v = (_wave("square", ph) * 0.7 + v * 0.3) * (0.7 + 0.3 * sin(TAU * 18.0 * t))
+		s[i0 + i] += v * 0.55 * _env(t, length, 0.008, 0.04)
+
+static func _zap(s: Array, start: float, length: float) -> void:
+	_ensure(s, start + length)
+	var i0 := int(start * RATE)
+	var n := int(length * RATE)
+	var ph := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var f := 2200.0 * exp(-t * 14.0) + 260.0
+		ph += f / RATE
+		s[i0 + i] += (sin(TAU * ph) * 0.6 + _wave("square", ph) * 0.2) * _env(t, length, 0.002, 0.05)
+
+static func _bell(s: Array, start: float, length: float) -> void:
+	_ensure(s, start + length)
+	var i0 := int(start * RATE)
+	var n := int(length * RATE)
+	var parts := [[2093.0, 0.5], [2793.0, 0.3], [4186.0, 0.18], [5274.0, 0.1]]
+	for i in n:
+		var t := float(i) / RATE
+		var v := 0.0
+		for pr in parts:
+			v += sin(TAU * float(pr[0]) * t) * float(pr[1])
+		s[i0 + i] += v * exp(-t * 9.0) * minf(1.0, t * 400.0) * 0.7
+
+static func _to_wav(s: Array) -> AudioStreamWAV:
+	var peak := 0.001
+	for v in s:
+		peak = maxf(peak, absf(v))
+	var g := 0.8 / peak
 	var data := PackedByteArray()
-	var length := int(rate * 0.42)
-	data.resize(length * 2)
-	for i in length:
-		var t := float(i) / rate
-		var gap := t > 0.17 and t < 0.22
-		var env := 0.0 if gap else minf(1.0, (0.42 - t) * 12.0) * minf(1.0, t * 80.0)
-		var f := pitch * (1.0 if t < 0.2 else 1.26)
-		var v := (1.0 if fmod(t * f, 1.0) < 0.5 else -1.0) * 0.32 * env
-		v += sin(TAU * f * 0.5 * t) * 0.18 * env
-		data.encode_s16(i * 2, int(clampf(v, -1.0, 1.0) * 32000.0))
+	data.resize(s.size() * 2)
+	for i in s.size():
+		data.encode_s16(i * 2, int(clampf(s[i] * g, -1.0, 1.0) * 32000.0))
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = rate
+	wav.mix_rate = RATE
 	wav.data = data
 	return wav
 
-## Random livery for AI karts so the grid isn't a row of clones.
+# ------------------------------------------------------------------ bots
+## AI karts get a random chassis + livery so the grid isn't a row of clones.
 static func style_bot(bot: Node3D, rng: RandomNumberGenerator) -> void:
-	var model := bot.get_node_or_null("KartModel")
+	var cid: String = BOT_CHASSIS[rng.randi() % BOT_CHASSIS.size()]
+	var model := swap_model(bot, cid)
 	if model == null:
 		return
 	var ids := PAINTS.keys()

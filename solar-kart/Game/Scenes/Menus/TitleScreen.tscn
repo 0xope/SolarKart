@@ -63,7 +63,7 @@ theme_override_constants/separation = -4
 
 [node name="PlayerName" type="Label" parent="Profile/Row/Names"]
 layout_mode = 2
-text = "PLAYER123"
+text = "RACER"
 theme_override_font_sizes/font_size = 34
 vertical_alignment = 1
 unique_name_in_owner = true
@@ -130,7 +130,7 @@ size_flags_vertical = 4
 
 [node name="Value" type="Label" parent="Currencies/Coins/Row"]
 layout_mode = 2
-text = "1,250"
+text = "0"
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -165,7 +165,7 @@ size_flags_vertical = 4
 
 [node name="Value" type="Label" parent="Currencies/Gems/Row"]
 layout_mode = 2
-text = "50"
+text = "0"
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 2
 vertical_alignment = 1

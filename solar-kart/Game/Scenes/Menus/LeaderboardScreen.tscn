@@ -135,7 +135,7 @@ mouse_filter = 2
 [node name="CoinValue" type="Label" parent="Currencies/Coins/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "1,250"
+text = "0"
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -162,7 +162,7 @@ mouse_filter = 2
 [node name="GemValue" type="Label" parent="Currencies/Gems/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "50"
+text = "0"
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -308,7 +308,7 @@ vertical_alignment = 1
 [node name="MyPos" type="Label" parent="Table/Col/MeRow/Row"]
 layout_mode = 2
 custom_minimum_size = Vector2(90, 0)
-text = "24"
+text = "-"
 theme_type_variation = &"GoldLabel"
 theme_override_font_sizes/font_size = 40
 horizontal_alignment = 1
@@ -327,7 +327,7 @@ mouse_filter = 2
 [node name="MyName" type="Label" parent="Table/Col/MeRow/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "PLAYER123"
+text = "RACER"
 theme_override_font_sizes/font_size = 30
 vertical_alignment = 1
 unique_name_in_owner = true
@@ -353,7 +353,7 @@ unique_name_in_owner = true
 [node name="MyPoints" type="Label" parent="Table/Col/MeRow/Row"]
 layout_mode = 2
 custom_minimum_size = Vector2(250, 0)
-text = "42,680"
+text = "0"
 theme_override_font_sizes/font_size = 34
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -396,7 +396,7 @@ unique_name_in_owner = true
 
 [node name="TopName" type="Label" parent="TopPanel/Col"]
 layout_mode = 2
-text = "SOLARRACER"
+text = "-"
 theme_override_font_sizes/font_size = 46
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -419,7 +419,7 @@ unique_name_in_owner = true
 
 [node name="TopRank" type="Label" parent="TopPanel/Col/RankRow"]
 layout_mode = 2
-text = "LEGEND"
+text = "RACER"
 theme_type_variation = &"GoldLabel"
 theme_override_font_sizes/font_size = 32
 vertical_alignment = 1
@@ -427,7 +427,7 @@ unique_name_in_owner = true
 
 [node name="TopPoints" type="Label" parent="TopPanel/Col"]
 layout_mode = 2
-text = "98,750 PTS"
+text = "-"
 theme_type_variation = &"GoldLabel"
 theme_override_font_sizes/font_size = 50
 horizontal_alignment = 1
@@ -444,7 +444,7 @@ theme_override_constants/separation = 0
 
 [node name="Title" type="Label" parent="TopPanel/Col/Pool/Col"]
 layout_mode = 2
-text = "WEEKLY SGA PRIZES"
+text = "WEEKLY PRIZES SOON"
 theme_type_variation = &"CyanLabel"
 theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
@@ -496,7 +496,7 @@ mouse_filter = 2
 
 [node name="Text" type="Label" parent="Ticker/Row"]
 layout_mode = 2
-text = "ONLY ONLINE MATCHES SCORE  •  TOP 50 WIN WEEKLY TREASURY PRIZES"
+text = "ONLY ONLINE MATCHES SCORE  •  WEEKLY PRIZES NOT LIVE YET"
 theme_type_variation = &"GoldLabel"
 theme_override_font_sizes/font_size = 28
 vertical_alignment = 1

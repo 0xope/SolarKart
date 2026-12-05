@@ -132,7 +132,7 @@ mouse_filter = 2
 [node name="CoinValue" type="Label" parent="Currencies/Coins/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "1,250"
+text = "0"
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -159,7 +159,7 @@ mouse_filter = 2
 [node name="GemValue" type="Label" parent="Currencies/Gems/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "50"
+text = "0"
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -213,7 +213,7 @@ vertical_alignment = 1
 
 [node name="Body" type="Label" parent="ConnectView/Card/Col"]
 layout_mode = 2
-text = "Connect your Solana wallet to see your balances, claim SGA prizes and enter online matches."
+text = "Connect your Solana wallet to see your balances and shop with SGA."
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
@@ -414,14 +414,14 @@ vertical_alignment = 1
 
 [node name="SolValue" type="Label" parent="ConnectedView/Balance/Col/Top/Sol/Text"]
 layout_mode = 2
-text = "0.43 SOL"
+text = "0.00 SOL"
 theme_override_font_sizes/font_size = 54
 vertical_alignment = 1
 unique_name_in_owner = true
 
 [node name="UsdValue" type="Label" parent="ConnectedView/Balance/Col/Top/Sol/Text"]
 layout_mode = 2
-text = "≈ $72.50 USD"
+text = "≈ $0.00 USD"
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 22
 vertical_alignment = 1
@@ -473,7 +473,7 @@ mouse_filter = 2
 
 [node name="SgaValue" type="Label" parent="ConnectedView/Balance/Col/Top/Sga/Text/Val"]
 layout_mode = 2
-text = "1,250"
+text = "0"
 theme_type_variation = &"GoldLabel"
 theme_override_font_sizes/font_size = 54
 vertical_alignment = 1
@@ -525,7 +525,7 @@ theme_override_constants/separation = 8
 
 [node name="AddressLabel" type="Label" parent="ConnectedView/Balance/Col/Bottom/Addr/Row"]
 layout_mode = 2
-text = "7F3k...9a2Q"
+text = "-"
 theme_override_font_sizes/font_size = 24
 vertical_alignment = 1
 unique_name_in_owner = true
@@ -779,7 +779,7 @@ vertical_alignment = 1
 
 [node name="ClaimText" type="Label" parent="ConnectedView/Claim/Row/Text"]
 layout_mode = 2
-text = "250 SGA in prizes is ready to send to your wallet."
+text = "Nothing to claim yet."
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 24
 vertical_alignment = 1
@@ -833,7 +833,7 @@ vertical_alignment = 1
 
 [node name="StakeInfo" type="Label" parent="ConnectedView/Activity/Col/Head"]
 layout_mode = 2
-text = "PAYOUTS EVERY MONDAY 00:00 UTC"
+text = "WEEKLY PAYOUTS NOT LIVE YET"
 theme_type_variation = &"CyanLabel"
 theme_override_font_sizes/font_size = 22
 vertical_alignment = 1

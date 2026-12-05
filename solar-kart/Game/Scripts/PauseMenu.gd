@@ -14,6 +14,7 @@ func _ready() -> void:
 	%RestartButton.pressed.connect(_on_restart)
 	%MenuButton.pressed.connect(_on_menu)
 	%RestartButton.visible = not GameSession.online   # no restarts inside a live online match
+	_apply_neon_style()
 	_add_quit_note()
 	_pad = PadNav.new()
 	_pad.name = "PadNav"
@@ -25,6 +26,15 @@ func _ready() -> void:
 
 var _pad: PadNav
 
+## Neon Circuit look: shared theme on the panel, Resume as the primary (cyan) button.
+func _apply_neon_style() -> void:
+	var panel := %Panel as Control
+	if panel.theme == null and ResourceLoader.exists("res://Game/UI/SolarKartTheme.tres"):
+		panel.theme = load("res://Game/UI/SolarKartTheme.tres")
+	if panel is PanelContainer:
+		(panel as PanelContainer).add_theme_stylebox_override("panel", NeonUI.style(NeonUI.CYAN, Color(0.02, 0.03, 0.07, 0.94), 2, 0.0, 0.25, 16))
+	(%ResumeButton as Button).theme_type_variation = &"GoldButton"
+
 ## Free Race (Race / Elimination): tell the player that quitting while behind counts.
 func _add_quit_note() -> void:
 	if GameSession.online:
@@ -32,7 +42,7 @@ func _add_quit_note() -> void:
 		on.text = "ONLINE MATCH: THE RACE KEEPS GOING. LEAVING = NO PRIZE"
 		on.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		on.add_theme_font_size_override("font_size", 18)
-		on.add_theme_color_override("font_color", Color(1.0, 0.75, 0.3))
+		on.add_theme_color_override("font_color", NeonUI.ORANGE)
 		%Panel.get_node("VBox").add_child(on)
 		return
 	if GameSession.mode == "competitive":
@@ -44,7 +54,7 @@ func _add_quit_note() -> void:
 	note.text = "QUITTING WHILE BEHIND COUNTS AS A LOSS"
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.add_theme_font_size_override("font_size", 18)
-	note.add_theme_color_override("font_color", Color(1.0, 0.75, 0.3))
+	note.add_theme_color_override("font_color", NeonUI.ORANGE)
 	%Panel.get_node("VBox").add_child(note)
 
 ## Pause panel while paused, the results screen once the race is over, else nothing.

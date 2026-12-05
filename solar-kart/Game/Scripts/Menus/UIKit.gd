@@ -6,26 +6,28 @@ extends RefCounted
 
 const PIX := "res://Game/UI/Pixel/"
 
-const GOLD := Color(1, 0.8, 0.15)
-const CYAN := Color(0.35, 0.85, 1)
-const WHITE := Color(1, 1, 1)
-const DIM := Color(0.6, 0.68, 0.85)
-const GREEN := Color(0.4, 0.95, 0.4)
-const RED := Color(1, 0.4, 0.4)
+# Neon Circuit palette (see Game/UI/NeonUI.gd). GOLD is kept for money only.
+const GOLD := NeonUI.GOLD
+const CYAN := NeonUI.CYAN
+const MAGENTA := NeonUI.MAGENTA
+const WHITE := NeonUI.TEXT
+const DIM := NeonUI.MUTED
+const GREEN := NeonUI.GREEN
+const RED := NeonUI.RED
 
 const RARITY := {
-	"common": {"text": "COMMON", "panel": &"CardGrey", "color": Color(0.85, 0.88, 0.95)},
-	"rare": {"text": "RARE", "panel": &"CardBlue", "color": Color(0.45, 0.85, 1)},
-	"epic": {"text": "EPIC", "panel": &"CardPurple", "color": Color(0.85, 0.6, 1)},
-	"legendary": {"text": "LEGENDARY", "panel": &"CardOrange", "color": Color(1, 0.7, 0.25)},
+	"common": {"text": "COMMON", "panel": &"CardGrey", "color": Color("C9D6EE")},
+	"rare": {"text": "RARE", "panel": &"CardBlue", "color": NeonUI.CYAN},
+	"epic": {"text": "EPIC", "panel": &"CardPurple", "color": NeonUI.VIOLET},
+	"legendary": {"text": "LEGENDARY", "panel": &"CardOrange", "color": NeonUI.GOLD},
 }
 
 const RANKS := {
-	"legend": {"text": "LEGEND", "color": Color(1, 0.8, 0.15)},
-	"champion": {"text": "CHAMPION", "color": Color(0.85, 0.55, 1)},
-	"elite": {"text": "ELITE", "color": Color(0.4, 0.85, 1)},
-	"veteran": {"text": "VETERAN", "color": Color(0.45, 0.95, 0.45)},
-	"racer": {"text": "RACER", "color": Color(1, 0.65, 0.25)},
+	"legend": {"text": "LEGEND", "color": NeonUI.GOLD},
+	"champion": {"text": "CHAMPION", "color": NeonUI.MAGENTA},
+	"elite": {"text": "ELITE", "color": NeonUI.VIOLET},
+	"veteran": {"text": "VETERAN", "color": NeonUI.CYAN},
+	"racer": {"text": "RACER", "color": NeonUI.GREEN},
 }
 
 static func tex(name: String) -> Texture2D:
@@ -120,35 +122,31 @@ static func value_pill(icon_name: String, text: String, size := 28, color := WHI
 static func rarity_pill(rarity: String, size := 20) -> PanelContainer:
 	var r: Dictionary = RARITY.get(rarity, RARITY["common"])
 	var p := panel(StringName(String(r["panel"]) + "Pill"))
-	var l := colored(r["text"], size, WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	var l := colored(r["text"], size, NeonUI.INK, HORIZONTAL_ALIGNMENT_CENTER)
+	l.add_theme_constant_override("outline_size", 0)
+	l.add_theme_constant_override("shadow_offset_y", 0)
 	p.add_child(l)
 	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return p
 
-## Chunky segmented progress bar (pixel style).
-static func segments(filled: int, total: int, seg := Vector2(34, 16), on := GOLD) -> HBoxContainer:
-	var row := hbox(4)
+## Slanted neon segment bar (stats, upgrade levels).
+static func segments(filled: int, total: int, seg := Vector2(34, 16), on := CYAN) -> HBoxContainer:
+	var row := hbox(5)
 	row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for i in total:
-		var outer := ColorRect.new()
-		outer.color = Color(0.03, 0.04, 0.11)
-		outer.custom_minimum_size = seg
-		outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var inner := ColorRect.new()
-		inner.color = on if i < filled else Color(0.12, 0.18, 0.36)
-		inner.position = Vector2(3, 3)
-		inner.size = seg - Vector2(6, 6)
-		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		outer.add_child(inner)
+		var p := Panel.new()
+		p.custom_minimum_size = seg
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var s := StyleBoxFlat.new()
+		s.bg_color = on if i < filled else NeonUI.LINE
+		s.skew = Vector2(0.35, 0)
+		s.set_corner_radius_all(2)
 		if i < filled:
-			var shine := ColorRect.new()
-			shine.color = Color(1, 1, 1, 0.35)
-			shine.position = Vector2(3, 3)
-			shine.size = Vector2(seg.x - 6, 3)
-			shine.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			outer.add_child(shine)
-		row.add_child(outer)
+			s.shadow_color = Color(on.r, on.g, on.b, 0.35)
+			s.shadow_size = 6
+		p.add_theme_stylebox_override("panel", s)
+		row.add_child(p)
 	return row
 
 static func fmt(n: int) -> String:

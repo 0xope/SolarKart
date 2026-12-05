@@ -1,0 +1,8 @@
+{
+  "name": "solar-kart-web",
+  "private": true,
+  "type": "module",
+  "description": "Hosts the Solar Kart Web export, wallet connect and the game API. No dependencies.",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node test/test.mjs && node test/bridge-sim.mjs && node test/bridge-mobile.mjs" }
+}

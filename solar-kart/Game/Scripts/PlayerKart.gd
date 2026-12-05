@@ -171,9 +171,10 @@ func _ready() -> void:
 	GameSettings.apply_scene(get_tree().root)
 	PerfGuard.attach(get_tree().current_scene)   # quality AUTO: keeps the FPS up
 
-## Builds the kart the player equipped in the Garage: chassis, paint, trail, horn.
-## Sand Hopper is a sidegrade (grippier and quicker off the line, lower top speed).
-## Garage stat upgrades are display-only on purpose and are NOT applied here.
+## Builds the kart the player equipped in the Garage: chassis, paint, trail,
+## underglow, horn + the garage upgrades. Skins / trails / glows / horns are
+## cosmetic; shop karts drive like Red Fury. Sand Hopper is a free sidegrade in
+## Free Race only (grippier, lower top speed).
 func _apply_loadout() -> void:
 	PlayerData.ensure_loaded()
 	var lo := PlayerData.equipped
@@ -187,15 +188,18 @@ func _apply_loadout() -> void:
 		acceleration *= 1.06
 		turn_rate *= 1.12
 		lateral_grip *= 1.06
+	_apply_upgrades(kart_id)
 	_trail = KartStyler.make_trail(str(lo.get("trail", "")))
 	if _trail != null:
-		_trail.position = Vector3(0, 0.3, 2.1)
+		_trail.position = Vector3(0, 0.3, KartStyler.rear_z(kart_id))
 		_trail.emitting = false
 		add_child(_trail)
-	var horn := PlayerData.item(str(lo.get("horn", "horn_classic")))
+	var glow := KartStyler.make_glow(str(lo.get("glow", "")))
+	if glow != null:
+		add_child(glow)
 	_horn = AudioStreamPlayer3D.new()
 	_horn.name = "Horn"
-	_horn.stream = KartStyler.horn_stream(float(horn.get("pitch", 520.0)))
+	_horn.stream = KartStyler.horn_for(str(lo.get("horn", "horn_classic")))
 	_horn.unit_size = 14.0
 	add_child(_horn)
 	if not InputMap.has_action("horn"):
@@ -206,6 +210,18 @@ func _apply_loadout() -> void:
 		var pad := InputEventJoypadButton.new()
 		pad.button_index = JOY_BUTTON_Y
 		InputMap.action_add_event("horn", pad)
+
+## Garage upgrades (all races, online included): +% per level from PlayerData.
+func _apply_upgrades(kart_id: String) -> void:
+	max_forward_speed *= 1.0 + PlayerData.upgrade_bonus(kart_id, 0)
+	acceleration *= 1.0 + PlayerData.upgrade_bonus(kart_id, 1)
+	var handling := PlayerData.upgrade_bonus(kart_id, 3)
+	turn_rate *= 1.0 + handling
+	lateral_grip *= 1.0 + handling
+	if nitro != null:
+		var n := PlayerData.upgrade_bonus(kart_id, 2)
+		nitro.drain_rate *= maxf(0.4, 1.0 - n)   # boost lasts longer
+		nitro.regen_rate *= 1.0 + n               # and refills faster
 
 func _cache_visual_nodes() -> void:
 	_wheel_fl = find_child("Wheel_FL", true, false) as Node3D

@@ -61,6 +61,8 @@ func _ready() -> void:
 			s.garage_focus.connect(_on_garage_focus)
 		if s.has_signal("garage_preview"):
 			s.garage_preview.connect(_on_garage_preview)
+		if s.has_signal("garage_horn"):
+			s.garage_horn.connect(_on_garage_horn)
 	_wire_button_juice($UI/Root)
 	get_tree().node_added.connect(_on_node_added)
 	_make_turntable()
@@ -219,50 +221,143 @@ func _make_turntable() -> void:
 		_turntable.add_child(light)
 	$Backdrop.add_child(_turntable)
 
-func _on_garage_focus(model_name: String) -> void:
-	var kart := $Backdrop.get_node_or_null(model_name) as Node3D
+## Garage / backdrop: which 3D kart is on show. Starter karts are the backdrop
+## models (HeroKart = Red Fury, RivalKart = Sand Hopper); every other kart is
+## built on a "ShowKart" stand that takes the hero kart's spot.
+var _show_kart: Node3D
+var _preview_glow: Node3D
+var _current_stand: Node3D
+
+## The node that holds the kart (paint target = its KartModel or itself).
+func _stand_for(kart_id: String) -> Node3D:
+	var cid := KartStyler.chassis_for(kart_id)
+	var hero := $Backdrop.get_node_or_null("HeroKart") as Node3D
+	var rival := $Backdrop.get_node_or_null("RivalKart") as Node3D
+	var custom := cid != "red_fury" and cid != "sand_hopper"
+	if custom and hero != null:
+		if _show_kart == null:
+			_show_kart = Node3D.new()
+			_show_kart.name = "ShowKart"
+			$Backdrop.add_child(_show_kart)
+		_show_kart.transform = hero.transform
+		KartStyler.swap_model(_show_kart, cid)
+	if _show_kart != null:
+		_show_kart.visible = custom
+	if hero != null:
+		hero.visible = not custom
+	if custom and _show_kart != null:
+		_current_stand = _show_kart
+	else:
+		_current_stand = rival if cid == "sand_hopper" and rival != null else hero
+	return _current_stand
+
+static func _paint_target(stand: Node3D) -> Node3D:
+	var m := stand.get_node_or_null("KartModel") as Node3D
+	return m if m != null else stand
+
+func _on_garage_focus(kart_id: String) -> void:
+	var kart := _stand_for(kart_id)
 	if kart == null:
 		return
 	if _camera.has_method("set_focus"):
 		_camera.set_focus(kart.global_position)
-	_turntable.global_position = Vector3(kart.global_position.x, kart.global_position.y, kart.global_position.z)
+	_turntable.global_position = kart.global_position
 
 ## Garage: show the loadout being edited on the turntable kart.
-func _on_garage_preview(model_name: String, paint_id: String, trail_id: String) -> void:
-	for m in ["HeroKart", "RivalKart"]:
-		var n := $Backdrop.get_node_or_null(m)
-		if n != null:
-			KartStyler.apply_paint(n, paint_id if m == model_name else "")
-	_set_preview_trail(model_name, trail_id)
+func _on_garage_preview(kart_id: String, paint_id: String, trail_id: String, glow_id := "") -> void:
+	var stand := _stand_for(kart_id)
+	_repaint_backdrop(stand, paint_id)
+	_set_preview_trail(stand, kart_id, trail_id)
+	_set_preview_glow(stand, glow_id)
 
-## Title & other screens: the backdrop karts wear what the player has equipped.
+## Title & other screens: the backdrop shows the kart the player has equipped.
 func _apply_backdrop_loadout() -> void:
 	var lo := PlayerData.equipped
-	var chassis := KartStyler.chassis_for(str(lo.get("kart", "red_fury")))
-	var model_name := "RivalKart" if chassis == "sand_hopper" else "HeroKart"
-	for m in ["HeroKart", "RivalKart"]:
-		var n := $Backdrop.get_node_or_null(m)
-		if n != null:
-			KartStyler.apply_paint(n, KartStyler.paint_for(lo) if m == model_name else "")
-	_set_preview_trail("", "")
+	var kart_id := str(lo.get("kart", "red_fury"))
+	var stand := _stand_for(kart_id)
+	_repaint_backdrop(stand, KartStyler.paint_for(lo))
+	_set_preview_trail(null, kart_id, "")
+	_set_preview_glow(stand, str(lo.get("glow", "")))
 
-func _set_preview_trail(model_name: String, trail_id: String) -> void:
+## Paint the kart on show; the other backdrop karts keep their factory look.
+func _repaint_backdrop(stand: Node3D, paint_id: String) -> void:
+	for m in ["HeroKart", "RivalKart"]:
+		var n := $Backdrop.get_node_or_null(m) as Node3D
+		if n != null and n != stand:
+			KartStyler.apply_paint(n, "")
+	if stand != null:
+		KartStyler.apply_paint(_paint_target(stand), paint_id)
+
+func _set_preview_trail(stand: Node3D, kart_id: String, trail_id: String) -> void:
 	if _preview_trail != null:
 		_preview_trail.queue_free()
 		_preview_trail = null
-	var kart: Node3D = null
-	if model_name != "":
-		kart = $Backdrop.get_node_or_null(model_name) as Node3D
-	if kart == null:
+	if stand == null:
 		return
 	_preview_trail = KartStyler.make_trail(trail_id)
 	if _preview_trail == null:
 		return
-	_preview_trail.position = Vector3(0, 0.3, 2.1)
+	_preview_trail.position = Vector3(0, 0.3, KartStyler.rear_z(kart_id))
 	_preview_trail.initial_velocity_min = 1.5
 	_preview_trail.initial_velocity_max = 3.0
-	kart.add_child(_preview_trail)
+	stand.add_child(_preview_trail)
 	_preview_trail.emitting = true
+
+## Garage horn preview: the kart on the turntable honks (3D sound) and sends
+## out neon sound rings, with a little squash so it feels like the kart did it.
+func _on_garage_horn(horn_id: String) -> void:
+	var stand := _current_stand
+	if stand == null or not is_instance_valid(stand):
+		return
+	var p := AudioStreamPlayer3D.new()
+	p.stream = KartStyler.horn_for(horn_id)
+	p.unit_size = 24.0
+	p.position = Vector3(0, 0.8, -1.6)
+	stand.add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
+	for i in 3:
+		_horn_ring(stand, i * 0.14)
+	var body := _paint_target(stand)
+	var tw := body.create_tween()
+	tw.tween_property(body, "scale", Vector3(1.04, 0.94, 1.04), 0.07)
+	tw.tween_property(body, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _horn_ring(stand: Node3D, delay: float) -> void:
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.92
+	torus.outer_radius = 1.0
+	torus.rings = 40
+	torus.ring_segments = 6
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = Color(NeonUI.CYAN, 0.9)
+	torus.material = m
+	ring.mesh = torus
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position = Vector3(0, 0.7, 0)
+	ring.scale = Vector3.ONE * 0.8
+	ring.visible = false
+	stand.add_child(ring)
+	var tw := ring.create_tween()
+	tw.tween_interval(delay)
+	tw.tween_callback(ring.show)
+	tw.tween_property(ring, "scale", Vector3.ONE * 3.4, 0.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(m, "albedo_color:a", 0.0, 0.75)
+	tw.tween_callback(ring.queue_free)
+
+func _set_preview_glow(stand: Node3D, glow_id: String) -> void:
+	if _preview_glow != null:
+		_preview_glow.queue_free()
+		_preview_glow = null
+	if stand == null:
+		return
+	_preview_glow = KartStyler.make_glow(glow_id)
+	if _preview_glow != null:
+		stand.add_child(_preview_glow)
 
 # ------------------------------------------------------------------ button juice
 ## Hover pop + click sounds for every button in the menu, including ones the

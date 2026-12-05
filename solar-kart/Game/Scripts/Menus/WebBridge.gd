@@ -6,18 +6,26 @@ extends RefCounted
 ## asks the page, and the page does the wallet work (see README security notes).
 ##
 ## Godot -> page:  window.parent.postMessage({source: "solar-kart", type, data}, "*")
-##   wallet_connect | wallet_disconnect | wallet_refresh | claim_rewards
+##   wallet_list | wallet_connect {wallet} | wallet_disconnect | wallet_refresh | claim_rewards
 ##   shop_purchase {item_id, price} | buy_sga | leaderboard_request {board}
 ##
 ## Page -> Godot:  iframe.contentWindow.postMessage(JSON.stringify(
 ##                   {source: "solar-kart-web", type, data}), "*")
-##   wallet_state {connected, address, sol, sol_usd, sga, earned, claimed, pending, activity, owned}
+##   wallet_list {wallets: [{id, name, action: connect|open_app|install, icon, install}], mobile}
+##   wallet_progress {stage, text}        (connecting / signing / verifying / opening_app)
+##   wallet_error {code, error, wallet?, url?}
+##   wallet_state {connected, address, wallet, wallet_name, network, sol, sol_usd, sga,
+##                 earned, claimed, pending, activity, owned}
+## The page is web/bridge.js in the repo.
 ##   shop_result {item_id, ok, error?}
 ##   claim_result {ok, amount, error?}
 ##   leaderboard {board, rows: [{name, points}], me: {position, name, points}}
 ##
-## Outside the browser every request is answered by a local simulation so the
-## menus can be tested in the editor.
+## Outside the browser, debug builds answer every request with a local
+## simulation so the menus can be tested in the editor. Release builds outside
+## the browser never fake a wallet, a balance or a purchase.
+
+const NO_WALLET_HERE := "OPEN SOLAR KART IN YOUR BROWSER OR TELEGRAM TO USE YOUR WALLET"
 
 static var _handlers := {}          # type -> Array[Callable]
 static var _rx: _Receiver = null
@@ -93,14 +101,24 @@ static func _later(seconds: float, type: String, data: Dictionary) -> void:
 static func _sim_state() -> Dictionary:
 	return {
 		"connected": PlayerData.wallet_connected, "address": PlayerData.wallet_address,
+		"wallet_name": "Phantom (editor test)" if PlayerData.wallet_connected else "", "network": "devnet",
 		"sol": PlayerData.sol_balance, "sol_usd": PlayerData.sol_usd, "sga": PlayerData.coins,
 		"earned": PlayerData.sga_earned, "claimed": PlayerData.sga_claimed, "pending": PlayerData.sga_pending,
 		"activity": PlayerData.activity,
 	}
 
 static func _simulate(type: String, data: Dictionary) -> void:
+	if not PlayerData.sandbox():
+		_no_wallet(type, data)
+		return
 	match type:
+		"wallet_list":
+			var ws: Array = []
+			for w in [["phantom", "Phantom"], ["solflare", "Solflare"], ["backpack", "Backpack"], ["okx", "OKX Wallet"], ["trust", "Trust Wallet"]]:
+				ws.append({"id": w[0], "name": w[1], "action": "connect", "icon": "", "install": ""})
+			_later(0.1, "wallet_list", {"wallets": ws, "mobile": false})
 		"wallet_connect":
+			_later(0.2, "wallet_progress", {"stage": "connecting", "text": "APPROVE THE CONNECTION (EDITOR TEST)"})
 			PlayerData.wallet_connected = true
 			PlayerData.wallet_address = "7F3kQm2vXbN8rTz4WcLpYh6Ds1Ae9a2Q"
 			PlayerData.sol_balance = 0.43
@@ -134,7 +152,7 @@ static func _simulate(type: String, data: Dictionary) -> void:
 			_later(1.0, "claim_result", {"ok": true, "amount": amount})
 			_later(1.0, "wallet_state", _sim_state())
 		"shop_purchase":
-			var price := int(data.get("price", 0))
+			var price := PlayerData.price_of(str(data.get("item_id", "")))   # catalog price, not the client's
 			if PlayerData.coins < price:
 				_later(0.4, "shop_result", {"item_id": data.get("item_id", ""), "ok": false, "error": "NOT ENOUGH SGA"})
 				return
@@ -143,3 +161,17 @@ static func _simulate(type: String, data: Dictionary) -> void:
 			_later(0.7, "shop_result", {"item_id": data.get("item_id", ""), "ok": true})
 		"leaderboard_request":
 			_later(0.15, "leaderboard", PlayerData.sample_board(str(data.get("board", "global"))))
+
+## Release build without a browser: nothing to sign with, so say so.
+static func _no_wallet(type: String, data: Dictionary) -> void:
+	match type:
+		"wallet_list":
+			_later(0.1, "wallet_list", {"wallets": [], "mobile": false, "error": NO_WALLET_HERE})
+		"wallet_connect", "wallet_disconnect", "wallet_refresh":
+			_later(0.1, "wallet_state", {"connected": false, "sga": 0})
+		"claim_rewards":
+			_later(0.2, "claim_result", {"ok": false, "error": NO_WALLET_HERE})
+		"shop_purchase":
+			_later(0.2, "shop_result", {"item_id": data.get("item_id", ""), "ok": false, "error": NO_WALLET_HERE})
+		"leaderboard_request":
+			_later(0.15, "leaderboard", {"board": str(data.get("board", "global")), "rows": [], "me": {}})
