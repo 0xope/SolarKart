@@ -8,7 +8,7 @@ export function json(res, status, data, cacheSeconds = 0) {
 
 /** Origins allowed to log in: ALLOWED_ORIGINS, or this site's own address. */
 export function allowedOrigins(req) {
-  const list = (process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const list = (process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim().replace(/\/+$/, '').toLowerCase()).filter(Boolean);
   if (list.length) return list;
   const host = req.headers['x-forwarded-host'] || req.headers.host || '';
   const proto = req.headers['x-forwarded-proto'] || (host.startsWith('localhost') ? 'http' : 'https');
