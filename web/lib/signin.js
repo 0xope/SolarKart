@@ -46,7 +46,7 @@ export function checkLogin({ address, message, signature }, allowedOrigins) {
   const lines = message.split('\n');
   if (lines[1] !== address) return { ok: false, error: 'Message is for another wallet' };
   const origin = field(lines, 'URI');
-  if (!origin || !allowedOrigins.includes(origin)) return { ok: false, error: 'Wrong site' };
+  if (!origin || !allowedOrigins.includes(origin.replace(/\/+$/, '').toLowerCase())) return { ok: false, error: 'Wrong site' };
   const nonce = field(lines, 'Nonce');
   if (!readToken(nonce, 'nonce')) return { ok: false, error: 'Sign-in expired, try again' };
   const sig = Buffer.from(signature, 'base64');

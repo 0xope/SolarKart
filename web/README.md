@@ -35,7 +35,7 @@ The login token is what the leaderboard and prizes will use to know who a player
      `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`
    - `SOLANA_RPC_URL`: `https://api.devnet.solana.com` for now (later a Helius mainnet URL)
    - `SGA_MINT_ADDRESS`: the SGA token mint (empty = SGA shows 0)
-   - `ALLOWED_ORIGINS`: `https://solarkart.vercel.app` (add your custom domain later)
+   - `ALLOWED_ORIGINS`: leave it EMPTY while testing. Later: your exact address, e.g. `https://solarkart-web.vercel.app` (add a custom domain with a comma)
 3. Export the game: Godot → Project → Export → **Web** → save as `web/game/index.html`. Commit + push. Vercel redeploys.
 
 ## Test before going live
