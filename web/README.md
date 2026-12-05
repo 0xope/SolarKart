@@ -1,0 +1,51 @@
+# Solar Kart – website (solarkart.vercel.app)
+
+Hosts the Godot game and does all the wallet work. **No packages to install.**
+
+```
+web/
+  index.html      page that shows the game full screen
+  bridge.js       wallet connect (5 wallets), sign-in, balances -> talks to the game
+  game/           put the Godot Web export here (index.html + its files)
+  api/nonce.js    GET  /api/nonce    one-off value for the sign-in message
+  api/login.js    POST /api/login    checks the wallet signature, returns a login token
+  api/balance.js  GET  /api/balance  SOL + SGA balance of a wallet
+  lib/            shared code (base58, tokens, signature check)
+  test/           npm test (runs in Node, no internet needed)
+```
+
+## How connecting works
+
+1. Player taps **CONNECT WALLET** in the game. The game shows the picker (Phantom, Solflare, Backpack, OKX, Trust).
+2. The page checks which wallets it can see:
+   - **Computer:** installed extensions show **DETECTED**. Others show **NOT INSTALLED** (opens the download page).
+   - **Phone browser:** every wallet shows **OPEN APP**. Tapping opens Solar Kart *inside* that wallet app, which then asks to connect.
+   - **Inside a wallet app:** that wallet shows **DETECTED**.
+3. The wallet asks to **connect**, then to **sign a free message** (no transaction, no fee).
+4. The server checks the signature and returns a login token (valid 7 days). Next visit: reconnects quietly, no new signature.
+5. The game shows the SOL and SGA balance.
+
+The login token is what the leaderboard and prizes will use to know who a player is.
+
+## Set up (one time)
+
+1. **Vercel account** → New Project → import the GitHub repo → **Root Directory: `web`** → Framework: **Other** → Deploy.
+2. In Vercel → Project → **Settings → Environment Variables**, add (see `.env.example`):
+   - `SESSION_SECRET`: make one with
+     `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`
+   - `SOLANA_RPC_URL`: `https://api.devnet.solana.com` for now (later a Helius mainnet URL)
+   - `SGA_MINT_ADDRESS`: the SGA token mint (empty = SGA shows 0)
+   - `ALLOWED_ORIGINS`: `https://solarkart.vercel.app` (add your custom domain later)
+3. Export the game: Godot → Project → Export → **Web** → save as `web/game/index.html`. Commit + push. Vercel redeploys.
+
+## Test before going live
+
+- `cd web && npm test` (checks signatures, tokens, the bridge, phone links).
+- **Computer:** Chrome with Phantom installed, set to **devnet**. Connect, sign, check the balance. Try "cancel" too.
+- **Phone:** open the site in Safari / Chrome → pick each wallet → the app should open the site → connect.
+- In each wallet's own browser, open the site directly → connect.
+
+## Notes
+
+- `vercel dev` can run it locally, but wallets need **https** to work on phones, so test phones on the deployed site.
+- Telegram uses its own wallet SDK. It can reuse `/api/login` later so both give the same login token.

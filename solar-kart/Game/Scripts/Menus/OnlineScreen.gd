@@ -22,11 +22,11 @@ const TRACK_SCREEN := "res://Game/Scripts/Menus/TrackScreen.gd"
 const MINIMAP := "res://Game/Scripts/Menus/TrackMinimap.gd"
 const RULES := [
 	["ico_kart", "SAME KART STATS FOR EVERYONE", "Your paint and trail are yours. Speed and handling are equal."],
-	["ico_trophy", "TOP 3 WIN FIXED SGA PRIZES", "Paid by the SGA treasury, never from other players' entries."],
+	["ico_trophy", "PRIZES ARE NOT LIVE YET", "Planned: fixed SGA prizes for the top 3, paid by the treasury."],
 	["ico_flag", "THE SERVER DECIDES THE RESULT", "Laps and finishing order are checked on the server."],
 	["ico_check", "LEAVE BEFORE THE START FOR FREE", "Quitting during the race earns nothing."],
 	["ico_friends", "TRACK AND LAPS BY VOTE", "Most votes wins. A tie goes to the pick of whoever joined first."],
-	["ico_globe", "PRIVATE ROOMS ARE FOR FUN", "Race friends with a room code. Prizes only come from public matches."],
+	["ico_globe", "PRIVATE ROOMS ARE FOR FUN", "Race friends with a room code. Private rooms never pay prizes."],
 ]
 
 enum State { IDLE, CONNECTING, LOBBY, STARTING }

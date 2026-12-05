@@ -1,0 +1,360 @@
+// Solar Kart web bridge: the game (Godot, in the iframe) asks, this page does the wallet work.
+// No dependencies. Wallets are found through the Wallet Standard (how Phantom, Solflare,
+// Backpack, OKX and Trust announce themselves to websites), with the older injected
+// providers as a fallback.
+//
+// Game -> page   {source: "solar-kart", type, data}
+//   wallet_list                      -> wallet_list {wallets: [{id, name, action, icon}], mobile}
+//   wallet_connect {wallet}          -> wallet_progress {stage, text} ... then wallet_state or wallet_error
+//   wallet_disconnect | wallet_refresh -> wallet_state
+// Page -> game   JSON string {source: "solar-kart-web", type, data}
+//
+// Phone browsers have no wallet extensions. There, picking a wallet opens this site inside
+// that wallet's app (its in-app browser), where the wallet is available and connect works.
+
+const GAME_SOURCE = 'solar-kart';
+const PAGE_SOURCE = 'solar-kart-web';
+const SESSION_KEY = 'solarkart.session.v1';
+const enc = encodeURIComponent;
+
+const WALLETS = [
+  { id: 'phantom', name: 'Phantom', match: /phantom/i,
+    install: 'https://phantom.com/download',
+    browse: (u) => `https://phantom.app/ul/browse/${enc(u)}?ref=${enc(location.origin)}`,
+    injected: () => window.phantom?.solana?.isPhantom ? window.phantom.solana : null },
+  { id: 'solflare', name: 'Solflare', match: /solflare/i,
+    install: 'https://solflare.com/download',
+    browse: (u) => `https://solflare.com/ul/v1/browse/${enc(u)}?ref=${enc(location.origin)}`,
+    injected: () => window.solflare?.isSolflare ? window.solflare : null },
+  { id: 'backpack', name: 'Backpack', match: /backpack/i,
+    install: 'https://backpack.app/downloads',
+    browse: (u) => `https://backpack.app/ul/browse/${enc(u)}?ref=${enc(location.origin)}`,
+    injected: () => window.backpack?.isBackpack ? window.backpack : null },
+  { id: 'okx', name: 'OKX Wallet', match: /okx/i,
+    install: 'https://web3.okx.com/download',
+    browse: (u) => `https://web3.okx.com/download?deeplink=${enc('okx://wallet/dapp/url?dappUrl=' + enc(u))}`,
+    injected: () => window.okxwallet?.solana || null },
+  { id: 'trust', name: 'Trust Wallet', match: /trust/i,
+    install: 'https://trustwallet.com/download',
+    browse: (u) => `https://link.trustwallet.com/open_url?coin_id=501&url=${enc(u)}`,
+    injected: () => window.trustwallet?.solana || null },
+];
+
+// ------------------------------------------------------------------ Wallet Standard registry
+const standardWallets = [];
+const registryApi = {
+  register(...wallets) {
+    for (const w of wallets) if (!standardWallets.includes(w)) standardWallets.push(w);
+    return () => {};
+  },
+};
+window.addEventListener('wallet-standard:register-wallet', (e) => {
+  try { e.detail(registryApi); } catch (_) { /* a broken wallet must not break the page */ }
+});
+window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: registryApi }));
+
+const isSolanaStandard = (w) =>
+  !!w?.features?.['standard:connect'] && !!w?.features?.['solana:signMessage'] &&
+  (w.chains || []).some((c) => String(c).startsWith('solana:'));
+
+// ------------------------------------------------------------------ one wrapper for both wallet kinds
+function adapterFor(def) {
+  const std = standardWallets.find((w) => def.match.test(w.name || '') && isSolanaStandard(w));
+  if (std) {
+    let account = null;
+    return {
+      kind: 'standard',
+      icon: typeof std.icon === 'string' ? std.icon : '',
+      async connect(silent) {
+        const r = await std.features['standard:connect'].connect(silent ? { silent: true } : undefined);
+        const accs = (r?.accounts?.length ? r.accounts : std.accounts) || [];
+        account = accs.find((a) => (a.chains || []).some((c) => String(c).startsWith('solana:'))) || accs[0] || null;
+        if (!account) throw new Error('NO_ACCOUNT');
+        return account.address;
+      },
+      async signMessage(bytes) {
+        const out = await std.features['solana:signMessage'].signMessage({ account, message: bytes });
+        const first = Array.isArray(out) ? out[0] : out;
+        return first.signature;
+      },
+      async disconnect() {
+        try { await std.features['standard:disconnect']?.disconnect(); } catch (_) {}
+      },
+      onChange(cb) {
+        try { return std.features['standard:events']?.on('change', (p) => { if (p.accounts) cb(p.accounts[0]?.address || null); }); }
+        catch (_) { return null; }
+      },
+    };
+  }
+  const p = def.injected();
+  if (p) {
+    return {
+      kind: 'injected',
+      icon: '',
+      async connect(silent) {
+        const r = await p.connect(silent ? { onlyIfTrusted: true } : undefined);
+        const pk = r?.publicKey || p.publicKey;
+        if (!pk) throw new Error('NO_ACCOUNT');
+        return pk.toString();
+      },
+      async signMessage(bytes) {
+        const r = await p.signMessage(bytes, 'utf8');
+        return r?.signature || r;
+      },
+      async disconnect() { try { await p.disconnect(); } catch (_) {} },
+      onChange(cb) {
+        try { p.on('accountChanged', (pk) => cb(pk ? pk.toString() : null)); } catch (_) {}
+        return null;
+      },
+    };
+  }
+  return null;
+}
+
+/** Wallets can register a moment after the page loads: wait a little for the one we need. */
+async function waitForAdapter(def, ms = 2500) {
+  const t0 = Date.now();
+  for (;;) {
+    const a = adapterFor(def);
+    if (a || Date.now() - t0 > ms) return a;
+    await new Promise((r) => setTimeout(r, 150));
+  }
+}
+
+// ------------------------------------------------------------------ helpers
+const isMobile = () =>
+  /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+const anyWalletPresent = () => WALLETS.some((d) => adapterFor(d));
+
+function loadSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    if (s && s.token && s.address && s.wallet && s.expiresAt > Date.now() / 1000 + 60) return s;
+  } catch (_) {}
+  return null;
+}
+function saveSession(s) { try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (_) {} }
+function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (_) {} }
+
+function bytesToBase64(bytes) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s);
+}
+
+function errorText(e) {
+  const m = String(e?.message || e || '');
+  if (e?.code === 4001 || /reject|denied|cancel|declin/i.test(m)) return 'YOU CANCELLED IN THE WALLET';
+  if (m === 'NO_ACCOUNT') return 'NO SOLANA ACCOUNT IN THIS WALLET';
+  if (/fetch|network|Failed/i.test(m)) return 'NO CONNECTION. CHECK YOUR INTERNET';
+  return m ? m.toUpperCase().slice(0, 90) : 'COULD NOT CONNECT';
+}
+
+// ------------------------------------------------------------------ talking to the game
+const iframe = document.getElementById('game');
+let gameReady = false;
+
+function send(type, data = {}) {
+  if (!iframe?.contentWindow) return;
+  iframe.contentWindow.postMessage(JSON.stringify({ source: PAGE_SOURCE, type, data }), location.origin);
+}
+
+// ------------------------------------------------------------------ wallet state
+const state = { adapter: null, def: null, address: '', token: '', sol: 0, sga: 0, network: '' };
+let busy = false;
+let lastBalanceAt = 0;
+
+function walletState() {
+  const on = !!(state.adapter && state.address && state.token);
+  return {
+    connected: on,
+    address: on ? state.address : '',
+    wallet: on ? state.def.id : '',
+    wallet_name: on ? state.def.name : '',
+    network: state.network,
+    sol: on ? state.sol : 0,
+    sol_usd: 0,
+    sga: on ? Math.floor(state.sga) : 0,
+    // Earnings / claims arrive with the leaderboard + prizes step.
+    earned: 0, claimed: 0, pending: 0, activity: [],
+  };
+}
+
+async function refreshBalances(force = false) {
+  if (!state.address) return;
+  if (!force && Date.now() - lastBalanceAt < 5000) return;
+  lastBalanceAt = Date.now();
+  try {
+    const r = await fetch(`/api/balance?address=${enc(state.address)}`);
+    if (r.ok) {
+      const d = await r.json();
+      state.sol = Number(d.sol) || 0;
+      state.sga = Number(d.sga) || 0;
+      state.network = d.network || '';
+    }
+  } catch (_) { /* keep the last numbers */ }
+}
+
+async function pushState(withBalances = true) {
+  if (withBalances) await refreshBalances();
+  send('wallet_state', walletState());
+}
+
+function forget() {
+  state.adapter = null; state.def = null; state.address = ''; state.token = '';
+  state.sol = 0; state.sga = 0;
+  clearSession();
+}
+
+function watchAccount(adapter) {
+  adapter.onChange((addr) => {
+    if (state.adapter !== adapter) return;
+    if (addr !== state.address) {          // switched or locked: sign in again with the new account
+      forget();
+      send('wallet_error', { code: 'account_changed', error: 'WALLET ACCOUNT CHANGED. CONNECT AGAIN' });
+      send('wallet_state', walletState());
+    }
+  });
+}
+
+async function signIn(adapter, address) {
+  send('wallet_progress', { stage: 'signing', text: 'APPROVE THE SIGN-IN IN YOUR WALLET (FREE, NO TRANSACTION)' });
+  const n = await fetch('/api/nonce').then((r) => r.ok ? r.json() : Promise.reject(new Error('SERVER NOT READY')));
+  const message = [
+    `${location.host} wants you to sign in with your Solana account:`,
+    address,
+    '',
+    'Sign in to Solar Kart. This is free and does not send a transaction.',
+    '',
+    `URI: ${location.origin}`,
+    'Version: 1',
+    `Nonce: ${n.nonce}`,
+    `Issued At: ${n.issuedAt}`,
+  ].join('\n');
+  const sig = await adapter.signMessage(new TextEncoder().encode(message));
+  send('wallet_progress', { stage: 'verifying', text: 'CHECKING YOUR SIGNATURE…' });
+  const r = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ address, message, signature: bytesToBase64(sig) }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'SIGN-IN FAILED');
+  return d;
+}
+
+async function connect(walletId) {
+  const def = WALLETS.find((w) => w.id === walletId);
+  if (!def) return send('wallet_error', { code: 'unknown', error: 'UNKNOWN WALLET' });
+  if (busy) return;
+  busy = true;
+  try {
+    const adapter = await waitForAdapter(def, 600);
+    if (!adapter) {
+      if (isMobile() && !anyWalletPresent()) {
+        // Phone browser: open this site inside the wallet app, then connect there.
+        send('wallet_progress', { stage: 'opening_app', text: `OPENING ${def.name.toUpperCase()}…` });
+        const url = new URL(location.href);
+        url.searchParams.set('connect', def.id);
+        setTimeout(() => { location.href = def.browse(url.toString()); }, 300);
+        return;
+      }
+      return send('wallet_error', {
+        code: 'not_installed', wallet: def.id, url: def.install,
+        error: isMobile() ? `${def.name.toUpperCase()} IS NOT AVAILABLE IN THIS APP` : `${def.name.toUpperCase()} IS NOT INSTALLED`,
+      });
+    }
+    send('wallet_progress', { stage: 'connecting', text: `APPROVE THE CONNECTION IN ${def.name.toUpperCase()}` });
+    const address = await adapter.connect(false);
+    const saved = loadSession();
+    let token, expiresAt;
+    if (saved && saved.address === address) {
+      ({ token, expiresAt } = saved);
+    } else {
+      ({ token, expiresAt } = await signIn(adapter, address));
+    }
+    state.adapter = adapter; state.def = def; state.address = address; state.token = token;
+    saveSession({ wallet: def.id, address, token, expiresAt });
+    watchAccount(adapter);
+    await pushState(true);
+  } catch (e) {
+    try { await (await waitForAdapter(def, 0))?.disconnect(); } catch (_) {}
+    if (!state.token) forget();
+    send('wallet_error', { code: 'failed', wallet: def.id, error: errorText(e) });
+    send('wallet_state', walletState());
+  } finally {
+    busy = false;
+  }
+}
+
+/** Back on the site with a saved login: reconnect quietly (no wallet pop-up). */
+async function restore() {
+  const s = loadSession();
+  if (!s) return;
+  const def = WALLETS.find((w) => w.id === s.wallet);
+  const adapter = def && await waitForAdapter(def);
+  if (!adapter) return;
+  try {
+    const address = await adapter.connect(true);
+    if (address !== s.address) { clearSession(); return; }
+    state.adapter = adapter; state.def = def; state.address = address; state.token = s.token;
+    watchAccount(adapter);
+  } catch (_) { /* the wallet wants a click first: the player taps CONNECT again */ }
+}
+
+async function disconnect() {
+  const a = state.adapter;
+  forget();
+  if (a) await a.disconnect();
+  send('wallet_state', walletState());
+}
+
+function walletList() {
+  const mobile = isMobile();
+  const inWalletApp = anyWalletPresent();
+  const wallets = WALLETS.map((d) => {
+    const a = adapterFor(d);
+    let action = 'install';
+    if (a) action = 'connect';
+    else if (mobile && !inWalletApp) action = 'open_app';
+    return { id: d.id, name: d.name, action, icon: a?.icon || '', install: d.install };
+  });
+  send('wallet_list', { wallets, mobile });
+}
+
+// ------------------------------------------------------------------ messages from the game
+const restored = restore();
+const params = new URL(location.href).searchParams;
+let pendingConnect = params.get('connect');
+if (pendingConnect) {
+  const clean = new URL(location.href);
+  clean.searchParams.delete('connect');
+  history.replaceState(null, '', clean.toString());
+}
+
+window.addEventListener('message', async (ev) => {
+  if (ev.source !== iframe?.contentWindow || ev.origin !== location.origin) return;
+  const msg = ev.data;
+  if (!msg || msg.source !== GAME_SOURCE || typeof msg.type !== 'string') return;
+  const data = (msg.data && typeof msg.data === 'object') ? msg.data : {};
+  if (!gameReady) {
+    gameReady = true;
+    await restored;
+    if (pendingConnect && !state.token) {            // arrived from a wallet app's "open in browser"
+      const id = pendingConnect;
+      pendingConnect = null;
+      setTimeout(() => connect(id), 400);
+    }
+  }
+  switch (msg.type) {
+    case 'wallet_list': return walletList();
+    case 'wallet_connect': return connect(String(data.wallet || ''));
+    case 'wallet_disconnect': return disconnect();
+    case 'wallet_refresh': return pushState(true);
+    default: return undefined;   // shop, claims, leaderboard: next steps
+  }
+});
+
+window.addEventListener('focus', () => { if (state.address) pushState(true); });

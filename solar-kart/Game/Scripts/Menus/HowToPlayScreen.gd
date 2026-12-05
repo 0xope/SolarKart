@@ -16,7 +16,7 @@ const TIPS := [
 	["ico_coin", "COLLECT SOLAR COINS", "Grab coins and nitro cells along the racing line."],
 	["ico_flag", "STAY ON TRACK", "Checkpoints make sure every lap counts. No shortcuts!"],
 	["ico_cone", "AVOID OBSTACLES", "Cones, crates and barriers kill your speed."],
-	["ico_sga", "ENTER TO WIN", "Online matches have a fixed entry fee. Finish top 3 to win a fixed SGA prize from the treasury."],
+	["ico_flag", "RACE ONLINE", "Test season: online matches have no entry fee and no prizes yet."],
 ]
 
 var _platform := "desktop"

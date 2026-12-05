@@ -39,6 +39,7 @@ func _select(board: String) -> void:
 		b.theme_type_variation = &"GoldButton" if TABS[i] == board else &"TabButton"
 		b.add_theme_font_size_override("font_size", 32)
 	%PointsHeader.text = "WEEK POINTS" if board == "weekly" else "TOTAL POINTS"
+	_on_board({"board": board})          # empty state until real rows arrive
 	WebBridge.request("leaderboard_request", {"board": board})
 
 func _on_board(data: Dictionary) -> void:
@@ -52,6 +53,12 @@ func _on_board(data: Dictionary) -> void:
 		%Rows.add_child(row)
 		UIKit.pop_in(row, 0.03 * mini(i, 12))
 	%Scroll.scroll_vertical = 0
+	%TopRankIcon.visible = not rows.is_empty()
+	%TopRank.visible = not rows.is_empty()
+	if rows.is_empty():
+		%Rows.add_child(UIKit.colored("NO RANKINGS YET", 28, UIKit.DIM, HORIZONTAL_ALIGNMENT_CENTER))
+		%TopName.text = "-"
+		%TopPoints.text = "-"
 	if rows.size() > 0:
 		var top: Dictionary = rows[0]
 		var rank := PlayerData.rank_for_points(int(top["points"]), weekly)

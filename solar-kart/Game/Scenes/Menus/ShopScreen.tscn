@@ -126,7 +126,7 @@ mouse_filter = 2
 [node name="CoinValue" type="Label" parent="Currencies/Coins/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "1,250"
+text = "0"
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -153,7 +153,7 @@ mouse_filter = 2
 [node name="GemValue" type="Label" parent="Currencies/Gems/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "50"
+text = "0"
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -290,7 +290,7 @@ vertical_alignment = 1
 
 [node name="Sub" type="Label" parent="Promo/Row/Text"]
 layout_mode = 2
-text = "Win online matches or top up your wallet to unlock exclusive style."
+text = "Top up your wallet to unlock exclusive style."
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 22
 vertical_alignment = 1

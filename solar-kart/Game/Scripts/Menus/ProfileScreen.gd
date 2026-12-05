@@ -31,11 +31,12 @@ func _fill() -> void:
 	var lo := PlayerData.equipped
 	var kart := PlayerData.kart_info(str(lo.get("kart", "red_fury")))
 	var skin := PlayerData.item(str(lo.get("skin", "")))
-	%LoadoutArt.texture = UIKit.tex(skin["art"] if not skin.is_empty() else kart["art"])
+	%LoadoutArt.texture = UIKit.tex(PlayerData.loadout_art(lo))
 	UIKit.clear(%List)
 	_loadout_line("ico_kart", kart["name"])
 	_loadout_line("ico_palette", skin.get("name", "STOCK PAINT"))
 	_loadout_line("ico_rainbow", PlayerData.item(str(lo.get("trail", ""))).get("name", "NO TRAIL"))
+	_loadout_line("ico_glow", PlayerData.item(str(lo.get("glow", ""))).get("name", "NO GLOW"))
 	_loadout_line("ico_horn", PlayerData.item(str(lo.get("horn", "horn_classic"))).get("name", "CLASSIC"))
 
 	# stats

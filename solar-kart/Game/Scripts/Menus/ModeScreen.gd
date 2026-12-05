@@ -24,8 +24,8 @@ func _enable_competitive() -> void:
 	var row := card.get_node_or_null("Row") as CanvasItem
 	if row != null:
 		row.modulate = Color.WHITE
-	_set_text(card, "Row/Text/Desc", "Race up to 5 real players online.\nTop 3 win fixed SGA prizes.")
-	_set_text(card, "Row/Text/Feature0/Text", "Fixed SGA prizes")
+	_set_text(card, "Row/Text/Desc", "Race up to 5 real players online.\nTest season: no prizes yet.")
+	_set_text(card, "Row/Text/Feature0/Text", "No prizes yet")
 	_set_text(card, "Row/Text/Feature1/Text", "Real players only")
 	_set_text(card, "Row/Text/Feature2/Text", "Same kart stats")
 

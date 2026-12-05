@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://Game/Scenes/Menus/MenuBackdrop.tscn" id="2"]
 [ext_resource type="Script" uid="uid://br3cgxdec2ptf" path="res://Game/Scripts/ArcadeAudio.gd" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Scenes/Menus/TitleScreen.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://Game/Scenes/Menus/ModeScreen.tscn" id="5"]
+[ext_resource type="PackedScene" uid="uid://b3xlq3025ma6a" path="res://Game/Scenes/Menus/ModeScreen.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://Game/Scenes/Menus/TrackScreen.tscn" id="6"]
 [ext_resource type="Theme" uid="uid://ccgc6csliuk0" path="res://Game/UI/SolarKartTheme.tres" id="7"]
 [ext_resource type="PackedScene" path="res://Game/Scenes/Menus/LeaderboardScreen.tscn" id="20"]
@@ -42,6 +42,7 @@ layout_mode = 1
 [node name="Mode" parent="UI/Root" unique_id=1793624595 instance=ExtResource("5")]
 visible = false
 layout_mode = 1
+COMPETITIVE_ENABLED = true
 
 [node name="Track" parent="UI/Root" unique_id=280108871 instance=ExtResource("6")]
 visible = false
@@ -71,7 +72,7 @@ layout_mode = 1
 visible = false
 layout_mode = 1
 
-[node name="Profile" parent="UI/Root" instance=ExtResource("26")]
+[node name="Profile" parent="UI/Root" unique_id=1641561390 instance=ExtResource("26")]
 visible = false
 layout_mode = 1
 
