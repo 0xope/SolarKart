@@ -118,7 +118,12 @@ const SAVE_VERSION := 2
 
 static var _loaded := false
 
-static var player_name := "RACER"
+const DEFAULT_NAME := "RACER"
+const NAME_MIN := 3
+const NAME_MAX := 16
+
+static var player_name := DEFAULT_NAME
+static var onboarded := false     # first-visit name + wallet flow done (OnboardingScreen)
 static var coins := 0             # SGA held in the connected wallet (from the host page)
 
 static var owned := {"horn_classic": true}
@@ -178,7 +183,8 @@ static func ensure_loaded() -> void:
 	race_coins = int(cfg.get_value("wallet", "race_coins", race_coins))
 	player_name = str(cfg.get_value("profile", "name", player_name))
 	if player_name == "PLAYER123":      # old placeholder default
-		player_name = "RACER"
+		player_name = DEFAULT_NAME
+	onboarded = bool(cfg.get_value("profile", "onboarded", false))
 	owned = cfg.get_value("items", "owned", owned)
 	equipped = cfg.get_value("items", "equipped", equipped)
 	upgrades = cfg.get_value("garage", "upgrades", upgrades)
@@ -219,6 +225,7 @@ static func _sanitize_loadout() -> void:
 static func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("profile", "name", player_name)
+	cfg.set_value("profile", "onboarded", onboarded)
 	cfg.set_value("items", "owned", owned)
 	cfg.set_value("items", "equipped", equipped)
 	cfg.set_value("garage", "upgrades", upgrades)
@@ -230,6 +237,33 @@ static func save() -> void:
 	if sandbox() and not data_is_live:
 		cfg.set_value("preview", "coins", coins)
 	cfg.save(SAVE_PATH)
+
+# ------------------------------------------------------------------ profile
+## First web visit (and when run from the editor, for testing): ask for a name,
+## offer the wallet. Desktop / Android exports skip it.
+static func needs_onboarding() -> bool:
+	ensure_loaded()
+	return not onboarded and (WebBridge.is_web() or OS.has_feature("editor"))
+
+## "" when the name is OK, else a short reason to show the player.
+static func name_error(n: String) -> String:
+	if n.length() < NAME_MIN:
+		return "At least %d characters." % NAME_MIN
+	if n.length() > NAME_MAX:
+		return "%d characters max." % NAME_MAX
+	var re := RegEx.create_from_string("^[A-Za-z0-9_]+$")
+	if re.search(n) == null:
+		return "Only letters, numbers and _ please."
+	return ""
+
+static func has_custom_name() -> bool:
+	return player_name != DEFAULT_NAME and name_error(player_name) == ""
+
+static func set_player_name(n: String) -> void:
+	player_name = n
+	save()
+	# Lets the host page store it with the account (and check it is unique, later).
+	WebBridge.request("profile_update", {"name": n})
 
 # ------------------------------------------------------------------ catalog
 static func item(id: String) -> Dictionary:

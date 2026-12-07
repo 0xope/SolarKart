@@ -36,6 +36,7 @@ var _turntable: Node3D
 var _ring_mat: StandardMaterial3D
 var _preview_trail: CPUParticles3D
 var _pad: PadNav
+var _overlay: Control = null   # OnboardingScreen or WalletGate, above every screen
 
 func _ready() -> void:
 	Engine.time_scale = 1.0
@@ -77,6 +78,8 @@ func _ready() -> void:
 	if GameSession.menu_start != "":
 		call_deferred("show_screen", GameSession.menu_start)   # e.g. back to the online lobby after a match
 		GameSession.menu_start = ""
+	if PlayerData.needs_onboarding():
+		_open_overlay(OnboardingScreen.new())
 	_fade.color.a = 1.0
 	create_tween().tween_property(_fade, "color:a", 0.0, 0.6)
 
@@ -88,6 +91,10 @@ func _process(_delta: float) -> void:
 
 func show_screen(key: String) -> void:
 	if _busy or key == _current or not _screens.has(key):
+		return
+	# Competitive (entry fee + SGA prizes) always needs a wallet: ask first.
+	if key == "online" and not PlayerData.wallet_connected:
+		_open_wallet_gate()
 		return
 	_busy = true
 	var old: Control = _screens[_current]
@@ -145,6 +152,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	_on_click()   # back has a sound too
+	if is_instance_valid(_overlay):
+		_overlay.call("on_back")
+		return
 	var s: Control = _screens[_current]
 	if s.has_method("on_back"):
 		s.on_back()
@@ -153,11 +163,51 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _current != "title":
 		show_screen("title")
 
+# ------------------------------------------------------------------ onboarding / wallet gate
+## Full-screen layer over the menu, under the toast and the fade.
+func _open_overlay(o: Control) -> void:
+	if is_instance_valid(_overlay):
+		_overlay.queue_free()
+	_overlay = o
+	$UI/Root.add_child(o)
+	$UI/Root.move_child(o, _toast.get_index())
+	if o.has_signal("finished"):
+		o.connect("finished", _on_onboarding_finished)
+
+func _on_onboarding_finished() -> void:
+	_overlay = null
+	var title: Control = _screens["title"]
+	if title.has_method("on_enter"):
+		title.on_enter()   # shows the new name + wallet state
+	show_toast("WELCOME, %s!" % PlayerData.player_name.to_upper())
+
+func _open_wallet_gate() -> void:
+	var g := WalletGate.new()
+	g.continue_competitive.connect(_on_gate_continue)
+	g.play_free.connect(_on_gate_free)
+	g.closed.connect(_on_gate_closed)
+	_open_overlay(g)
+
+func _on_gate_continue() -> void:
+	_overlay = null
+	GameSession.mode = "competitive"
+	show_screen("online")
+
+func _on_gate_free() -> void:
+	_overlay = null
+	GameSession.mode = "free"
+	show_screen("track")
+
+func _on_gate_closed() -> void:
+	_overlay = null
+
 # ------------------------------------------------------------------ gamepad
 ## What the pad can reach right now: the open modal, else the current screen.
 func _pad_scope() -> Control:
 	if _busy:
 		return null
+	if is_instance_valid(_overlay):
+		return _overlay
 	var s: Control = _screens[_current]
 	var m: Variant = s.get("_modal")
 	if is_instance_valid(m) and m is Control:
@@ -165,6 +215,8 @@ func _pad_scope() -> Control:
 	return s
 
 func _pad_tabs_allowed() -> bool:
+	if is_instance_valid(_overlay):
+		return false
 	var s: Control = _screens[_current]
 	return not is_instance_valid(s.get("_modal"))
 

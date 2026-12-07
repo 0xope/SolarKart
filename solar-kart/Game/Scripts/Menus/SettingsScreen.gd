@@ -170,8 +170,7 @@ func _commit_name() -> void:
 		return
 	%NameEdit.text = clean
 	if clean != PlayerData.player_name:
-		PlayerData.player_name = clean
-		PlayerData.save()
+		PlayerData.set_player_name(clean.left(PlayerData.NAME_MAX))
 		_changed()
 		toast.emit("RACER NAME SAVED")
 
