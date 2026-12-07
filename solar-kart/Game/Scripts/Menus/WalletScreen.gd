@@ -77,7 +77,8 @@ func _wallet_row(id: String, title: String) -> Control:
 	p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	p.set_meta("pad_focus", true)       # PadNav: rows can be picked with a gamepad
 	var r := UIKit.hbox(16)
-	var ic := UIKit.icon("ico_wallet", 52)
+	# Bundled logo (Game/UI/Pixel/wallet_<id>.png); generic wallet icon if it is missing.
+	var ic := UIKit.icon("wallet_" + id if UIKit.tex("wallet_" + id) != null else "ico_wallet", 52)
 	r.add_child(ic)
 	var nm := UIKit.label(title, 30)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -158,7 +159,8 @@ func _on_list(d: Dictionary) -> void:
 			_:
 				st.text = "NOT INSTALLED"
 				st.add_theme_color_override("font_color", UIKit.DIM)
-		var tex := _icon_from_data_uri(str(w.get("icon", "")))
+		# The page's icon only fills in when we have no bundled logo for this wallet.
+		var tex: Texture2D = null if UIKit.tex("wallet_" + id) != null else _icon_from_data_uri(str(w.get("icon", "")))
 		if tex != null:
 			(_rows[id]["icon"] as TextureRect).texture = tex
 
