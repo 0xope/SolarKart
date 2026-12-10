@@ -167,7 +167,9 @@ let busy = false;
 let lastBalanceAt = 0;
 
 function walletState() {
-  const on = !!(state.adapter && state.address && state.token);
+  // Signed in = a valid signed session. The wallet extension itself only has to be
+  // reattached when something needs a new signature (see ensureWallet).
+  const on = !!(state.def && state.address && state.token);
   return {
     connected: on,
     address: on ? state.address : '',
@@ -289,20 +291,50 @@ async function connect(walletId) {
   }
 }
 
-/** Back on the site with a saved login: reconnect quietly (no wallet pop-up). */
-async function restore() {
+/** Back on the site with a saved login: the player stays signed in after a refresh.
+ *  The saved session (signed once, valid 7 days) is the login, so it is restored at once,
+ *  even when the wallet will not reconnect without a click (many will not, silently).
+ *  The wallet itself is reattached quietly in the background when it allows it. */
+function restore() {
   const s = loadSession();
   if (!s) return;
   const def = WALLETS.find((w) => w.id === s.wallet);
-  const adapter = def && await waitForAdapter(def);
-  if (!adapter) return;
+  if (!def) { clearSession(); return; }
+  state.def = def; state.address = s.address; state.token = s.token;
+  reattach(def, s.address);          // no await: do not hold the first answer to the game
+}
+
+async function reattach(def, expected) {
+  const adapter = await waitForAdapter(def);
+  if (!adapter || state.address !== expected || state.adapter) return;
   try {
     const address = await adapter.connect(true);
-    if (address !== s.address) { clearSession(); return; }
-    state.adapter = adapter; state.def = def; state.address = address; state.token = s.token;
+    if (state.address !== expected) return;           // signed out / switched meanwhile
+    if (address !== expected) {                        // the wallet is on another account now
+      forget();
+      send('wallet_error', { code: 'account_changed', error: 'WALLET ACCOUNT CHANGED. CONNECT AGAIN' });
+      send('wallet_state', walletState());
+      return;
+    }
+    state.adapter = adapter;
     watchAccount(adapter);
-  } catch (_) { /* the wallet wants a click first: the player taps CONNECT again */ }
+  } catch (_) { /* fine: ensureWallet() asks for the click when a signature is needed */ }
 }
+
+/** For anything that needs a new signature or payment (shop, claims, entry fees):
+ *  make sure the wallet is attached, asking for the click only now. */
+async function ensureWallet() {
+  if (state.adapter) return state.adapter;
+  if (!state.def || !state.address) throw new Error('CONNECT YOUR WALLET FIRST');
+  const adapter = await waitForAdapter(state.def, 1500);
+  if (!adapter) throw new Error(`${state.def.name.toUpperCase()} IS NOT AVAILABLE HERE`);
+  const address = await adapter.connect(false);
+  if (address !== state.address) throw new Error('WALLET ACCOUNT CHANGED. CONNECT AGAIN');
+  state.adapter = adapter;
+  watchAccount(adapter);
+  return adapter;
+}
+window.solarKartEnsureWallet = ensureWallet;   // for the shop / claims step
 
 async function disconnect() {
   const a = state.adapter;
@@ -325,7 +357,7 @@ function walletList() {
 }
 
 // ------------------------------------------------------------------ messages from the game
-const restored = restore();
+restore();
 const params = new URL(location.href).searchParams;
 let pendingConnect = params.get('connect');
 if (pendingConnect) {
@@ -341,7 +373,6 @@ window.addEventListener('message', async (ev) => {
   const data = (msg.data && typeof msg.data === 'object') ? msg.data : {};
   if (!gameReady) {
     gameReady = true;
-    await restored;
     if (pendingConnect && !state.token) {            // arrived from a wallet app's "open in browser"
       const id = pendingConnect;
       pendingConnect = null;

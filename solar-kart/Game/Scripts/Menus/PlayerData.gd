@@ -109,6 +109,9 @@ const UPGRADE_SGA := [150, 300, 500, 750, 1100]      # SGA price of level 1..5 (
 ## Coins: earned by racing, spent on anything (items and upgrades).
 ## An item's coin price is its SGA price x COIN_RATE unless it sets "coin_price".
 const COIN_RATE := 2
+## Every item and upgrade that is not free costs exactly this many coins.
+## Set to 0 to go back to the normal prices (SGA price x COIN_RATE, UPGRADE_COINS).
+const FLAT_COIN_PRICE := 1
 const FINISH_COINS := [50, 30, 20]   # bonus for 1st / 2nd / 3rd
 const FINISH_COINS_OTHER := 10
 
@@ -120,7 +123,7 @@ static var _loaded := false
 
 const DEFAULT_NAME := "RACER"
 const NAME_MIN := 3
-const NAME_MAX := 16
+const NAME_MAX := 12   # = NetProto.MAX_NAME: the race server cuts longer names
 
 static var player_name := DEFAULT_NAME
 static var onboarded := false     # first-visit name + wallet flow done (OnboardingScreen)
@@ -362,6 +365,12 @@ static func price_of(id: String) -> int:
 
 ## Coin price of an item or an upgrade level.
 static func coin_price(id: String) -> int:
+	var normal := _normal_coin_price(id)
+	if FLAT_COIN_PRICE > 0 and normal > 0:
+		return FLAT_COIN_PRICE
+	return normal
+
+static func _normal_coin_price(id: String) -> int:
 	if is_upgrade_id(id):
 		var u := parse_upgrade(id)
 		return int(UPGRADE_COINS[int(u["level"]) - 1]) if not u.is_empty() else 0
