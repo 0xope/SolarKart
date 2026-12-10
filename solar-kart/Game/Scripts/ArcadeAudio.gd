@@ -238,7 +238,23 @@ func _layer_weight(f: float, i: int) -> float:
 
 # ------------------------------------------------------------ synthesis
 
+## Synthesising every sound sample-by-sample takes a noticeable moment on
+## phones / in the browser, and it used to happen on EVERY race load.
+## Now it runs once per session; later races reuse the finished sounds.
+static var _sound_cache := {}
+
 func _generate_all_sounds() -> void:
+	if not _sound_cache.is_empty():
+		for k in _sound_cache:
+			set(k, _sound_cache[k])
+		return
+	_synthesise_all()
+	for prop in get_property_list():
+		var n := String(prop["name"])
+		if n.begins_with("snd_"):
+			_sound_cache[n] = get(n)
+
+func _synthesise_all() -> void:
 	snd_countdown_beep = _make_tone(440.0, 0.18, 0.01, 0.12)
 	snd_countdown_go = _make_chord([523.25, 659.25, 783.99, 1046.5], 0.45)
 	snd_coin = _make_arpeggio([987.77, 1318.51, 1760.0], 0.22)

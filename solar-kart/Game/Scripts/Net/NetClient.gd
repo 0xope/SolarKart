@@ -89,6 +89,7 @@ func join(url: String, player_name: String, ticket := "", room := "", create := 
 	if err != OK:
 		_ws = null
 		return err
+	_no_delay(_ws)
 	_opened = false
 	_age = 0.0
 	_ping_acc = NetProto.PING_EVERY - 0.5   # measure ping right after joining
@@ -133,15 +134,21 @@ func send_ready(on: bool) -> void:
 	if is_open():
 		_ws.send_text(NetProto.encode({"t": "ready", "on": on}))
 
-func send_state(pos: Vector3, yaw: float, speed: float) -> void:
+## sim_t: the sender's own simulation clock (seconds) for this sample. Other
+## players replay our kart on THIS clock, so uneven network / server timing
+## never shows up as stutter on their screen.
+func send_state(pos: Vector3, yaw: float, speed: float, sim_t := -1.0) -> void:
 	if not is_open():
 		return
-	_ws.send_text(NetProto.encode({
+	var d := {
 		"t": "s",
 		"p": [snappedf(pos.x, 0.01), snappedf(pos.y, 0.01), snappedf(pos.z, 0.01)],
 		"y": snappedf(yaw, 0.001),
 		"v": snappedf(speed, 0.1),
-	}))
+	}
+	if sim_t >= 0.0:
+		d["c"] = snappedf(sim_t, 0.001)
+	_ws.send_text(NetProto.encode(d))
 
 func _process(delta: float) -> void:
 	if _retry_in >= 0.0:
@@ -152,6 +159,8 @@ func _process(delta: float) -> void:
 			if _ws.connect_to_url(_url) != OK:
 				_ws = null
 				_give_up()
+			else:
+				_no_delay(_ws)
 		return
 	if _ws == null:
 		return
@@ -188,6 +197,12 @@ func _process(delta: float) -> void:
 				_retry_in = 3.0            # a sleeping free server answers after ~1 min
 				return
 			closed.emit("Connection lost." if was_open else "Could not reach the server.")
+
+## Send small packets right away instead of letting TCP bundle them (Nagle's
+## algorithm adds up to ~40-200 ms on some systems). Browsers do this themselves.
+static func _no_delay(ws: WebSocketPeer) -> void:
+	if ws != null and not OS.has_feature("web"):
+		ws.set_no_delay(true)
 
 func _give_up() -> void:
 	_ws = null

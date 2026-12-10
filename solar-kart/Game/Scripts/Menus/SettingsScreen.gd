@@ -28,6 +28,7 @@ func _build() -> void:
 		%WalletStatus.add_theme_color_override("font_color", UIKit.DIM)
 
 	UIKit.clear(%AudioRows)
+	_add(%AudioRows, "ico_speaker", "MUTE ALL", "All sounds and music off", _toggle(GameSettings.mute_all, "mute_all"))
 	_add(%AudioRows, "ico_speaker", "MASTER VOLUME", "Everything you hear", _slider(GameSettings.master_volume))
 	_add(%AudioRows, "ico_music", "MENU SOUNDS", "Clicks and hover blips", _toggle(GameSettings.menu_sounds, "menu_sounds"))
 
@@ -119,6 +120,7 @@ func _on_segment(row: HBoxContainer, index: int, key: String) -> void:
 func _apply_setting(value: Variant, key: String) -> void:
 	match key:
 		"menu_sounds": GameSettings.menu_sounds = bool(value)
+		"mute_all": GameSettings.mute_all = bool(value)
 		"pixel_filter": GameSettings.pixel_filter = bool(value)
 		"fullscreen": GameSettings.fullscreen = bool(value)
 		"vsync": GameSettings.vsync = bool(value)

@@ -1,47 +1,39 @@
 class_name RemoteKart
 extends Node3D
 
-## Another player's kart: a smooth replay of what the server sends.
-## Snapshot interpolation: we draw every remote kart a fixed 0.12 s in the
-## past, between two real server samples, so movement stays smooth even when
-## packets arrive unevenly. Only extrapolate briefly if packets stop.
+## Another player's kart: a smooth replay of what that player drove.
+##
+## Snapshot interpolation on the SENDER's clock: every sample carries the time
+## it was taken on the other player's machine (forwarded by the server), so the
+## kart is replayed exactly as it was driven, even if the network or the server
+## bunches packets together. We draw it a short, ADAPTIVE delay in the past:
+## a clean connection gets ~0.1 s, a jittery one (Wi-Fi, mobile data, a busy
+## PC) automatically gets more buffer instead of stuttering.
+## Between samples the path is a smooth curve (Hermite), not straight lines.
 ## No physics body: your own kart pushes itself away from it (soft contact),
 ## and the other player's game does the same on their side.
 
 const MODEL := "res://Game/Assets/kart/Cars/SandHopper/SandHopper_godot_-z.glb"
 const TAG_COLORS := [Color("ffd23f"), Color("3fd0ff"), Color("ff6b6b"), Color("7dff7a"), Color("d27bff"), Color("ffa63f")]
-const DELAY := 0.12                # seconds behind the newest server time
+const MIN_DELAY := 0.085           # seconds behind the newest sample (clean connection)
+const MAX_DELAY := 0.35            # cap for very jittery connections
 const MAX_EXTRAPOLATE := 0.25
 const TELEPORT := 30.0             # metres between samples = respawn, snap instead of sliding
-
-## Server clock estimate shared by all remote karts (set by OnlineRace).
-static var _offset := 0.0          # server_time - local_time
-static var _have_offset := false
-
-static func reset_clock() -> void:
-	_have_offset = false
-
-static func on_server_time(server_t: float) -> void:
-	var off := server_t - _local_now()
-	if not _have_offset:
-		_offset = off
-		_have_offset = true
-	elif off > _offset:
-		_offset = off                       # a faster packet: less delay than we thought
-	else:
-		_offset = lerpf(_offset, off, 0.02) # drift slowly towards later packets
-
-static func _local_now() -> float:
-	return float(Time.get_ticks_usec()) / 1000000.0
-
-static func render_time() -> float:
-	return _local_now() + _offset - DELAY
+const MAX_BUF := 40
 
 var player_id := -1
 var racer_name := ""
 
-var _buf: Array = []               # [server_t, pos, yaw], oldest first
+var _buf: Array = []               # [sender_t, pos, yaw], oldest first
 var _vel := Vector3.ZERO
+# Clock + jitter estimate for THIS sender (sender_t - local_t).
+var _offset := 0.0
+var _have_offset := false
+var _jitter := 0.02                # packet lateness most packets stay under (s, ~90th percentile)
+var _late: PackedFloat32Array = PackedFloat32Array()   # recent lateness samples (~2 s)
+var _interval := 0.05              # smoothed time between samples (s)
+var _delay := 0.12                 # current playback delay (s), eased towards the target
+var _render_t := -1.0              # playback clock on the sender's timeline
 
 func setup(id: int, display_name: String, slot: int) -> void:
 	player_id = id
@@ -64,9 +56,17 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # moved in _process
 	add_to_group("remote_kart")
 
-func push(server_t: float, pos: Vector3, yaw: float) -> void:
-	if not _buf.is_empty() and server_t <= float(_buf[-1][0]):
+static func _local_now() -> float:
+	return float(Time.get_ticks_usec()) / 1000000.0
+
+## Current playback buffer in ms (shown in the online stats line).
+func buffer_ms() -> int:
+	return roundi(_delay * 1000.0)
+
+func push(sender_t: float, pos: Vector3, yaw: float) -> void:
+	if not _buf.is_empty() and sender_t <= float(_buf[-1][0]):
 		return                                  # old / duplicate packet
+	_track_clock(sender_t)
 	if _buf.is_empty():
 		global_position = pos
 		rotation.y = yaw
@@ -74,8 +74,13 @@ func push(server_t: float, pos: Vector3, yaw: float) -> void:
 		_buf.clear()                            # respawn: jump, don't slide across the map
 		global_position = pos
 		rotation.y = yaw
-	_buf.append([server_t, pos, yaw])
-	while _buf.size() > 40:
+		_render_t = -1.0
+	if not _buf.is_empty():
+		var gap := sender_t - float(_buf[-1][0])
+		if gap > 0.0 and gap < 0.5:
+			_interval = lerpf(_interval, gap, 0.1)
+	_buf.append([sender_t, pos, yaw])
+	while _buf.size() > MAX_BUF:
 		_buf.pop_front()
 	if _buf.size() >= 2:
 		var a: Array = _buf[-2]
@@ -84,16 +89,49 @@ func push(server_t: float, pos: Vector3, yaw: float) -> void:
 		if dt > 0.001:
 			_vel = ((b[1] as Vector3) - (a[1] as Vector3)) / dt
 
+## Learns how far the sender's clock is from ours and how unevenly packets come in.
+## The fastest packet sets the baseline; how late the others are = jitter.
+func _track_clock(sender_t: float) -> void:
+	var off := sender_t - _local_now()
+	if not _have_offset:
+		_offset = off
+		_have_offset = true
+		return
+	if off > _offset:
+		_offset = off                           # a faster packet: less delay than we thought
+	else:
+		_offset = lerpf(_offset, off, 0.01)     # follow slow clock drift
+	# How late was this packet compared to the fastest one? Keep ~2 s of these
+	# and buffer for the 90th percentile: covers normal jitter, while a rare lag
+	# spike is bridged by a short extrapolation instead of delaying everything.
+	_late.append(_offset - off)
+	if _late.size() > 40:
+		_late.remove_at(0)
+	var sorted := _late.duplicate()
+	sorted.sort()
+	var p90 := sorted[mini(int(float(sorted.size()) * 0.9), sorted.size() - 1)]
+	_jitter = lerpf(_jitter, p90, 0.3 if p90 > _jitter else 0.05)
+
 ## For soft contact (PlayerKart reads this like a bot's velocity).
 func net_velocity() -> Vector3:
 	return _vel
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _buf.is_empty():
 		return
-	var t := render_time()
+	# Playback delay: one send interval + enough room for the measured jitter.
+	var want := clampf(_interval + _jitter + 0.02, MIN_DELAY, MAX_DELAY)
+	_delay = move_toward(_delay, want, delta * (0.5 if want > _delay else 0.08))
+	var target_t := _local_now() + _offset - _delay
+	# Advance our own playback clock smoothly (never jump back, never stall):
+	# small timing errors are absorbed by running 10% faster / slower for a moment.
+	if _render_t < 0.0 or absf(target_t - _render_t) > 0.5:
+		_render_t = target_t
+	else:
+		_render_t += delta * clampf(1.0 + (target_t - _render_t) * 2.0, 0.9, 1.1)
+	var t := _render_t
 	# drop samples we will never need again (keep one older than t)
-	while _buf.size() > 2 and float(_buf[1][0]) <= t:
+	while _buf.size() > 3 and float(_buf[1][0]) <= t:
 		_buf.pop_front()
 	var first: Array = _buf[0]
 	var last: Array = _buf[-1]
@@ -107,11 +145,35 @@ func _process(_delta: float) -> void:
 	for i in range(_buf.size() - 1):
 		var a: Array = _buf[i]
 		var b: Array = _buf[i + 1]
-		if t >= float(a[0]) and t <= float(b[0]):
-			var span := maxf(float(b[0]) - float(a[0]), 0.0001)
-			var f := (t - float(a[0])) / span
-			_place((a[1] as Vector3).lerp(b[1], f), lerp_angle(float(a[2]), float(b[2]), f))
+		var ta := float(a[0])
+		var tb := float(b[0])
+		if t >= ta and t <= tb:
+			var span := maxf(tb - ta, 0.0001)
+			var f := (t - ta) / span
+			_place(_hermite(i, f, span), lerp_angle(float(a[2]), float(b[2]), f))
 			return
+
+## Smooth curve through the samples (cubic Hermite, Catmull-Rom style tangents
+## for uneven sample times). Follows the real racing line through corners
+## instead of cutting them with straight segments.
+func _hermite(i: int, f: float, span: float) -> Vector3:
+	var p0: Vector3 = _buf[i][1]
+	var p1: Vector3 = _buf[i + 1][1]
+	var m0 := _tangent(i)
+	var m1 := _tangent(i + 1)
+	var f2 := f * f
+	var f3 := f2 * f
+	return p0 * (2.0 * f3 - 3.0 * f2 + 1.0) + m0 * (span * (f3 - 2.0 * f2 + f)) \
+		+ p1 * (-2.0 * f3 + 3.0 * f2) + m1 * (span * (f3 - f2))
+
+## Velocity at sample i from its neighbours (m/s).
+func _tangent(i: int) -> Vector3:
+	var lo := maxi(i - 1, 0)
+	var hi := mini(i + 1, _buf.size() - 1)
+	var dt := float(_buf[hi][0]) - float(_buf[lo][0])
+	if hi == lo or dt <= 0.0001:
+		return Vector3.ZERO
+	return ((_buf[hi][1] as Vector3) - (_buf[lo][1] as Vector3)) / dt
 
 func _place(pos: Vector3, yaw: float) -> void:
 	global_position = pos

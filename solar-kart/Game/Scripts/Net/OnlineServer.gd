@@ -8,6 +8,10 @@ extends Node
 
 func _ready() -> void:
 	Engine.max_fps = 60
+	# The server has no physics (it only reads positions), so don't tick it 60x a
+	# second: frees CPU on small hosts (Render's free plan has a tenth of a core).
+	Engine.physics_ticks_per_second = 10
+	Engine.max_physics_steps_per_frame = 1
 	var args := OS.get_cmdline_user_args()
 	if "--export-tracks" in args:
 		_export_tracks()

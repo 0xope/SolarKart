@@ -240,7 +240,8 @@ func _fill_info() -> void:
 func _set_note(id: String, owned_text: String) -> void:
 	%CosmeticNote.visible = true
 	if id != "" and not PlayerData.is_owned(id):
-		%CosmeticNote.text = "PREVIEW  •  %s COINS OR %s SGA" % [UIKit.fmt(PlayerData.coin_price(id)), UIKit.fmt(_sga_price(id))]
+		var cp := PlayerData.coin_price(id)
+		%CosmeticNote.text = "PREVIEW  •  %s %s OR %s SGA" % [UIKit.fmt(cp), "COIN" if cp == 1 else "COINS", UIKit.fmt(_sga_price(id))]
 		%CosmeticNote.add_theme_color_override("font_color", NeonUI.ORANGE)
 	else:
 		%CosmeticNote.text = owned_text
@@ -359,6 +360,9 @@ func _kart_card(id: String) -> PanelContainer:
 	var b: Button
 	if on and owned:
 		b = UIKit.button("DRIVING", &"GreenButton", "ico_check", 24)
+	elif on and not PlayerData.item(id).is_empty():
+		b = UIKit.button("BUY IN SHOP", &"GoldButton", "ico_bag", 22)   # shop karts
+		b.pressed.connect(_buy.bind(id))
 	elif on:
 		b = UIKit.button("PREVIEWING", &"TabButton", "ico_eye", 22)
 	elif owned:
@@ -396,7 +400,9 @@ func _item_card(it: Dictionary, slot: String) -> PanelContainer:
 	if on and owned:
 		b = UIKit.button("EQUIPPED", &"GreenButton", "ico_check", 22)
 	elif on:
-		b = UIKit.button("TRYING ON", &"TabButton", "ico_eye", 20)
+		# Trying it on: one tap takes you to the Shop's buy window for this item.
+		b = UIKit.button("BUY IN SHOP", &"GoldButton", "ico_bag", 20)
+		b.pressed.connect(_buy.bind(id))
 	elif owned:
 		b = UIKit.button("EQUIP", &"", "", 24)
 		b.pressed.connect(_equip.bind(slot, id))

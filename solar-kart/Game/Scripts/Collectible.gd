@@ -32,6 +32,7 @@ var _flying := false
 var _fly_speed := 0.0
 var _respawn_left := 0.0
 var _find_cd := 0.0
+var _rm: Node
 # Shared by every coin / nitro cell: one texture, one material per type, one
 # quad (instead of ~60 copies built one pixel at a time while the track loads).
 static var _halo_tex: Texture2D
@@ -56,6 +57,23 @@ func _ready() -> void:
 			_collision_shape.shape = sphere
 			_collision_shape.position = Vector3(0, 1.2, 0)
 	_build_halo()
+	_set_view_distance()
+
+## Coins further than this are under a pixel or two (and in the fog), so the
+## GPU skips them. Keeps ~150 extra draw calls off the screen on long straights.
+const VIEW_DIST := 260.0
+
+func _set_view_distance() -> void:
+	if _halo != null:
+		_halo.visibility_range_end = VIEW_DIST + 40.0
+	if _visual == null:
+		return
+	for n in _visual.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if g.visibility_range_end <= 0.0:
+			g.visibility_range_end = VIEW_DIST
+	if _visual is GeometryInstance3D and (_visual as GeometryInstance3D).visibility_range_end <= 0.0:
+		(_visual as GeometryInstance3D).visibility_range_end = VIEW_DIST
 
 func _color() -> Color:
 	return Color(1.0, 0.82, 0.15) if collectible_type == CollectibleType.SOLAR_COIN else Color(0.2, 0.85, 1.0)
@@ -153,7 +171,9 @@ func _collect(body: Node) -> void:
 	var audio: Node = body.get("audio_manager") if "audio_manager" in body else null
 	var pos := (body as Node3D).global_position + Vector3.UP * 1.5 if body is Node3D else global_position
 	if collectible_type == CollectibleType.SOLAR_COIN:
-		var rm := get_tree().root.find_child("RaceManager", true, false)
+		if _rm == null or not is_instance_valid(_rm):
+			_rm = get_tree().root.find_child("RaceManager", true, false)   # once, not per coin
+		var rm := _rm
 		if rm != null and rm.has_method("add_coin"):
 			rm.add_coin()
 		if body.has_method("on_coin_collected"):

@@ -215,7 +215,7 @@ func _open_confirm(it: Dictionary) -> void:
 	var cprice := PlayerData.coin_price(str(it["id"]))
 	var price_row := UIKit.hbox(14, BoxContainer.ALIGNMENT_CENTER)
 	price_row.add_child(UIKit.icon("ico_coin", 52))
-	price_row.add_child(UIKit.colored(UIKit.fmt(cprice) + " COINS", 44, UIKit.GOLD))
+	price_row.add_child(UIKit.colored(UIKit.fmt(cprice) + (" COIN" if cprice == 1 else " COINS"), 44, UIKit.GOLD))
 	price_row.add_child(UIKit.colored("OR", 24, UIKit.DIM))
 	price_row.add_child(UIKit.icon("ico_sga", 44))
 	price_row.add_child(UIKit.colored(UIKit.fmt(price) + " SGA", 36, UIKit.GOLD))

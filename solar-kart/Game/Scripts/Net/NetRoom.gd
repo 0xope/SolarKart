@@ -155,6 +155,7 @@ func admit(ws: WebSocketPeer, msg: Dictionary) -> void:
 	_next_id += 1
 	_players[pid] = {"id": pid, "ws": ws, "slot": slot, "name": nm, "rate": 0.0,
 		"pos": Vector3.ZERO, "yaw": 0.0, "spd": 0.0,
+		"ct": -1.0, "fresh": false,                 # sender's clock of the last state, new since last snapshot?
 		"vt": -1, "vl": 0,                          # vote: track index / laps (-1 / 0 = any)
 		"ready": false,
 		"last_ms": Time.get_ticks_msec()}
@@ -180,8 +181,10 @@ func _reset_run(p: Dictionary) -> void:
 	p["last_mask"] = 0
 	p["flags"] = {}                 # reason -> count
 	p["review"] = false
-	p["replay"] = PackedFloat32Array()
-	p["rec_ms"] = 0
+	p["replay"] = []                # plain Array: appends in place (a packed array in a
+	p["rec_ms"] = 0                 # Dictionary was copied on EVERY append = slow, grows each lap)
+	p["fresh"] = false
+	p["ct"] = -1.0
 
 func _poll_players(delta: float) -> void:
 	for id in _players.keys():
@@ -286,6 +289,12 @@ func _on_state(p: Dictionary, msg: Dictionary) -> void:
 	p["pos"] = pos                  # what others see (display only)
 	p["yaw"] = float(msg.get("y", 0.0))
 	p["spd"] = clampf(float(msg.get("v", 0.0)), -99.0, 99.0)
+	# The sender's own clock for this sample (newer clients). Others replay the
+	# kart on this clock, so server / network timing never causes stutter.
+	var ct := float(msg.get("c", -1.0))
+	if is_finite(ct) and ct >= 0.0 and ct > float(p["ct"]):
+		p["ct"] = ct
+	p["fresh"] = true
 	if _phase == Phase.RACING and not bool(p["finished"]):
 		_track_progress(p, pos)
 
@@ -377,11 +386,10 @@ func _record(p: Dictionary, now: int, pos: Vector3) -> void:
 	if now - int(p["rec_ms"]) < 100:
 		return
 	p["rec_ms"] = now
-	var r: PackedFloat32Array = p["replay"]
+	var r: Array = p["replay"]
 	r.append(float(now - _t0_ms) / 1000.0)
 	r.append(snappedf(pos.x, 0.01))
 	r.append(snappedf(pos.z, 0.01))
-	p["replay"] = r
 
 # --- match flow ------------------------------------------------------------------------
 
@@ -494,7 +502,7 @@ func _save_proof(order: Array, everyone: Dictionary) -> void:
 	for id in everyone:
 		var p: Dictionary = everyone[id]
 		runs[str(id)] = {"name": p["name"], "flags": p["flags"], "review": p["review"],
-			"laps": p["laps"], "samples_t_x_z": Array(p["replay"])}
+			"laps": p["laps"], "samples_t_x_z": p["replay"]}
 	var path := "user://matches/match_%d_r%d_%d.json" % [int(Time.get_unix_time_from_system()), room_no, _match_no]
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
@@ -565,18 +573,31 @@ func _drop(id: int, why: String) -> void:
 
 # --- sending -----------------------------------------------------------------------------
 
+## Sends only karts that reported a NEW position since the last snapshot.
+## (Re-sending an old position with a newer time made remote karts freeze for a
+## tick and then jump double - the main cause of "laggy" opponents.)
+## Each row carries the sender's own clock (index 8) when the client sent one.
 func _snapshots(delta: float) -> void:
+	var step := 1.0 / NetProto.TICK_HZ
 	_snap_acc += delta
-	if _snap_acc < 1.0 / NetProto.TICK_HZ:
+	if _snap_acc < step - 0.001:
 		return
-	_snap_acc = 0.0
+	_snap_acc = minf(_snap_acc - step, step)   # keep the leftover: a steady 20/s, not ~15/s
 	var k: Array = []
 	for id in _players:
 		var p: Dictionary = _players[id]
+		if not bool(p["fresh"]):
+			continue
+		p["fresh"] = false
 		var pos: Vector3 = p["pos"]
-		k.append([id, snappedf(pos.x, 0.01), snappedf(pos.y, 0.01), snappedf(pos.z, 0.01),
+		var row := [id, snappedf(pos.x, 0.01), snappedf(pos.y, 0.01), snappedf(pos.z, 0.01),
 			snappedf(float(p["yaw"]), 0.001), snappedf(float(p["spd"]), 0.1),
-			clampi(int(p["laps"]), 0, 99), 1 if bool(p["finished"]) else 0])
+			clampi(int(p["laps"]), 0, 99), 1 if bool(p["finished"]) else 0]
+		if float(p["ct"]) >= 0.0:
+			row.append(snappedf(float(p["ct"]), 0.001))
+		k.append(row)
+	if k.is_empty():
+		return
 	_broadcast({"t": "snap", "rt": float(Time.get_ticks_msec() - _t0_ms) / 1000.0, "k": k})
 
 func _roster() -> Array:

@@ -13,6 +13,7 @@ var _kart: Node3D
 var _net: NetClient
 var _remotes := {}                 # player id -> RemoteKart
 var _send_acc := 0.0
+var _sim_t := 0.0                  # our simulation clock, sent with every state
 var _layer: CanvasLayer
 var _label: Label
 var _stats: Label
@@ -27,7 +28,6 @@ func setup(rm: RaceManager, kart: Node3D) -> void:
 	_rm = rm
 	_kart = kart
 	PadSlot.apply()                     # the kart just added drift/horn: point them at this window's pad
-	RemoteKart.reset_clock()
 	_apply_perf()
 	_build_overlay()
 	_net = NetClient.shared(get_tree())
@@ -52,16 +52,20 @@ func _exit_tree() -> void:
 		_net.leave()
 
 func _physics_process(delta: float) -> void:
+	_sim_t += delta
 	if _net == null or _kart == null or not _net.is_open():
 		return
+	# Keep the leftover time (don't reset to 0), so we really send 20/s and not
+	# 15/s: with 60 physics steps a second, a reset to 0 loses up to a step each time.
+	var step := 1.0 / NetProto.TICK_HZ
 	_send_acc += delta
-	if _send_acc < 1.0 / NetProto.TICK_HZ:
+	if _send_acc < step - 0.0005:
 		return
-	_send_acc = 0.0
+	_send_acc = minf(_send_acc - step, step)
 	var fwd := -_kart.global_transform.basis.z
 	var yaw := atan2(-fwd.x, -fwd.z)
 	var spd := float(_kart.call("forward_speed")) if _kart.has_method("forward_speed") else 0.0
-	_net.send_state(_kart.global_position, yaw, spd)
+	_net.send_state(_kart.global_position, yaw, spd, _sim_t)
 
 func _ensure_remote(id: int, display_name: String, slot: int) -> RemoteKart:
 	if id == _net.my_id or id < 0:
@@ -88,7 +92,6 @@ func _on_msg(msg: Dictionary) -> void:
 	match String(msg.get("t", "")):
 		"snap":
 			var rt := float(msg.get("rt", 0.0))
-			RemoteKart.on_server_time(rt)
 			_snaps += 1
 			for row in msg.get("k", []):
 				if not (row is Array) or (row as Array).size() < 5:
@@ -97,7 +100,10 @@ func _on_msg(msg: Dictionary) -> void:
 				var rk: RemoteKart = _remotes.get(id)
 				if rk == null:
 					continue
-				rk.push(rt, Vector3(float(row[1]), float(row[2]), float(row[3])), float(row[4]))
+				# Newer servers forward the sender's own clock (index 8): use it, so
+				# the other kart is replayed exactly as it was driven.
+				var t := float(row[8]) if (row as Array).size() > 8 else rt
+				rk.push(t, Vector3(float(row[1]), float(row[2]), float(row[3])), float(row[4]))
 		"left":
 			_remove_remote(int(msg.get("id", -1)))
 			_on_player_left(String(msg.get("name", "A PLAYER")), String(msg.get("why", "left")))
@@ -228,7 +234,11 @@ func _process(delta: float) -> void:
 	_stat_t = 0.0
 	var fps := Engine.get_frames_per_second()
 	var ping := ("PING %d ms  |  " % _net.rtt_ms) if _net != null and _net.rtt_ms >= 0 else ""
-	_stats.text = "FPS %d  |  SERVER %d/s  |  %s%s" % [fps, roundi(ups), ping, PadSlot.label()]
+	var buf_ms := 0
+	for rk in _remotes.values():
+		buf_ms = maxi(buf_ms, (rk as RemoteKart).buffer_ms())
+	var buf := ("BUFFER %d ms  |  " % buf_ms) if buf_ms > 0 else ""
+	_stats.text = "FPS %d  |  SERVER %d/s  |  %s%s%s" % [fps, roundi(ups), ping, buf, PadSlot.label()]
 	_stats.add_theme_color_override("font_color", Color("7dff7a") if fps >= 50 and ups >= 15 else Color("ff6b6b"))
 
 ## Notice under the stats line. `secs` > 0 clears it after that long.

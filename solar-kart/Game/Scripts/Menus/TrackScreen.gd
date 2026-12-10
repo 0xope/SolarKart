@@ -46,6 +46,10 @@ func _ready() -> void:
 		# thumbnails follow TRACKS order (easiest -> hardest) and only show a lock when locked
 		if i < TRACKS.size():
 			(thumbs[i] as Button).icon = load(PIX + "thumb_%s.png" % TRACKS[i]["art"])
+			# The selected thumb uses the GoldButton look, which tints icons almost
+			# black (made for small icons on cyan). A picture must keep its colours.
+			for c in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color", "icon_disabled_color"]:
+				(thumbs[i] as Button).add_theme_color_override(c, Color.WHITE)
 			var lock := thumbs[i].get_node_or_null("Lock") as CanvasItem
 			if lock != null:
 				lock.visible = bool(TRACKS[i]["locked"])

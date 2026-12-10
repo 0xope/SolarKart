@@ -18,6 +18,7 @@ const PARTICLES := [0.35, 0.6, 1.0]
 static var _loaded := false
 
 static var master_volume := 0.8     # 0..1
+static var mute_all := false        # Settings > MUTE ALL: every sound and music off (volume kept)
 static var menu_sounds := true
 static var pixel_filter := true
 static var quality := AUTO          # 0 low, 1 med, 2 high, 3 auto
@@ -39,6 +40,7 @@ static func ensure_loaded() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) == OK:
 		master_volume = float(cfg.get_value("audio", "master_volume", master_volume))
+		mute_all = bool(cfg.get_value("audio", "mute_all", mute_all))
 		menu_sounds = bool(cfg.get_value("audio", "menu_sounds", menu_sounds))
 		pixel_filter = bool(cfg.get_value("graphics", "pixel_filter", pixel_filter))
 		quality = int(cfg.get_value("graphics", "quality", quality))
@@ -55,6 +57,7 @@ static func ensure_loaded() -> void:
 static func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("audio", "master_volume", master_volume)
+	cfg.set_value("audio", "mute_all", mute_all)
 	cfg.set_value("audio", "menu_sounds", menu_sounds)
 	cfg.set_value("graphics", "pixel_filter", pixel_filter)
 	cfg.set_value("graphics", "quality", quality)
@@ -69,6 +72,7 @@ static func save() -> void:
 
 static func reset_defaults() -> void:
 	master_volume = 0.8
+	mute_all = false
 	menu_sounds = true
 	pixel_filter = true
 	quality = AUTO
@@ -89,7 +93,7 @@ static func is_desktop() -> bool:
 static func apply_global() -> void:
 	var bus := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(master_volume, 0.0001)))
-	AudioServer.set_bus_mute(bus, master_volume <= 0.001)
+	AudioServer.set_bus_mute(bus, mute_all or master_volume <= 0.001)
 	if is_desktop():
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != mode:
@@ -133,12 +137,18 @@ static func apply_scene(root: Node) -> void:
 	_apply_quality(root)
 	apply_scale()
 
+## Quality AUTO in the browser, already down to LOW because the game is slow:
+## skip the full-screen pixel-art pass (it reads the whole screen 5x per pixel,
+## measured at about a quarter of the frame on weak GPUs). The low-res 3D stays.
+static func _drop_pixel_post() -> bool:
+	return OS.has_feature("web") and quality == AUTO and level() == 0
+
 static func _apply_pixel(n: Node) -> void:
 	if n is CanvasItem:
 		var mat := (n as CanvasItem).material
 		if mat is ShaderMaterial and (mat as ShaderMaterial).shader != null \
 				and (mat as ShaderMaterial).shader.resource_path.ends_with("Pixelate.gdshader"):
-			(n as CanvasItem).visible = pixel_filter
+			(n as CanvasItem).visible = pixel_filter and not _drop_pixel_post()
 			_scene_pixelated = true
 	for c in n.get_children():
 		_apply_pixel(c)

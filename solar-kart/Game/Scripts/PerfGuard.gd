@@ -68,10 +68,10 @@ func _update_overlay(delta: float) -> void:
 	var rcpu_ms := RenderingServer.viewport_get_measured_render_time_cpu(rid)
 	var gpu_ms := RenderingServer.viewport_get_measured_render_time_gpu(rid)
 	var worst := maxf(maxf(cpu_ms + phys_ms, rcpu_ms), gpu_ms)
-	var verdict := "GPU (graphics card)" if worst == gpu_ms else ("RENDER CPU" if worst == rcpu_ms else "GAME CPU (scripts / physics)")
+	var verdict := "GPU (graphics card)" if worst == gpu_ms else ("RENDER CPU" if worst == rcpu_ms else "PROCESS (scripts + drawing)")
 	_overlay.text = "\n".join([
 		"FPS %d   (F3 to hide)" % Engine.get_frames_per_second(),
-		"SCRIPTS %.1f ms   PHYSICS %.1f ms" % [cpu_ms, phys_ms],
+		"PROCESS (scripts + draw) %.1f ms   PHYSICS %.1f ms" % [cpu_ms, phys_ms],
 		"RENDER CPU %.1f ms   GPU %.1f ms" % [rcpu_ms, gpu_ms],
 		"SLOWEST: " + verdict,
 		"DRAW CALLS %d   OBJECTS %d   TRIANGLES %dk" % [

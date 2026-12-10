@@ -98,6 +98,10 @@ func _ready() -> void:
 	call_deferred("_initialize_race")
 
 func _initialize_race() -> void:
+	# Merge the hundreds of identical scenery props into a few draw calls (same look).
+	var merged := SceneryBatcher.batch(get_parent())
+	if merged > 0:
+		print("[perf] scenery: merged %d props into batches" % merged)
 	if GameSession.configured:
 		total_laps = GameSession.laps   # chosen on the Track Select screen
 	if GameSession.online:
