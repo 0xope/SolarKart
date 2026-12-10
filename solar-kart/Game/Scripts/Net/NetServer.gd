@@ -70,6 +70,7 @@ func _process(delta: float) -> void:
 		return
 	while _tcp.is_connection_available():
 		var peer := _tcp.take_connection()
+		peer.set_no_delay(true)          # send each small update at once (no Nagle bundling)
 		var ws := WebSocketPeer.new()
 		if ws.accept_stream(peer) == OK:
 			_pending.append({"ws": ws, "age": 0.0})

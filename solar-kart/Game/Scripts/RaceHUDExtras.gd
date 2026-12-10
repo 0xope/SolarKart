@@ -14,6 +14,7 @@ extends CanvasLayer
 # Neon Circuit palette (Game/UI/NeonUI.gd): cyan = you, magenta = rivals/laps, gold = money.
 const NAVY := Color(0.02, 0.03, 0.07, 0.78)
 const CYAN := NeonUI.CYAN
+const OUT_GREY := Color(0.42, 0.45, 0.52)   # eliminated racers in the standings
 const MAGENTA := NeonUI.MAGENTA
 const VIOLET := NeonUI.VIOLET
 const GOLD := NeonUI.GOLD
@@ -28,10 +29,27 @@ const OLD_HUD_HIDE := ["Root/TopLeft", "Root/TopCenter", "Root/TopRight/CoinPane
 
 # ------------------------------------------------------------ widgets
 
+## The track outline (hundreds of points) is drawn once; only the racer dots
+## (a child layer) are redrawn every frame.
 class MiniMap extends Control:
-	var pts := PackedVector2Array()
-	var dots: Array = []
+	var pts := PackedVector2Array():
+		set(v):
+			pts = v
+			queue_redraw()
+	var dots: Array = []:
+		set(v):
+			dots = v
+			if _dot_layer != null:
+				_dot_layer.queue_redraw()
 	var box_style: StyleBoxFlat
+	var _dot_layer: MiniMapDots
+
+	func _ready() -> void:
+		_dot_layer = MiniMapDots.new()
+		_dot_layer.map = self
+		_dot_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_dot_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(_dot_layer)
 
 	func _draw() -> void:
 		if box_style != null:
@@ -46,8 +64,15 @@ class MiniMap extends Control:
 		draw_rect(Rect2(pts[0] - Vector2(5, 5), Vector2(10, 10)), Color(1, 1, 1))
 		draw_rect(Rect2(pts[0] - Vector2(5, 5), Vector2(5, 5)), Color(0, 0, 0))
 		draw_rect(Rect2(pts[0], Vector2(5, 5)), Color(0, 0, 0))
+
+class MiniMapDots extends Control:
+	var map: MiniMap
+
+	func _draw() -> void:
+		if map == null:
+			return
 		for pass_i in 2:
-			for d in dots:
+			for d in map.dots:
 				if bool(d["player"]) != (pass_i == 1):
 					continue
 				var p: Vector2 = d["p"]
@@ -124,7 +149,15 @@ class SpeedLines extends Control:
 	func _fresh(r: float) -> Dictionary:
 		return {"a": randf() * TAU, "r": r, "spd": randf_range(1.4, 2.6), "len": randf_range(0.08, 0.2), "w": randf_range(2.0, 5.0)}
 
+	var _was_drawn := false
+
 	func step(delta: float) -> void:
+		if intensity < 0.02:
+			if _was_drawn:            # clear once, then stop redrawing an invisible layer
+				_was_drawn = false
+				queue_redraw()
+			return
+		_was_drawn = true
 		for i in lines.size():
 			var l: Dictionary = lines[i]
 			l["r"] = float(l["r"]) + float(l["spd"]) * delta * (0.5 + intensity)
@@ -151,6 +184,10 @@ class SpeedLines extends Control:
 
 var _rm: Node
 var _kart: Node
+var _slow_t := 0.0
+var _hint_state := ""
+var _drift_tier_shown := -1
+var _gauge_sig := Vector4(-1, -1, -1, -1)
 var _rows: Array = []
 var _minimap: MiniMap
 var _gauge: Gauge
@@ -540,11 +577,16 @@ func _process(delta: float) -> void:
 		return
 	if _minimap.pts.is_empty() and _rm.has_method("get_track_points"):
 		_init_minimap(_rm.get_track_points())
-	var standings: Array = _rm.get_standings() if _rm.has_method("get_standings") else []
 	_update_race_panel()
-	_update_standings(standings)
-	_update_position(standings)
-	_update_minimap(standings)
+	# Standings, place and minimap dots change slowly: 10 times a second is plenty
+	# (doing it every frame cost several ms per frame in the browser).
+	_slow_t -= delta
+	if _slow_t <= 0.0:
+		_slow_t = 0.1
+		var standings: Array = _rm.get_standings() if _rm.has_method("get_standings") else []
+		_update_standings(standings)
+		_update_position(standings)
+		_update_minimap(standings)
 	_update_gauge(delta)
 	_update_drift()
 	_wrong.visible = _ww_active and _racing()
@@ -558,7 +600,7 @@ func _update_race_panel() -> void:
 	else:
 		_lap_value.text = "%d/%d" % [mini(int(_rm.get("current_lap")), total), total]
 	if int(_rm.get("state")) != 3:   # freeze on FINISHED
-		_time_value.text = _fmt_time(float(_rm.get("race_time")))
+		_time_value.text = _fmt_time(snappedf(float(_rm.get("race_time")), 0.05))
 	var coins := int(_rm.get("coins"))
 	if coins != _last_coins:
 		if _last_coins >= 0 and coins > _last_coins:
@@ -577,18 +619,32 @@ func _update_standings(standings: Array) -> void:
 		var panel: PanelContainer = row["panel"]
 		if i >= standings.size():
 			panel.visible = false
+			row["sig"] = ""
 			continue
 		var e: Dictionary = standings[i]
 		panel.visible = true
 		var is_player := bool(e["is_player"])
+		var out := int(e.get("elim", 0)) > 0          # knocked out (Elimination mode)
+		var lap_txt := "OUT" if out else "L%d/%d" % [int(e["lap"]), int(_rm.get("total_laps"))]
+		# Only touch the UI when this row actually changed: re-applying a style
+		# override every frame forces Godot to re-layout the HUD every frame.
+		var sig := "%s|%s|%s|%s|%d|%s" % [e["place"], e["name"], lap_txt, is_player, int(e.get("id", 0)), out]
+		if row.get("sig", "") == sig:
+			continue
+		row["sig"] = sig
 		(row["place"] as Label).text = _ordinal(int(e["place"]))
 		(row["name"] as Label).text = String(e["name"])
-		(row["lap"] as Label).text = "L%d/%d" % [int(e["lap"]), int(_rm.get("total_laps"))]
+		(row["lap"] as Label).text = lap_txt
 		(row["chip"] as ColorRect).color = _color_for(e)
 		var tint := CYAN if is_player else NeonUI.TEXT
+		if out:
+			tint = OUT_GREY
 		(row["name"] as Label).label_settings.font_color = tint
 		(row["place"] as Label).label_settings.font_color = tint
-		panel.add_theme_stylebox_override("panel", _row_player_style if is_player else _row_plain_style)
+		(row["lap"] as Label).modulate = OUT_GREY if out else Color.WHITE
+		(row["chip"] as ColorRect).color = OUT_GREY if out else _color_for(e)
+		panel.modulate.a = 0.6 if out else 1.0
+		panel.add_theme_stylebox_override("panel", _row_player_style if is_player and not out else _row_plain_style)
 
 func _update_position(standings: Array) -> void:
 	var place := 0
@@ -640,9 +696,8 @@ func _update_minimap(standings: Array) -> void:
 		return
 	var dots: Array = []
 	for e in standings:
-		dots.append({"p": _to_map(e["pos"]), "col": _color_for(e), "player": e["is_player"]})
-	_minimap.dots = dots
-	_minimap.queue_redraw()
+		dots.append({"p": _to_map(e["pos"]), "col": OUT_GREY if int(e.get("elim", 0)) > 0 else _color_for(e), "player": e["is_player"]})
+	_minimap.dots = dots                # redraws only the dot layer
 
 func _update_gauge(delta: float) -> void:
 	if _kart == null or not _kart.has_method("forward_speed"):
@@ -659,16 +714,27 @@ func _update_gauge(delta: float) -> void:
 		_gauge.nitro_ratio = float(nitro.charge_ratio())
 		var active := bool(nitro.is_active())
 		_gauge.boosting = active
-		if active:
-			_nitro_hint.text = "BOOST!"
-			_nitro_hint.label_settings.font_color = Color.WHITE
-		elif bool(nitro.is_ready()):
-			_nitro_hint.text = "HOLD SPACE"
-			_nitro_hint.label_settings.font_color = CYAN.lerp(Color.WHITE, 0.5 + 0.5 * sin(_time * 6.0))
-		else:
-			_nitro_hint.text = "CHARGING"
-			_nitro_hint.label_settings.font_color = MUTED
-	_gauge.queue_redraw()
+		# LabelSettings changes re-shape the text: only on a state change. The
+		# "ready" pulse uses self_modulate, which costs nothing.
+		var state := "boost" if active else ("ready" if bool(nitro.is_ready()) else "charge")
+		if state != _hint_state:
+			_hint_state = state
+			match state:
+				"boost":
+					_nitro_hint.text = "BOOST!"
+					_nitro_hint.label_settings.font_color = Color.WHITE
+				"ready":
+					_nitro_hint.text = "HOLD SPACE"
+					_nitro_hint.label_settings.font_color = Color.WHITE
+				_:
+					_nitro_hint.text = "CHARGING"
+					_nitro_hint.label_settings.font_color = MUTED
+		_nitro_hint.self_modulate = CYAN.lerp(Color.WHITE, 0.5 + 0.5 * sin(_time * 6.0)) if state == "ready" else Color.WHITE
+	# Redraw the gauge only when it visibly changes (boost keeps it animating).
+	var sig := Vector4(snappedf(_gauge.speed_ratio, 0.004), snappedf(_gauge.nitro_ratio, 0.01), 1.0 if _gauge.boosting else 0.0, 0.0)
+	if sig != _gauge_sig or _gauge.boosting:
+		_gauge_sig = sig
+		_gauge.queue_redraw()
 	# Speed lines: strong during boost, faint near top speed.
 	var top_speed := clampf((kmh / 3.6 - 30.0) / 10.0, 0.0, 1.0) * 0.25
 	_lines.intensity = lerpf(_lines.intensity, maxf(boost, top_speed), 8.0 * delta)
@@ -680,10 +746,12 @@ func _update_drift() -> void:
 	var drifting: bool = _kart.is_drifting()
 	var tier: int = _kart.drift_tier()
 	_drift_panel.modulate.a = move_toward(_drift_panel.modulate.a, 1.0 if drifting else 0.0, 0.15)
-	for i in _pips.size():
-		var pip: ColorRect = _pips[i]
-		pip.color = TIER_COLORS[i] if tier > i else Color(1, 1, 1, 0.1)
-	_drift_label.label_settings.font_color = TIER_COLORS[tier - 1] if tier > 0 else Color.WHITE
+	if tier != _drift_tier_shown:          # colours only change with the tier
+		_drift_tier_shown = tier
+		for i in _pips.size():
+			var pip: ColorRect = _pips[i]
+			pip.color = TIER_COLORS[i] if tier > i else Color(1, 1, 1, 0.1)
+		_drift_label.label_settings.font_color = TIER_COLORS[tier - 1] if tier > 0 else Color.WHITE
 	var turbo: bool = _kart.mini_turbo_active()
 	if turbo and not _was_turbo:
 		_turbo_label.visible = true

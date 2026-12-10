@@ -306,8 +306,8 @@ func _build() -> void:
 	_sv = SubViewport.new()
 	_sv.transparent_bg = true
 	_sv.size_2d_override_stretch = true
-	_sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_container.add_child(_sv)
+	_set_live(false)   # nothing to show until the finish: don't render a full-screen layer every frame
 	_container.resized.connect(_fit_viewport)
 	call_deferred("_fit_viewport")
 
@@ -490,6 +490,14 @@ func _build() -> void:
 	_root.add_child(_confetti)
 
 ## Lay the UI out in full-screen coordinates, render it at 1/pixel_scale.
+## The results layer is a full-screen render target. Drawing it during the race
+## (when it is empty) cost a whole extra screen per frame, which hurt a lot on the web.
+func _set_live(on: bool) -> void:
+	if _container == null or _sv == null:
+		return
+	_container.visible = on
+	_sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+
 func _fit_viewport() -> void:
 	if _container != null and _sv != null and _container.size.x > 0.0:
 		_sv.size_2d_override = Vector2i(_container.size.round())
@@ -501,6 +509,7 @@ func _on_result(place: int, _total: int, _time: float) -> void:
 	_active = true
 	_seq += 1
 	var seq := _seq
+	_set_live(true)
 	_make_old_hud_click_through()
 
 	# 1) Impact: white flash, slow motion, camera shake.
@@ -887,6 +896,7 @@ func _reset() -> void:
 	_active = false
 	_seq += 1
 	Engine.time_scale = 1.0
+	_set_live(false)
 	_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_results.visible = false
 	_finish_label.visible = false

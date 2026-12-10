@@ -32,6 +32,7 @@ func _ready() -> void:
 	_light.omni_range = 5.0
 	_light.light_energy = 0.0
 	_light.position = Vector3(0, 0.2, 0.8)
+	_light.visible = false             # a light at 0 energy still costs a lighting pass: hide it instead
 	add_child(_light)
 
 func _fire_mat(col: Color) -> StandardMaterial3D:
@@ -113,6 +114,8 @@ func _process(delta: float) -> void:
 			col = _kart.boost_color()
 	_level = move_toward(_level, target, delta * 6.0)
 	var on := _level > 0.02
+	if not on and not _was_on and target <= 0.0:
+		return                         # idle (most of the race): nothing to animate
 
 	for f in _flames:
 		var root: Node3D = f["root"]
@@ -128,8 +131,10 @@ func _process(delta: float) -> void:
 		(f["outer"] as StandardMaterial3D).albedo_color = outer
 
 	_sparks.emitting = _level > 0.5
-	_light.light_energy = 2.5 * _level * (0.85 + 0.15 * sin(_t * 40.0))
-	_light.light_color = Color(1.0, 0.6, 0.25).lerp(col, 0.4)
+	_light.visible = on
+	if on:
+		_light.light_energy = 2.5 * _level * (0.85 + 0.15 * sin(_t * 40.0))
+		_light.light_color = Color(1.0, 0.6, 0.25).lerp(col, 0.4)
 
 	if on and not _was_on:
 		_spawn_shock_ring(col)

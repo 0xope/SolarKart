@@ -27,9 +27,18 @@ extends CharacterBody3D
 @export var collision_speed_loss := 0.35
 @export var collision_reference_speed := 18.0
 
-@export var off_road_speed_multiplier := 0.48
-@export var off_road_drag := 5.0
+@export var off_road_speed_multiplier := 0.65   # top speed when fully off the road (was 0.48)
+@export var off_road_drag := 2.5                # extra slowdown when fully off the road (was 5.0)
 @export var road_edge_margin := 0.35
+## Running wide at the very edge of the track is free: no slowdown for this many
+## metres past the curb, then the off-road penalty builds up over off_road_full_depth.
+@export var off_road_grace := 2.5
+@export var off_road_full_depth := 8.0
+## How fast the speed cap follows the surface (per second): the slowdown eases in
+## over about a second instead of hitting at once.
+@export var off_road_blend_rate := 0.6
+## Above the (lower) off-road cap the kart slows at most this fast (m/s per s).
+@export var off_road_ease := 6.0
 @export var road_data_path := "res://Game/Assets/enviroment/Tracks/KartRing/KartRing.json"
 @export var road_reference_path: NodePath
 @export var road_width := 8.0
@@ -86,6 +95,7 @@ var _steer_input := 0.0
 var _throttle_input := 0.0
 var _surface_speed_multiplier := 1.0
 var _is_on_road := true
+var _offroad_depth := 0.0             # 0 = on road / in the grace zone .. 1 = fully off
 var _intended_velocity := Vector3.ZERO
 var _controls_enabled := true
 var _respawn_cooldown := 0.0
@@ -131,6 +141,8 @@ var _scraping := 0.0
 ## Spin kick on side hits (radians at full force).
 @export var bump_spin := 0.12
 var _bump_cd := {}               # bot id -> msec of last bump feedback
+var _others: Array = []          # other karts (bots / online players), refreshed every 0.5 s
+var _others_cd := 0.0
 
 @export_group("Surface")
 ## Whole-track grip (Frost Peak's packed snow is < 1.0). Ice patches stack on top.
@@ -165,6 +177,7 @@ func _ready() -> void:
 
 	_apply_loadout()
 	_cache_visual_nodes()
+	_build_fx_particles()
 	_model_node = get_node_or_null("KartModel") as Node3D
 	_ensure_drift_action()
 	GameSettings.ensure_loaded()
@@ -289,17 +302,22 @@ func _update_road_surface() -> void:
 	if not _track_path_checked:
 		_track_path_checked = true
 		_track_path = get_tree().root.find_child("TrackPath", true, false)
+	var info: Dictionary
+	var edge := 0.0
 	if _track_path != null and _track_path.has_method("road_info"):
-		var winfo: Dictionary = _track_path.road_info(global_position)
-		_is_on_road = bool(winfo["on_road"])   # asphalt + curbs; sand verge slows you down
-		_surface_speed_multiplier = 1.0 if _is_on_road else off_road_speed_multiplier
-		return
-	var query_position := global_position
-	if _road_reference != null:
-		query_position = _road_reference.to_local(global_position)
-	var info := _road_surface.road_info(query_position)
-	_is_on_road = info["on_road"] or info["distance"] <= info["half_width"] + road_edge_margin
-	_surface_speed_multiplier = 1.0 if _is_on_road else off_road_speed_multiplier
+		info = _track_path.road_info(global_position)      # asphalt + curbs count as road
+	else:
+		var query_position := global_position
+		if _road_reference != null:
+			query_position = _road_reference.to_local(global_position)
+		info = _road_surface.road_info(query_position)
+		edge = road_edge_margin
+	# How far past the road edge (after the grace zone) we are, 0..1.
+	var past := float(info["distance"]) - float(info["half_width"]) - edge - off_road_grace
+	_offroad_depth = 0.0 if bool(info["on_road"]) else clampf(past / maxf(off_road_full_depth, 0.01), 0.0, 1.0)
+	_is_on_road = _offroad_depth <= 0.0
+	var target := lerpf(1.0, off_road_speed_multiplier, _offroad_depth)
+	_surface_speed_multiplier = move_toward(_surface_speed_multiplier, target, off_road_blend_rate * get_physics_process_delta_time())
 
 func _read_inputs(delta: float) -> void:
 	_raw_steer = clampf(
@@ -376,6 +394,8 @@ func _update_speed(delta: float) -> void:
 			torque_multiplier = lerpf(launch_boost_factor, 1.0, _forward_speed / launch_boost_threshold)
 		var top_end_taper := clampf(1.0 - pow(current_speed_ratio, 2.5), 0.15, 1.0)
 		var rate := acceleration * torque_multiplier * top_end_taper * _nitro_acceleration_multiplier() * traction
+		if _forward_speed > effective_max:
+			rate = minf(rate, off_road_ease)    # over the off-road cap: ease down, don't brake
 		_forward_speed = move_toward(_forward_speed, effective_max, rate * delta)
 	else:
 		_forward_speed = move_toward(_forward_speed, 0.0, coast_deceleration * delta)
@@ -386,8 +406,8 @@ func _update_speed(delta: float) -> void:
 			_forward_speed = move_toward(_forward_speed, 0.0, handbrake_decel * delta)
 		var sideways := clampf(absf(_lateral_speed) / 8.0, 0.0, 1.0)
 		_forward_speed = move_toward(_forward_speed, 0.0, slide_scrub * sideways * delta)
-	if not _is_on_road:
-		_forward_speed = move_toward(_forward_speed, 0.0, off_road_drag * delta)
+	if _offroad_depth > 0.0:
+		_forward_speed = move_toward(_forward_speed, 0.0, off_road_drag * _offroad_depth * delta)
 	if hazard_speed_mult < 1.0 and _forward_speed > max_forward_speed * hazard_speed_mult:
 		# sand / lava bite: pull the kart down to the patch's speed cap
 		_forward_speed = move_toward(_forward_speed, max_forward_speed * hazard_speed_mult, off_road_drag * 3.0 * delta)
@@ -555,11 +575,14 @@ func _update_tire_effects(delta: float) -> void:
 	# Visual tire dust/smoke puffs
 	if _ice_amount() > 0.0 and absf(_lateral_speed) > 1.0:
 		total_skid = maxf(total_skid, 0.6)   # ice spray + squeal while sliding
-	if total_skid > 0.45 or not _is_on_road:
-		_tire_smoke_timer += delta
-		if _tire_smoke_timer > (0.16 if GameSettings.level() == 0 else 0.08):
-			_tire_smoke_timer = 0.0
-			_spawn_wheel_dust()
+	var dusty := total_skid > 0.45 or not _is_on_road
+	if _dust != null:
+		if dusty:
+			var col := Color(0.85, 0.82, 0.75, 0.45) if _is_on_road else Color(0.65, 0.50, 0.32, 0.6)
+			if _ice_amount() > 0.0 or track_grip < 0.95:
+				col = Color(0.92, 0.97, 1.0, 0.7)   # snow / ice spray
+			_dust.color = col
+		_dust.emitting = dusty
 
 # Effect meshes shared by every puff / spark (they used to be rebuilt each time).
 static var _fx_puff: SphereMesh
@@ -575,29 +598,57 @@ static func _fx_meshes() -> void:
 		_fx_box = BoxMesh.new()
 		_fx_box.size = Vector3(0.14, 0.14, 0.14)
 
-func _spawn_wheel_dust() -> void:
-	_fx_meshes()
-	var rear_left := global_position - global_transform.basis.z * 1.3 - global_transform.basis.x * 0.8
-	var rear_right := global_position - global_transform.basis.z * 1.3 + global_transform.basis.x * 0.8
-	for pos in [rear_left, rear_right]:
-		var puff := MeshInstance3D.new()
-		var s := _fx_puff
-		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.85, 0.82, 0.75, 0.45) if _is_on_road else Color(0.65, 0.50, 0.32, 0.6)
-		if _ice_amount() > 0.0 or track_grip < 0.95:
-			mat.albedo_color = Color(0.92, 0.97, 1.0, 0.7)   # snow / ice spray
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		puff.mesh = s
-		puff.material_override = mat
-		get_parent().add_child(puff)
-		puff.global_position = pos + Vector3.UP * 0.15
+## Tyre dust and drift sparks: two particle emitters per kart, built once.
+## (They used to spawn up to ~75 nodes + materials a second while drifting,
+## each its own draw call - heavy on phones and in the browser.) Same look:
+## dust puffs grow x1.8 and fade in 0.25 s, sparks fly up/back and fade in 0.22 s.
+var _dust: CPUParticles3D
+var _sparks_fx: CPUParticles3D
+var _spark_scale_tier := -1
 
-		var tween := puff.create_tween()
-		tween.tween_property(puff, "scale", Vector3(1.8, 1.8, 1.8), 0.25)
-		tween.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.25)
-		tween.tween_callback(puff.queue_free)
+func _build_fx_particles() -> void:
+	_fx_meshes()
+	var low := GameSettings.level() == 0
+	_dust = _fx_emitter(_fx_puff, 3 if low else 6, 0.25,
+		PackedVector3Array([Vector3(-0.8, 0.15, -1.3), Vector3(0.8, 0.15, -1.3)]))
+	var grow := Curve.new()
+	grow.add_point(Vector2(0.0, 1.0 / 1.8))
+	grow.add_point(Vector2(1.0, 1.0))
+	_dust.scale_amount_min = 1.8
+	_dust.scale_amount_max = 1.8
+	_dust.scale_amount_curve = grow
+	_sparks_fx = _fx_emitter(_fx_box, 6 if low else 12, 0.22,
+		PackedVector3Array([Vector3(-0.8, 0.25, 1.5), Vector3(0.8, 0.25, 1.5)]))
+	_sparks_fx.direction = Vector3(0.0, 0.66, 0.75)
+	_sparks_fx.spread = 35.0
+	_sparks_fx.initial_velocity_min = 4.0
+	_sparks_fx.initial_velocity_max = 5.5
+
+func _fx_emitter(mesh: PrimitiveMesh, amount: int, life: float, points: PackedVector3Array) -> CPUParticles3D:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	var m := mesh.duplicate() as PrimitiveMesh
+	m.material = mat
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 1))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	var p := CPUParticles3D.new()
+	p.mesh = m
+	p.amount = amount
+	p.lifetime = life
+	p.local_coords = false             # puffs stay where they were made, like before
+	p.emitting = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
+	p.emission_points = points
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.0
+	p.initial_velocity_max = 0.0
+	p.color_ramp = fade
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(p)
+	return p
 
 func _update_audio(throttle: float) -> void:
 	if audio_manager == null or not audio_manager.has_method("set_engine_state"):
@@ -803,11 +854,7 @@ func _update_drift(delta: float) -> void:
 		_drift_tier = tier
 		if audio_manager != null and audio_manager.has_method("play_ui_click"):
 			audio_manager.play_ui_click()
-	if lat > 2.0:
-		_spark_timer -= delta
-		if _spark_timer <= 0.0:
-			_spark_timer = 0.04
-			_spawn_drift_sparks()
+	_update_drift_sparks(lat > 2.0)
 
 func _start_slide(kick: float) -> void:
 	_drifting = true
@@ -819,6 +866,7 @@ func _start_slide(kick: float) -> void:
 	_body_pitch_velocity += 0.5
 
 func _end_drift() -> void:
+	_update_drift_sparks(false)
 	if _drift_tier > 0:
 		Haptics.pulse(0.35 + 0.15 * float(_drift_tier), 0.2 + 0.15 * float(_drift_tier), 0.25 + 0.1 * float(_drift_tier), 0.04)
 		var idx := mini(_drift_tier, drift_boost_times.size()) - 1
@@ -836,6 +884,7 @@ func _end_drift() -> void:
 	_drift_time = 0.0
 
 func _cancel_drift() -> void:
+	_update_drift_sparks(false)
 	_drifting = false
 	_drift_tier = 0
 	_drift_time = 0.0
@@ -853,29 +902,17 @@ func _drift_color() -> Color:
 		3: return Color(0.85, 0.4, 1.0)
 	return Color(1.0, 1.0, 0.9)
 
-func _spawn_drift_sparks() -> void:
-	var col := _drift_color()
-	var back := global_transform.basis.z * 1.5
-	var side := global_transform.basis.x * 0.8
-	for pos in [global_position + back + side, global_position + back - side]:
-		_fx_meshes()
-		var spark := MeshInstance3D.new()
-		var box := _fx_box
-		spark.scale = Vector3.ONE * (1.0 + 0.35 * float(_drift_tier))
-		spark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.albedo_color = col
-		spark.mesh = box
-		spark.material_override = mat
-		get_parent().add_child(spark)
-		spark.global_position = pos + Vector3(0, 0.25, 0)
-		var target_pos: Vector3 = spark.global_position + Vector3(randf_range(-0.6, 0.6), randf_range(0.4, 1.0), randf_range(-0.6, 0.6)) + global_transform.basis.z * 0.8
-		var tw := spark.create_tween()
-		tw.tween_property(spark, "global_position", target_pos, 0.22)
-		tw.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.22)
-		tw.tween_callback(spark.queue_free)
+func _update_drift_sparks(on: bool) -> void:
+	if _sparks_fx == null:
+		return
+	if on:
+		_sparks_fx.color = _drift_color()
+		if _spark_scale_tier != _drift_tier:
+			_spark_scale_tier = _drift_tier
+			var sc := 1.0 + 0.35 * float(_drift_tier)
+			_sparks_fx.scale_amount_min = sc
+			_sparks_fx.scale_amount_max = sc
+	_sparks_fx.emitting = on
 
 ## HUD helpers
 func is_drifting() -> bool:
@@ -932,9 +969,15 @@ func _update_kart_contacts(delta: float) -> void:
 	var fwd := -global_transform.basis.z
 	var right := global_transform.basis.x
 	var my_vel := fwd * _forward_speed + right * _lateral_speed
-	var others: Array = get_tree().get_nodes_in_group("bot_kart")
-	others.append_array(get_tree().get_nodes_in_group("remote_kart"))   # online players
-	for bot in others:
+	# Other karts: looked up a few times a second, not every physics step.
+	_others_cd -= delta
+	if _others_cd <= 0.0:
+		_others_cd = 0.5
+		_others = get_tree().get_nodes_in_group("bot_kart")
+		_others.append_array(get_tree().get_nodes_in_group("remote_kart"))   # online players
+	for bot in _others:
+		if not is_instance_valid(bot):
+			continue
 		var b := bot as Node3D
 		if b == null or not b.visible:
 			continue                                   # knocked out (Elimination)
