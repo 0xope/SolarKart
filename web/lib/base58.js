@@ -2,8 +2,8 @@
 const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const MAP = new Map([...ALPHABET].map((c, i) => [c, i]));
 
-export function decodeBase58(str) {
-  if (typeof str !== 'string' || str.length === 0 || str.length > 64) return null;
+export function decodeBase58(str, maxLength = 64) {
+  if (typeof str !== 'string' || str.length === 0 || str.length > maxLength) return null;
   let zeros = 0;
   while (zeros < str.length && str[zeros] === '1') zeros++;
   const bytes = [];                       // little-endian while building

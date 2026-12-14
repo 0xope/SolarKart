@@ -16,7 +16,7 @@ const server = http.createServer((req, res) => {
     const { id, method, params } = JSON.parse(b);
     const ctx = { slot: 1 };
     let result;
-    if (method === 'getAccountInfo') result = { context: ctx, value: { data: [mintData.toString('base64'), 'base64'], executable: false, lamports: 1, owner: TOKEN_PROGRAM_ID.toBase58(), rentEpoch: 0 } };
+    if (method === 'getAccountInfo') result = { context: ctx, value: { data: { parsed: { info: { decimals: 6 }, type: 'mint' }, program: 'spl-token' }, executable: false, lamports: 1, owner: TOKEN_PROGRAM_ID.toBase58(), rentEpoch: 0 } };
     else if (method === 'getLatestBlockhash') result = { context: ctx, value: { blockhash: encodeBase58(Buffer.alloc(32, 7)), lastValidBlockHeight: 100 } };
     else if (method === 'sendTransaction') { sent.push(Buffer.from(params[0], 'base64')); result = 'SIG' + sent.length; }
     else if (method === 'getSignatureStatuses') result = { context: ctx, value: [{ slot: 1, confirmations: 1, err: null, confirmationStatus: 'confirmed' }] };
@@ -34,6 +34,9 @@ process.env.CLAIM_MAX = '500';
 process.env.CLAIM_COOLDOWN_S = '30';
 
 const { default: claim } = await import('../api/claim.js');
+// a base58 key (wallet export format) also loads
+const { loadTreasury } = await import('../lib/payout.js');
+assert.equal(loadTreasury(encodeBase58(treasury.secretKey)).address, treasury.publicKey.toBase58());
 const { makeSession } = await import('../lib/tokens.js');
 
 async function call(token, body, method = 'POST') {
@@ -67,6 +70,16 @@ assert.equal(ix.data.readBigUInt64LE(1), 500n * 10n ** 6n, 'amount in raw units'
 assert.equal(ix.data[9], 6, 'decimals');
 const dest = getAssociatedTokenAddressSync(mint, player);
 assert.equal(ix.keys[2].pubkey.toBase58(), dest.toBase58(), 'goes to the player token account');
+assert.equal(ix.keys[0].pubkey.toBase58(), getAssociatedTokenAddressSync(mint, treasury.publicKey).toBase58(), 'from the treasury token account');
+assert.equal(tx.instructions[0].programId.toBase58(), 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL');
+assert.equal(tx.instructions[0].keys[1].pubkey.toBase58(), dest.toBase58());
+assert.ok(tx.instructions[0].keys[0].isSigner && tx.instructions[0].keys[0].isWritable, 'treasury pays');
+// address derivation matches the official library for many random wallets
+const { associatedTokenAddress } = await import('../lib/payout.js');
+for (let i = 0; i < 300; i++) {
+  const o = Keypair.generate().publicKey, m = Keypair.generate().publicKey;
+  assert.equal(new PublicKey(associatedTokenAddress(o.toBytes(), m.toBytes(), TOKEN_PROGRAM_ID.toBytes())).toBase58(), getAssociatedTokenAddressSync(m, o).toBase58());
+}
 // Another player is not blocked by the cooldown.
 const other = Keypair.generate().publicKey;
 r = await call(makeSession(other.toBase58()), { coins: 3 });
