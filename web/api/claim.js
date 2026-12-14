@@ -7,7 +7,6 @@
 import { json, readJson } from '../lib/http.js';
 import { readToken } from '../lib/tokens.js';
 import { isSolanaAddress } from '../lib/base58.js';
-import { sendTokens } from '../lib/payout.js';
 
 const MAX_PER_CLAIM = () => Math.max(1, Number(process.env.CLAIM_MAX || 1000));
 const RATE = () => Math.max(0, Number(process.env.CLAIM_RATE || 1));        // tSGA per coin
@@ -41,12 +40,15 @@ export default async function handler(req, res) {
   if (amount < 1) return json(res, 400, { error: 'NOTHING TO CLAIM' });
   busy.add(wallet);
   try {
+    const { sendTokens } = await import('../lib/payout.js');   // loaded here so a setup error still answers in JSON
     const { signature } = await sendTokens({ rpcUrl, mintAddress: mint, recipientAddress: wallet, amount });
     lastClaim.set(wallet, Date.now());
     return json(res, 200, { ok: true, coins: spend, amount, signature });
   } catch (e) {
-    console.error('claim failed', e && e.message);
-    return json(res, 502, { error: 'COULD NOT SEND. TRY AGAIN SOON' });
+    const why = String((e && e.message) || e).slice(0, 160);
+    console.error('claim failed', why);
+    // Test coin only: show the reason so setup problems are easy to fix. Hide it before mainnet.
+    return json(res, 502, { error: 'COULD NOT SEND: ' + why.toUpperCase() });
   } finally {
     busy.delete(wallet);
   }

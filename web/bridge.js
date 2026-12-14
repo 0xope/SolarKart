@@ -209,14 +209,17 @@ async function claimRewards(data) {
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.token },
       body: JSON.stringify({ coins: Math.floor(Number(data.coins) || 0) }),
     });
-    const d = await r.json().catch(() => ({}));
+    const text = await r.text();
+    let d = {};
+    try { d = JSON.parse(text); } catch (_) { /* not JSON: Vercel error page */ }
     if (r.ok && d.ok) {
       reply({ ok: true, amount: d.amount, coins: d.coins, signature: d.signature });
       lastBalanceAt = 0;
       return pushState(true);
     }
     if (r.status === 401) { forget(); send('wallet_state', walletState()); }
-    return reply({ ok: false, error: d.error || 'CLAIM FAILED' });
+    const raw = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    return reply({ ok: false, error: d.error || `CLAIM FAILED (${r.status}${raw ? ': ' + raw : ''})` });
   } catch (_) {
     return reply({ ok: false, error: 'NO CONNECTION. TRY AGAIN' });
   }
