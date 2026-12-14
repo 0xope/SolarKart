@@ -10,3 +10,10 @@ services:
     envVars:
       - key: SERVER_ARGS
         value: --min=2 --wait=20 --track=rotate
+      # Leaderboard: fill these in on the Render dashboard (secrets are not stored here)
+      - key: SESSION_SECRET
+        sync: false
+      - key: RESULTS_URL
+        sync: false
+      - key: RESULTS_SECRET
+        sync: false

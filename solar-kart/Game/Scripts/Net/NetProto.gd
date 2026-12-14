@@ -54,6 +54,20 @@ const ROOM_CODE_CHARS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # no 0/O, 1/I
 const PING_EVERY := 5.0             # client keep-alive while waiting in the lobby
 const FINISH_GRACE := 25.0         # after the first finisher, others get this long
 const MAX_NAME := 12
+const CLOSE_LEFT := 4001            # WebSocket close code: "I left on purpose" (arrives even if "bye" is lost)
+
+## Leaderboard points for one match (the race server decides; the website only adds them up).
+## Finishers: 20 for finishing + up to 80 more by place, scaled to the field size, so a
+## win against 5 players (100) is worth more than a win against 1 (36). Still racing
+## when the match ended: 5. Left or under review: 0.
+static func points_for(place: int, players: int, fin: bool, left: bool, review: bool) -> int:
+	if left or review:
+		return 0
+	if not fin:
+		return 5
+	var n := clampi(players, 1, MAX_PLAYERS)
+	var beaten := clampi(n - place, 0, MAX_PLAYERS - 1)
+	return 20 + int(round(80.0 * float(beaten) / float(MAX_PLAYERS - 1)))
 
 static func encode(d: Dictionary) -> String:
 	return JSON.stringify(d)

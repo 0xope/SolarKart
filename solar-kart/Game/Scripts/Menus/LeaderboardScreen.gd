@@ -1,9 +1,14 @@
 extends MenuScreen
 
-## Leaderboard: Global / Friends / Weekly boards, top-player card, your rank
-## and a live countdown to the Monday 00:00 UTC weekly payout.
+## Leaderboard: ALL TIME / THIS WEEK / LAST WEEK boards, top-player card, your rank,
+## racer cards and a live countdown to the Monday 00:00 UTC weekly reset.
+## Real data: the race server reports every public online match to the website
+## (web/api/results.js); the page fetches the boards (web/api/leaderboard.js).
+## Only wallet players are ranked. In the editor a sample board is shown.
 
-const TABS := ["global", "friends", "weekly"]
+const TABS := ["global", "weekly", "lastweek"]        # buttons: GlobalTab, FriendsTab, WeeklyTab
+const TAB_TEXT := ["ALL TIME", "THIS WEEK", "LAST WEEK"]
+const TAB_ICONS := ["ico_globe", "ico_calendar", "ico_trophy"]
 const POS_COLORS := [Color(1, 0.8, 0.15), Color(0.85, 0.9, 1), Color(1, 0.6, 0.3)]
 const CROWNS := ["ico_crown_gold", "ico_crown_silver", "ico_crown_bronze"]
 
@@ -12,9 +17,11 @@ var _tick := 0.0
 var _press_pos := Vector2.ZERO
 
 func _setup() -> void:
-	%GlobalTab.pressed.connect(_select.bind("global"))
-	%FriendsTab.pressed.connect(_select.bind("friends"))
-	%WeeklyTab.pressed.connect(_select.bind("weekly"))
+	var tabs := [%GlobalTab, %FriendsTab, %WeeklyTab]
+	for i in tabs.size():
+		(tabs[i] as Button).text = TAB_TEXT[i]
+		(tabs[i] as Button).icon = UIKit.tex(TAB_ICONS[i])
+		(tabs[i] as Button).pressed.connect(_select.bind(TABS[i]))
 	WebBridge.on("leaderboard", _on_board)
 	_select("global")
 
@@ -29,7 +36,7 @@ func _process(delta: float) -> void:
 	if _tick <= 0.0:
 		_tick = 1.0
 		var s := PlayerData.seconds_to_reset()
-		%PoolText.text = "RESETS IN %dD %02dH %02dM" % [s / 86400, (s % 86400) / 3600, (s % 3600) / 60]
+		%PoolText.text = "FINAL STANDINGS" if _board == "lastweek" else "WEEK RESETS IN %dD %02dH %02dM" % [s / 86400, (s % 86400) / 3600, (s % 3600) / 60]
 
 func _select(board: String) -> void:
 	_board = board
@@ -38,15 +45,16 @@ func _select(board: String) -> void:
 		var b := tabs[i] as Button
 		b.theme_type_variation = &"GoldButton" if TABS[i] == board else &"TabButton"
 		b.add_theme_font_size_override("font_size", 32)
-	%PointsHeader.text = "WEEK POINTS" if board == "weekly" else "TOTAL POINTS"
-	_on_board({"board": board})          # empty state until real rows arrive
+	%PointsHeader.text = "TOTAL POINTS" if board == "global" else "WEEK POINTS"
+	_tick = 0.0
+	_on_board({"board": board, "loading": true})     # placeholder until the rows arrive
 	WebBridge.request("leaderboard_request", {"board": board})
 
 func _on_board(data: Dictionary) -> void:
 	if str(data.get("board", "")) != _board:
 		return
 	var rows: Array = data.get("rows", [])
-	var weekly := _board == "weekly"
+	var weekly := _board != "global"
 	UIKit.clear(%Rows)
 	for i in rows.size():
 		var row := _make_row(i, rows[i], weekly)
@@ -56,7 +64,14 @@ func _on_board(data: Dictionary) -> void:
 	%TopRankIcon.visible = not rows.is_empty()
 	%TopRank.visible = not rows.is_empty()
 	if rows.is_empty():
-		%Rows.add_child(UIKit.colored("NO RANKINGS YET", 28, UIKit.DIM, HORIZONTAL_ALIGNMENT_CENTER))
+		var msg := "NO RANKINGS YET  -  WIN ONLINE MATCHES TO TOP THE BOARD"
+		if bool(data.get("loading", false)):
+			msg = "LOADING..."
+		elif data.has("error"):
+			msg = str(data["error"]).to_upper()
+		elif _board == "lastweek":
+			msg = "NO RACES LAST WEEK"
+		%Rows.add_child(UIKit.colored(msg, 28, UIKit.RED if data.has("error") else UIKit.DIM, HORIZONTAL_ALIGNMENT_CENTER))
 		%TopName.text = "-"
 		%TopPoints.text = "-"
 	if rows.size() > 0:
@@ -69,8 +84,17 @@ func _on_board(data: Dictionary) -> void:
 		%TopPoints.text = UIKit.fmt(int(top["points"])) + " PTS"
 		UIKit.punch(%Trophy, 1.06)
 	var me: Dictionary = data.get("me", {})
-	%MeRow.visible = not me.is_empty()
-	if not me.is_empty():
+	%MeRow.visible = not bool(data.get("loading", false))
+	%MyRankIcon.visible = not me.is_empty()
+	%MyRank.visible = not me.is_empty()
+	if me.is_empty():
+		%MyPos.text = "-"
+		%MyPoints.text = ""
+		if not PlayerData.wallet_connected and WebBridge.is_web():
+			%MyName.text = "CONNECT A WALLET + PLAY ONLINE TO GET RANKED"
+		else:
+			%MyName.text = "PLAY AN ONLINE MATCH TO GET RANKED"
+	else:
 		var my_rank := PlayerData.rank_for_points(int(me.get("points", 0)), weekly)
 		%MyPos.text = str(me.get("position", "-"))
 		%MyName.text = str(me.get("name", PlayerData.player_name)).to_upper()
@@ -153,9 +177,22 @@ func _open_row(i: int, r: Dictionary, weekly: bool) -> void:
 	rr.add_child(UIKit.colored(UIKit.RANKS[rank]["text"], 30, UIKit.RANKS[rank]["color"]))
 	info.add_child(rr)
 	info.add_child(UIKit.colored("#%d  •  %s %s" % [i + 1, UIKit.fmt(pts), "WEEK PTS" if weekly else "PTS"], 28, UIKit.GOLD))
+	if str(r.get("wallet", "")) != "":
+		info.add_child(UIKit.colored(str(r["wallet"]), 20, UIKit.DIM))
 	top.add_child(info)
 	body.add_child(top)
-	var gap := pts - PlayerData.career_points() if not weekly else 0
+	if r.has("matches"):
+		var chips := UIKit.hbox(14, BoxContainer.ALIGNMENT_CENTER)
+		for c in [["MATCHES", int(r.get("matches", 0))], ["WINS", int(r.get("wins", 0))], ["PODIUMS", int(r.get("podiums", 0))]]:
+			var cp := UIKit.panel(&"Pill")
+			var cc := UIKit.vbox(-4, BoxContainer.ALIGNMENT_CENTER)
+			cc.add_child(UIKit.colored(c[0], 18, UIKit.CYAN, HORIZONTAL_ALIGNMENT_CENTER))
+			cc.add_child(UIKit.label(UIKit.fmt(c[1]), 34, &"", HORIZONTAL_ALIGNMENT_CENTER))
+			cp.add_child(cc)
+			cp.custom_minimum_size = Vector2(190, 0)
+			chips.add_child(cp)
+		body.add_child(chips)
+	var gap := 0
 	if gap > 0:
 		body.add_child(UIKit.colored("%s PTS AHEAD OF YOU - WIN ONLINE MATCHES TO CATCH UP!" % UIKit.fmt(gap), 22, UIKit.CYAN, HORIZONTAL_ALIGNMENT_CENTER))
 	body.add_child(modal_buttons([["CLOSE", &"TabButton", close_modal]]))

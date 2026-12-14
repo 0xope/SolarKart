@@ -187,6 +187,9 @@ function walletState() {
     sol: on ? state.sol : 0,
     sol_usd: 0,
     sga: on ? Math.floor(state.sga + 1e-9) : 0,
+    // The signed-in session, so the race server can tell which wallet is racing (ranked
+    // matches). It proves nothing more than the sign-in itself and expires in 7 days.
+    session: on ? state.token : '',
     // Earnings / claims arrive with the leaderboard + prizes step.
     earned: 0, claimed: 0, pending: 0, activity: [],
   };
@@ -293,6 +296,20 @@ async function shopPurchase(data) {
     reply({ ok: false, error: /reject|denied|cancel/i.test(msg) ? 'PAYMENT CANCELLED' : msg.toUpperCase().slice(0, 120) });
   }
   return undefined;
+}
+
+/** Real boards from api/leaderboard.js (filled by the race server's match results). */
+async function leaderboard(data) {
+  const board = ['global', 'weekly', 'lastweek'].includes(data.board) ? data.board : 'global';
+  try {
+    const me = state.address && state.token ? `&me=${enc(state.address)}` : '';
+    const r = await fetch(`/api/leaderboard?board=${board}${me}&limit=50`);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return send('leaderboard', { board, rows: [], error: d.error || 'LEADERBOARD UNAVAILABLE' });
+    return send('leaderboard', { ...d, board, signed_in: !!me });
+  } catch (_) {
+    return send('leaderboard', { board, rows: [], error: 'NO CONNECTION. TRY AGAIN' });
+  }
 }
 
 async function pushState(withBalances = true) {
@@ -482,6 +499,7 @@ window.addEventListener('message', async (ev) => {
     case 'wallet_refresh': return pushState(true);
     case 'claim_rewards': return claimRewards(data);
     case 'shop_purchase': return shopPurchase(data);
+    case 'leaderboard_request': return leaderboard(data);
     case 'exit_game': location.href = 'https://solanagames.app'; return undefined;
     default: return undefined;   // shop, claims, leaderboard: next steps
   }

@@ -35,6 +35,10 @@ extends Node
 
 enum Phase { LOBBY, LOADING, STARTING, RACING, DONE }
 
+## Loaded by path (not class name) so a fresh export / server build without an editor
+## import still finds it.
+const Auth := preload("res://Game/Scripts/Net/NetAuth.gd")
+
 var code := ""                      # "" = public quick-match room, else private room code
 var room_no := 0
 var min_players := NetProto.MIN_PLAYERS
@@ -168,13 +172,14 @@ func admit(ws: WebSocketPeer, msg: Dictionary) -> void:
 	var key := "%08x%08x" % [_rng.randi(), _rng.randi()]
 	_players[pid] = {"id": pid, "ws": ws, "slot": slot, "name": nm, "rate": 0.0, "key": key,
 		"away": false, "away_ms": 0, "loaded": false,
+		"wallet": Auth.wallet_from_token(String(msg.get("auth", ""))),   # "" = guest (not ranked)
 		"pos": Vector3.ZERO, "yaw": 0.0, "spd": 0.0,
 		"ct": -1.0, "fresh": false,                 # sender's clock of the last state, new since last snapshot?
 		"vt": -1, "vl": 0,                          # vote: track index / laps (-1 / 0 = any)
 		"ready": false,
 		"last_ms": Time.get_ticks_msec()}
 	_reset_run(_players[pid])
-	print(_tag() + "+ %s (id %d, slot %d) | %d in room" % [nm, pid, slot, _players.size()])
+	print(_tag() + "+ %s (id %d, slot %d%s) | %d in room" % [nm, pid, slot, ", wallet" if String(_players[pid]["wallet"]) != "" else "", _players.size()])
 	var pick := _vote_result()
 	_send(_players[pid], {
 		"t": "welcome", "id": pid, "key": key, "slot": slot, "track": pick[0], "laps": pick[1],
@@ -209,6 +214,13 @@ func _poll_players(delta: float) -> void:
 		ws.poll()
 		p["rate"] = maxf(0.0, float(p["rate"]) - 120.0 * delta)
 		var st := ws.get_ready_state()
+		# Read what arrived FIRST: a player who pressed leave sends "bye" and closes
+		# right away. Checking "closed" first would miss the bye and treat a real
+		# leave as a lost connection (others would wait for them to come back).
+		if _read_packets(id, p, ws, st == WebSocketPeer.STATE_OPEN) \
+				or (st == WebSocketPeer.STATE_CLOSED and ws.get_close_code() == NetProto.CLOSE_LEFT):
+			_drop(id, "left")
+			continue
 		var now := Time.get_ticks_msec()
 		var silent := float(now - int(p["last_ms"])) / 1000.0
 		if _in_match() and id in _match_ids:
@@ -220,50 +232,45 @@ func _poll_players(delta: float) -> void:
 				_set_away(p, true, "connection lost" if st == WebSocketPeer.STATE_CLOSED else "no updates")
 			if bool(p["away"]) and float(now - int(p["away_ms"])) / 1000.0 > NetProto.RESUME_WINDOW:
 				_drop(id, "timed out")
-				continue
-			if st != WebSocketPeer.STATE_OPEN:
-				continue
 		else:
 			if st == WebSocketPeer.STATE_CLOSED:
 				_drop(id, "disconnected")
-				continue
-			if st != WebSocketPeer.STATE_OPEN:
-				continue
-			if silent > NetProto.IDLE_TIMEOUT:
+			elif st == WebSocketPeer.STATE_OPEN and silent > NetProto.IDLE_TIMEOUT:
 				_drop(id, "timed out")
-				continue
-		var kick := false
-		while ws.get_available_packet_count() > 0:
-			p["rate"] = float(p["rate"]) + 1.0
-			p["last_ms"] = Time.get_ticks_msec()
-			if bool(p["away"]):
-				_set_away(p, false, "")         # same socket came back (e.g. the tab was hidden)
-			var raw := ws.get_packet().get_string_from_utf8()
-			if float(p["rate"]) > 240.0 or raw.length() > 512:
-				_flag(p, "flooding the server")
+
+## Handles every message waiting from one player. Returns true if they asked to
+## leave (or flooded the server) and must be dropped.
+func _read_packets(id: int, p: Dictionary, ws: WebSocketPeer, open: bool) -> bool:
+	var kick := false
+	while ws.get_available_packet_count() > 0:
+		p["rate"] = float(p["rate"]) + 1.0
+		p["last_ms"] = Time.get_ticks_msec()
+		if bool(p["away"]) and open:
+			_set_away(p, false, "")             # same socket came back (e.g. the tab was hidden)
+		var raw := ws.get_packet().get_string_from_utf8()
+		if float(p["rate"]) > 240.0 or raw.length() > 512:
+			_flag(p, "flooding the server")
+			return true
+		var msg := NetProto.decode(raw)
+		match String(msg.get("t", "")):
+			"s":
+				_on_state(p, msg)
+			"vote":
+				_on_vote(p, msg)
+			"ping":
+				_send(p, {"t": "pong", "c": msg.get("c", 0)})   # keep-alive + ping measure
+			"loaded":
+				if not bool(p["loaded"]):
+					p["loaded"] = true
+					if _phase == Phase.LOADING:
+						_broadcast_loading()
+			"ready":
+				if _phase == Phase.LOBBY or (_phase == Phase.DONE and not (id in _match_ids)):
+					p["ready"] = bool(msg.get("on", false))
+					_broadcast_lobby()
+			"bye":
 				kick = true
-				break
-			var msg := NetProto.decode(raw)
-			match String(msg.get("t", "")):
-				"s":
-					_on_state(p, msg)
-				"vote":
-					_on_vote(p, msg)
-				"ping":
-					_send(p, {"t": "pong", "c": msg.get("c", 0)})   # keep-alive + ping measure
-				"loaded":
-					if not bool(p["loaded"]):
-						p["loaded"] = true
-						if _phase == Phase.LOADING:
-							_broadcast_loading()
-				"ready":
-					if _phase == Phase.LOBBY or (_phase == Phase.DONE and not (id in _match_ids)):
-						p["ready"] = bool(msg.get("on", false))
-						_broadcast_lobby()
-				"bye":
-					kick = true
-		if kick:
-			_drop(id, "left")
+	return kick
 
 # --- lobby vote --------------------------------------------------------------------
 
@@ -620,15 +627,66 @@ func _end_race() -> void:
 	for i in rows.size():
 		var p: Dictionary = rows[i]
 		var fin := bool(p["finished"])
+		var quit := _gone.has(int(p["id"])) and not fin
+		var ranked := String(p.get("wallet", "")) != "" and code == ""
 		order.append({"id": p["id"], "name": p["name"], "place": i + 1, "fin": fin,
 			"time": snappedf(float(int(p["finish_ms"])) / 1000.0, 0.001) if fin else -1.0,
-			"left": _gone.has(int(p["id"])) and not fin, "review": bool(p["review"])})
+			"left": quit, "review": bool(p["review"]),
+			"pts": NetProto.points_for(i + 1, _start_count, fin, quit, bool(p["review"])) if ranked else 0,
+			"ranked": ranked})
 	print(_tag() + "RESULT: ", JSON.stringify(order))
 	_last_order = order
 	_save_proof(order, everyone)
+	_report(order, everyone)
 	_broadcast({"t": "result", "order": order})
 	_phase = Phase.DONE
 	_done_left = 15.0
+
+# --- leaderboard: send the official result to the website ---------------------------
+## RESULTS_URL (e.g. https://<site>/api/results) + RESULTS_SECRET on the race server.
+## Only wallet players are listed; the website adds their points (private rooms: none).
+static var _boot := ""
+
+func _report(order: Array, everyone: Dictionary) -> void:
+	var url := OS.get_environment("RESULTS_URL").strip_edges()
+	var key := OS.get_environment("RESULTS_SECRET").strip_edges()
+	if url == "" or key == "":
+		return
+	if code != "":
+		return                          # private rooms are not ranked
+	var rows: Array = []
+	for o in order:
+		var p: Dictionary = everyone.get(int(o["id"]), {})
+		var w := String(p.get("wallet", ""))
+		if w == "":
+			continue
+		rows.append({"wallet": w, "name": o["name"], "place": o["place"], "pts": o["pts"],
+			"fin": o["fin"], "left": o["left"], "review": o["review"]})
+	if rows.is_empty():
+		return
+	if _boot == "":
+		_rng.randomize()
+		_boot = "%x" % _rng.randi()
+	var body := JSON.stringify({"match": "%s-r%d-m%d-%d" % [_boot, room_no, _match_no, int(Time.get_unix_time_from_system())],
+		"private": false, "players_at_start": _start_count, "track": track_scene.get_file(), "laps": laps, "rows": rows})
+	_post_result(url, key, body, 0)
+
+func _post_result(url: String, key: String, body: String, attempt: int) -> void:
+	var http := HTTPRequest.new()
+	http.timeout = 15.0
+	add_child(http)
+	http.request_completed.connect(func(result: int, status: int, _h: PackedStringArray, _b: PackedByteArray):
+		http.queue_free()
+		if result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300:
+			print(_tag() + "result sent to the leaderboard")
+		elif attempt < 4:
+			print(_tag() + "leaderboard send failed (%d / HTTP %d), retrying" % [result, status])
+			get_tree().create_timer(5.0 * (attempt + 1)).timeout.connect(_post_result.bind(url, key, body, attempt + 1))
+		else:
+			push_warning("NetRoom: could not send the result to the leaderboard"))
+	var err := http.request(url, ["Content-Type: application/json", "Authorization: Bearer " + key], HTTPClient.METHOD_POST, body)
+	if err != OK:
+		http.queue_free()
 
 ## Everything needed to settle a dispute later: result, flags and every run.
 func _save_proof(order: Array, everyone: Dictionary) -> void:

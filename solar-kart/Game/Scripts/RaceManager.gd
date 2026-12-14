@@ -698,10 +698,13 @@ func set_server_result(order: Array, my_id: int) -> void:
 	_server_order = order
 	_my_net_id = my_id
 	server_state = "official"
+	PlayerData.last_rank_pts = -1
 	for row in order:
 		if row is Dictionary and int(row.get("id", -1)) == my_id:
 			player_place = int(row.get("place", player_place))
 			server_review = bool(row.get("review", false))
+			if bool(row.get("ranked", false)):
+				PlayerData.last_rank_pts = int(row.get("pts", 0))
 	total_racers = maxi(order.size(), 1)
 	placement_changed.emit(player_place, total_racers)
 
@@ -715,7 +718,11 @@ func online_status_text() -> String:
 	if server_state == "lost":
 		return "CONNECTION LOST  -  THIS RACE IS NOT COUNTED"
 	if server_state == "official":
-		return "OFFICIAL RESULT  -  YOUR RACE IS UNDER REVIEW" if server_review else "OFFICIAL RESULT"
+		if server_review:
+			return "OFFICIAL RESULT  -  YOUR RACE IS UNDER REVIEW"
+		if PlayerData.last_rank_pts >= 0:
+			return "OFFICIAL RESULT  -  +%d LEADERBOARD PTS" % PlayerData.last_rank_pts
+		return "OFFICIAL RESULT  -  CONNECT A WALLET TO BE RANKED"
 	var left := float(server_eta_ms - Time.get_ticks_msec()) / 1000.0
 	if server_eta_ms > 0 and left > 0.0:
 		return "VERIFYING...  OFFICIAL RESULT IN %d s" % ceili(left)

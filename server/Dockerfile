@@ -17,7 +17,7 @@ COPY server/project.godot ./project.godot
 COPY solar-kart/Game/Scripts/Net/NetProto.gd \
      solar-kart/Game/Scripts/Net/NetTrack.gd \
      solar-kart/Game/Scripts/Net/NetServer.gd      solar-kart/Game/Scripts/Net/NetRoom.gd \
-     solar-kart/Game/Scripts/Net/OnlineServer.gd \
+     solar-kart/Game/Scripts/Net/OnlineServer.gd   solar-kart/Game/Scripts/Net/NetAuth.gd \
      ./Game/Scripts/Net/
 COPY solar-kart/Game/Scenes/Net/OnlineServer.tscn ./Game/Scenes/Net/
 COPY solar-kart/Game/Data/Tracks/ ./Game/Data/Tracks/
@@ -28,5 +28,9 @@ RUN godot --headless --path /app --import || true
 # Render (and most hosts) pass the port in $PORT. The server reads it.
 ENV PORT=10000
 ENV SERVER_ARGS="--min=2 --wait=20 --track=rotate"
+# Leaderboard (set these in Render > Environment, never in this file):
+#   SESSION_SECRET  same value as on Vercel: lets the server check players' wallet sign-ins
+#   RESULTS_URL     https://<your site>/api/results
+#   RESULTS_SECRET  same value as on Vercel
 EXPOSE 10000
 CMD godot --headless --path /app -- $SERVER_ARGS

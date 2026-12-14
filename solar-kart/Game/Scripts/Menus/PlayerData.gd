@@ -142,6 +142,8 @@ static var wallet_name := ""       # e.g. "Phantom" (from the host page)
 static var wallet_network := ""    # "devnet" / "mainnet"
 static var sol_balance := 0.0
 static var sol_usd := 0.0
+static var session_token := ""     # wallet sign-in (from the web page): sent to the race server so we are ranked
+static var last_rank_pts := -1     # leaderboard points from the last online match (-1 = not ranked)
 static var sga_earned := 0
 static var sga_claimed := 0
 static var sga_pending := 0
@@ -600,12 +602,13 @@ static func mark_seen(cat: String) -> void:
 	save()
 
 # ------------------------------------------------------------------ leaderboard
+## Rank badge from leaderboard points (a match gives 5-100). Weekly boards use lower bars.
 static func rank_for_points(points: int, weekly := false) -> String:
-	var p := points * (10 if weekly else 1)
-	if p >= 90000: return "legend"
-	if p >= 78000: return "champion"
-	if p >= 72000: return "elite"
-	if p >= 60000: return "veteran"
+	var bars := [2500, 1200, 600, 200] if weekly else [10000, 5000, 2500, 800]
+	if points >= bars[0]: return "legend"
+	if points >= bars[1]: return "champion"
+	if points >= bars[2]: return "elite"
+	if points >= bars[3]: return "veteran"
 	return "racer"
 
 const _SAMPLE_NAMES := ["SolarRacer", "KartMaster", "SpeedySage", "RacingPro", "KartKing", "TrackLegend",
@@ -665,6 +668,7 @@ static func apply_wallet_state(s: Dictionary) -> void:
 	sol_balance = float(s.get("sol", 0.0))
 	sol_usd = float(s.get("sol_usd", 0.0))
 	coins = int(s.get("sga", coins))
+	session_token = str(s.get("session", ""))
 	sga_earned = int(s.get("earned", 0))
 	sga_claimed = int(s.get("claimed", 0))
 	sga_pending = int(s.get("pending", 0))

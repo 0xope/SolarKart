@@ -126,7 +126,7 @@ func leave() -> void:
 		if _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
 			_ws.send_text(NetProto.encode({"t": "bye"}))
 			_ws.poll()
-			_ws.close(1000)
+			_ws.close(NetProto.CLOSE_LEFT, "bye")   # the close code says "left" even if the bye is lost
 		_ws = null
 	_opened = false
 	_url = ""
@@ -221,7 +221,8 @@ func _process(delta: float) -> void:
 				_opened = true
 				_last_rx_ms = Time.get_ticks_msec()
 				var hello := {"t": "hello", "ver": NetProto.VERSION,
-					"name": _hello_name, "ticket": _ticket, "room": _want_room, "create": _want_create}
+					"name": _hello_name, "ticket": _ticket, "room": _want_room, "create": _want_create,
+					"auth": PlayerData.session_token}     # wallet sign-in: ranked on the leaderboard
 				if resuming:
 					hello["resume"] = my_key
 				_ws.send_text(NetProto.encode(hello))
