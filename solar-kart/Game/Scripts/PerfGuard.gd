@@ -83,7 +83,34 @@ func _update_overlay(delta: float) -> void:
 			" (AUTO)" if GameSettings.quality == GameSettings.AUTO else "", get_tree().root.scaling_3d_scale,
 			get_tree().root.size.x, get_tree().root.size.y],
 		"%s  |  %s" % [RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name()],
+		gpu_info(),
 	])
+
+static var _gpu_info := ""
+
+## The real graphics card behind the browser (Godot only sees "WebKit WebGL").
+## SwiftShader / llvmpipe / Basic Render = the browser draws with the CPU: graphics
+## acceleration is off or blocked, and the game can never run smoothly like that.
+static func gpu_info() -> String:
+	if _gpu_info != "":
+		return _gpu_info
+	if not OS.has_feature("web"):
+		_gpu_info = "GPU %s  |  CPU CORES %d" % [RenderingServer.get_video_adapter_name(), OS.get_processor_count()]
+		return _gpu_info
+	var js := """(() => { try {
+		const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+		const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+		const r = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : (gl ? gl.getParameter(gl.RENDERER) : 'NO WEBGL');
+		return String(r) + '|' + (navigator.hardwareConcurrency || 0) + '|' + (document.hidden ? 'HIDDEN' : 'VISIBLE');
+	} catch (e) { return 'UNKNOWN|0|'; } })()"""
+	var parts := str(JavaScriptBridge.eval(js, true)).split("|")
+	var gpu := parts[0] if parts.size() > 0 else "UNKNOWN"
+	var cores := parts[1] if parts.size() > 1 else "?"
+	var low := gpu.to_lower()
+	var soft := "swiftshader" in low or "llvmpipe" in low or "basic render" in low or "software" in low
+	_gpu_info = ("!! SOFTWARE RENDERING: turn on graphics acceleration in the browser  |  " if soft else "") \
+		+ "GPU %s  |  CPU CORES %s" % [gpu.left(70), cores]
+	return _gpu_info
 
 func _process(delta: float) -> void:
 	_update_overlay(delta)

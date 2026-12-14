@@ -27,8 +27,8 @@ extends CharacterBody3D
 @export var collision_speed_loss := 0.35
 @export var collision_reference_speed := 18.0
 
-@export var off_road_speed_multiplier := 0.65   # top speed when fully off the road (was 0.48)
-@export var off_road_drag := 2.5                # extra slowdown when fully off the road (was 5.0)
+@export var off_road_speed_multiplier := 0.91   # top speed when fully off the road (was 0.48)
+@export var off_road_drag := 0.63                # extra slowdown when fully off the road (was 5.0)
 @export var road_edge_margin := 0.35
 ## Running wide at the very edge of the track is free: no slowdown for this many
 ## metres past the curb, then the off-road penalty builds up over off_road_full_depth.
@@ -36,9 +36,9 @@ extends CharacterBody3D
 @export var off_road_full_depth := 8.0
 ## How fast the speed cap follows the surface (per second): the slowdown eases in
 ## over about a second instead of hitting at once.
-@export var off_road_blend_rate := 0.6
+@export var off_road_blend_rate := 0.15
 ## Above the (lower) off-road cap the kart slows at most this fast (m/s per s).
-@export var off_road_ease := 6.0
+@export var off_road_ease := 1.5
 @export var road_data_path := "res://Game/Assets/enviroment/Tracks/KartRing/KartRing.json"
 @export var road_reference_path: NodePath
 @export var road_width := 8.0

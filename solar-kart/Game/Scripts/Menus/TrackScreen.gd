@@ -15,9 +15,9 @@ const TRACKS := [
 	 "scene": "res://Game/Scenes/CanyonTrack.tscn", "json": "res://Game/Assets/enviroment/Tracks/SunsetCanyon/SunsetCanyon.json"},
 	{"name": "FROST PEAK", "region": "ICE VALLEY", "art": "frost", "stars": 3, "length": "2.7 KM", "corners": 17, "locked": false,
 	 "scene": "res://Game/Scenes/FrostTrack.tscn", "json": "res://Game/Assets/enviroment/Tracks/FrostPeak/FrostPeak.json"},
-	{"name": "DOWNTOWN DASH", "region": "SOLAR CITY", "art": "downtown", "stars": 4, "length": "2.3 KM", "corners": 14, "locked": true,
+	{"name": "DOWNTOWN DASH", "region": "SOLAR CITY", "art": "downtown", "stars": 4, "length": "2.3 KM", "corners": 14, "locked": false,
 	 "scene": "res://Game/Scenes/DowntownTrack.tscn", "json": "res://Game/Assets/enviroment/Tracks/DowntownDash/DowntownDash.json"},
-	{"name": "VOLCANO RUSH", "region": "EMBER PEAK", "art": "volcano", "stars": 5, "length": "2.9 KM", "corners": 20, "locked": true,
+	{"name": "VOLCANO RUSH", "region": "EMBER PEAK", "art": "volcano", "stars": 5, "length": "2.9 KM", "corners": 20, "locked": false,
 	 "scene": "res://Game/Scenes/VolcanoTrack.tscn", "json": "res://Game/Assets/enviroment/Tracks/VolcanoRush/VolcanoRush.json"},
 ]
 
@@ -48,6 +48,9 @@ func _ready() -> void:
 			(thumbs[i] as Button).icon = load(PIX + "thumb_%s.png" % TRACKS[i]["art"])
 			# The selected thumb uses the GoldButton look, which tints icons almost
 			# black (made for small icons on cyan). A picture must keep its colours.
+			# keep all 5 thumbs inside the left panel (the 5th used to slide under START RACE)
+			(thumbs[i] as Button).add_theme_constant_override("icon_max_width", 150)
+			(thumbs[i] as Button).custom_minimum_size = Vector2(186, 118)
 			for c in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color", "icon_disabled_color"]:
 				(thumbs[i] as Button).add_theme_color_override(c, Color.WHITE)
 			var lock := thumbs[i].get_node_or_null("Lock") as CanvasItem

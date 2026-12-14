@@ -1,0 +1,7 @@
+{
+  "name": "solarkart-test-token",
+  "private": true,
+  "type": "module",
+  "scripts": { "create": "node create-test-token.mjs", "balance": "node create-test-token.mjs --balance" },
+  "dependencies": { "@solana/spl-token": "^0.4.9", "@solana/web3.js": "^1.98.0" }
+}

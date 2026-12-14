@@ -145,6 +145,14 @@ static var sol_usd := 0.0
 static var sga_earned := 0
 static var sga_claimed := 0
 static var sga_pending := 0
+
+## TEST MODE: race coins can be swapped 1:1 for the devnet test coin (tSGA) from the wallet screen.
+## Set false once prizes come from the server (sga_pending).
+const TEST_COIN_CLAIM := true
+
+## What the CLAIM button can send right now.
+static func claimable() -> int:
+	return race_coins if TEST_COIN_CLAIM else sga_pending
 static var activity: Array = []   # [{"text", "amount", "when"}]
 static var data_is_live := false  # true once real data arrived from the web page
 

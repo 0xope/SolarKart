@@ -42,7 +42,7 @@ func _process(delta: float) -> void:
 	# idle float on the wallet art + glow pulse on the claim button
 	if %ConnectView.visible:
 		%WalletArt.position.y = sin(Time.get_ticks_msec() * 0.003) * 6.0
-	if %ConnectedView.visible and PlayerData.sga_pending > 0 and not _waiting:
+	if %ConnectedView.visible and PlayerData.claimable() > 0 and not _waiting:
 		var k := 0.85 + 0.15 * sin(Time.get_ticks_msec() * 0.006)
 		%ClaimButton.modulate = Color(1, k + 0.15, k)
 		%Gift.rotation = sin(Time.get_ticks_msec() * 0.008) * 0.06
@@ -221,13 +221,13 @@ func _copy() -> void:
 func _claim() -> void:
 	if _waiting:
 		return
-	if PlayerData.sga_pending <= 0:
+	if PlayerData.claimable() <= 0:
 		toast.emit("NOTHING TO CLAIM YET")
 		return
 	_waiting = true
-	%ClaimButton.text = "SIGN..." if WebBridge.is_web() else "..."
+	%ClaimButton.text = "SENDING..."
 	%ClaimButton.disabled = true
-	WebBridge.request("claim_rewards")
+	WebBridge.request("claim_rewards", {"coins": PlayerData.claimable()})
 
 func _on_state(_d: Dictionary) -> void:
 	var was_connected: bool = %ConnectedView.visible
@@ -247,7 +247,11 @@ func _on_claim(d: Dictionary) -> void:
 	%ClaimButton.disabled = false
 	if bool(d.get("ok", false)):
 		sfx("coin")
-		toast.emit("%s SGA SENT TO YOUR WALLET" % UIKit.fmt(int(d.get("amount", 0))))
+		if PlayerData.TEST_COIN_CLAIM:
+			PlayerData.race_coins = maxi(0, PlayerData.race_coins - int(d.get("coins", d.get("amount", 0))))
+			PlayerData.sga_claimed += int(d.get("amount", 0))
+			PlayerData.save()
+		toast.emit("%s tSGA SENT TO YOUR WALLET" % UIKit.fmt(int(d.get("amount", 0))))
 		UIKit.punch(%SgaValue, 1.25)
 	else:
 		sfx("error")
@@ -271,13 +275,15 @@ func _show_state(animate: bool) -> void:
 	%AddressLabel.text = PlayerData.short_address()
 	%EarnedValue.text = UIKit.fmt(PlayerData.sga_earned)
 	%ClaimedValue.text = UIKit.fmt(PlayerData.sga_claimed)
-	%PendingValue.text = UIKit.fmt(PlayerData.sga_pending)
-	%PendingValue.add_theme_color_override("font_color", UIKit.GOLD if PlayerData.sga_pending > 0 else UIKit.WHITE)
-	if PlayerData.sga_pending > 0:
-		%ClaimText.text = "%s SGA in prizes is ready to send to your wallet." % UIKit.fmt(PlayerData.sga_pending)
+	var pending := PlayerData.claimable()
+	%PendingValue.text = UIKit.fmt(pending)
+	%PendingValue.add_theme_color_override("font_color", UIKit.GOLD if pending > 0 else UIKit.WHITE)
+	if pending > 0:
+		%ClaimText.text = ("%s coins can be swapped for %s tSGA (test coin) in your wallet." if PlayerData.TEST_COIN_CLAIM \
+			else "%s SGA in prizes is ready to send to your wallet.") % ([UIKit.fmt(pending), UIKit.fmt(pending)] if PlayerData.TEST_COIN_CLAIM else [UIKit.fmt(pending)])
 	else:
-		%ClaimText.text = "Nothing to claim. Online match prizes are not live yet."
-	%ClaimButton.disabled = PlayerData.sga_pending <= 0 or _waiting
+		%ClaimText.text = "Nothing to claim. Win races to earn coins."
+	%ClaimButton.disabled = pending <= 0 or _waiting
 	UIKit.clear(%ActivityRows)
 	if PlayerData.activity.is_empty():
 		%ActivityRows.add_child(UIKit.colored("NO ACTIVITY YET", 24, UIKit.DIM, HORIZONTAL_ALIGNMENT_CENTER))

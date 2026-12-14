@@ -199,6 +199,29 @@ async function refreshBalances(force = false) {
   } catch (_) { /* keep the last numbers */ }
 }
 
+/** Swap earned coins for test coins: the server sends them from the treasury (api/claim.js). */
+async function claimRewards(data) {
+  const reply = (d) => send('claim_result', d);
+  if (!state.token) return reply({ ok: false, error: 'CONNECT YOUR WALLET FIRST' });
+  try {
+    const r = await fetch('/api/claim', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.token },
+      body: JSON.stringify({ coins: Math.floor(Number(data.coins) || 0) }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok) {
+      reply({ ok: true, amount: d.amount, coins: d.coins, signature: d.signature });
+      lastBalanceAt = 0;
+      return pushState(true);
+    }
+    if (r.status === 401) { forget(); send('wallet_state', walletState()); }
+    return reply({ ok: false, error: d.error || 'CLAIM FAILED' });
+  } catch (_) {
+    return reply({ ok: false, error: 'NO CONNECTION. TRY AGAIN' });
+  }
+}
+
 async function pushState(withBalances = true) {
   if (withBalances) await refreshBalances();
   send('wallet_state', walletState());
@@ -384,6 +407,8 @@ window.addEventListener('message', async (ev) => {
     case 'wallet_connect': return connect(String(data.wallet || ''));
     case 'wallet_disconnect': return disconnect();
     case 'wallet_refresh': return pushState(true);
+    case 'claim_rewards': return claimRewards(data);
+    case 'exit_game': location.href = 'https://solanagames.app'; return undefined;
     default: return undefined;   // shop, claims, leaderboard: next steps
   }
 });
