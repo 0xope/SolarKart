@@ -33,6 +33,9 @@ var starts_in := -1.0              # lobby countdown (seconds, -1 = waiting for 
 var go_at_ms := 0                  # local clock time when controls switch on (set by "go"), 0 = not yet
 var loading_ready := 0             # players who have loaded the track (LOADING phase)
 var loading_total := 0
+var loaded_ids: Array = []         # who has loaded the track (LOADING phase)
+var away_ids: Array = []           # who is reconnecting
+var load_deadline_ms := 0          # the server starts without slow loaders at this time
 var my_key := ""                   # resume key from the server (rejoin the same match after a drop)
 var resuming := false              # true while we try to get back into the match
 var loaded_sent := false
@@ -344,10 +347,16 @@ func _handle(msg: Dictionary) -> void:
 			loaded_sent = false
 			loading_ready = 0
 			loading_total = players.size()
+			loaded_ids = []
+			away_ids = []
+			load_deadline_ms = Time.get_ticks_msec() + int(float(msg.get("load_max", NetProto.LOAD_TIMEOUT)) * 1000.0)
 			started = true
 		"loading":
 			loading_ready = int(msg.get("ready", 0))
 			loading_total = int(msg.get("total", loading_total))
+			loaded_ids = _ints(msg.get("ids", []))
+			away_ids = _ints(msg.get("away", []))
+			load_deadline_ms = Time.get_ticks_msec() + int(float(msg.get("left", 0.0)) * 1000.0)
 		"go":
 			# Everyone gets this at (almost) the same moment. Half the round trip is
 			# already gone by the time it arrives, so start that much sooner.

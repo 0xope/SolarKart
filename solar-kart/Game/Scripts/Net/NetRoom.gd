@@ -512,7 +512,16 @@ func _broadcast_loading() -> void:
 	for id in _match_ids:
 		if _players.has(id):
 			n += 1
-	_broadcast({"t": "loading", "ready": _loaded_count(), "total": n, "left": snappedf(maxf(_load_left, 0.0), 0.1)})
+	var ids: Array = []
+	var away: Array = []
+	for id in _match_ids:
+		if _players.has(id):
+			if bool(_players[id]["loaded"]):
+				ids.append(id)
+			if bool(_players[id]["away"]):
+				away.append(id)
+	_broadcast({"t": "loading", "ready": _loaded_count(), "total": n, "ids": ids, "away": away,
+		"left": snappedf(maxf(_load_left, 0.0), 0.1)})
 
 ## Shared countdown: every client starts its 3-2-1 when this arrives.
 func _go() -> void:

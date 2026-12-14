@@ -422,6 +422,7 @@ func _start_countdown() -> void:
 	race_time = 0.0
 	_next_checkpoint = 0
 	_countdown_timer = 3.6
+	_go_wall_ms = 0
 	hold_start = GameSession.online      # online: OnlineRace releases it at the server's GO time
 	_last_countdown_display = ""
 	_oob_timer = out_of_bounds_time_limit
@@ -465,7 +466,10 @@ func _physics_process(delta: float) -> void:
 func _process_countdown(delta: float) -> void:
 	if hold_start:
 		return
-	_countdown_timer -= delta
+	if _go_wall_ms > 0:
+		_countdown_timer = float(_go_wall_ms - Time.get_ticks_msec()) / 1000.0 - 0.6
+	else:
+		_countdown_timer -= delta
 	var display_text := ""
 	if _countdown_timer > 2.0:
 		display_text = "3"
@@ -651,7 +655,12 @@ func online_setup(slot: int) -> void:
 ## Start the countdown so controls switch on in `seconds_until_go` seconds.
 func release_start(seconds_until_go: float) -> void:
 	_countdown_timer = maxf(seconds_until_go - 0.6, 0.0)   # racing begins 0.6 s after "GO!"
+	# Online: follow the real clock, not game time. A slow device's game clock runs
+	# behind (the engine caps catch-up steps), which made its 3-2-1 finish late.
+	_go_wall_ms = Time.get_ticks_msec() + int(maxf(seconds_until_go, 0.0) * 1000.0) if GameSession.online else 0
 	hold_start = false
+
+var _go_wall_ms := 0
 
 ## Another player's kart (a RemoteKart): ranked like any racer, but never driven here.
 func register_remote(node: Node3D, display_name: String, slot: int) -> void:

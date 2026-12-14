@@ -6,6 +6,11 @@ extends Control
 ## fades out over the countdown - no black pops.
 ##
 ## Start it with:  LoadingScreen.start(get_tree(), "res://Game/Scenes/TropicalTrack.tscn")
+##
+## Online matches: the screen stays up after our track is built and shows the
+## racers panel (who has loaded, who is still loading / reconnecting). It fades out
+## when the server says GO, so every player drops onto the grid at the same moment
+## and sees the same 3-2-1.
 
 const SCENE := "res://Game/Scenes/Menus/LoadingScreen.tscn"
 const MENU_SCENE := "res://Game/Scenes/Menus/MenuFlow.tscn"
@@ -36,7 +41,13 @@ var _track: Dictionary = {}
 var _theme: Dictionary = {}
 var _elapsed := 0.0
 var _shown := 0.0
-var _phase := "loading"     # loading -> building -> done
+var _phase := "loading"     # loading -> building -> (online: waiting) -> done
+var _online := false
+var _net: NetClient
+var _grid: VBoxContainer       # online racers list
+var _grid_head: Label
+var _grid_note: Label
+var _grid_t := 0.0
 var _tips: Array = []
 var _tip_i := 0
 var _tip_t := 0.0
@@ -56,9 +67,13 @@ func _ready() -> void:
 	PlayerData.ensure_loaded()
 	_track = _find_track(scene_path)
 	_theme = THEMES.get(str(_track.get("art", "tropical")), THEMES["tropical"])
+	_online = GameSession.online
 	_fill()
 	_make_shade()
 	_make_lines()
+	if _online:
+		_net = NetClient.shared(get_tree())
+		_make_grid()
 	if scene_path == "" or not ResourceLoader.exists(scene_path):
 		_fail()
 		return
@@ -95,6 +110,8 @@ func _fill() -> void:
 	# LAPS / RACERS chips follow the mode (Coin Rush is timed, Time Trial is solo, ...)
 	var laps_txt := str(GameSession.laps)
 	var racers_txt := str(GameSession.opponents + 1)
+	if GameSession.online:
+		racers_txt = str(maxi(NetClient.shared(get_tree()).players.size(), 1))
 	match fmode:
 		"time_trial":
 			racers_txt = "SOLO"
@@ -233,6 +250,13 @@ func _process(delta: float) -> void:
 			_build_race()
 	elif _phase == "building":
 		_set_progress(move_toward(_shown, 0.96, delta * 0.4))
+	elif _phase == "waiting":
+		_wait_tick(delta)
+	if _online and _grid != null and _phase != "done":
+		_grid_t -= delta
+		if _grid_t <= 0.0:
+			_grid_t = 0.25
+			_refresh_grid()
 
 func _set_progress(v: float) -> void:
 	_shown = clampf(v, 0.0, 1.0)
@@ -262,6 +286,17 @@ func _build_race() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await get_tree().process_frame
+	# Online: stay up until the server's GO, so everyone hits the grid together.
+	if _online and _net != null and _net.go_at_ms == 0 and (_net.is_open() or _net.resuming):
+		_phase = "waiting"
+		_set_progress(0.97)
+		return
+	_reveal()
+
+## Fade away onto the grid (the countdown is already running underneath).
+func _reveal() -> void:
+	if _phase == "done":
+		return
 	_phase = "done"
 	_set_progress(1.0)
 	%Status.add_theme_color_override("font_color", UIKit.GOLD)
@@ -281,3 +316,98 @@ func _fail() -> void:
 	get_tree().change_scene_to_file(MENU_SCENE)
 	await get_tree().process_frame
 	get_parent().queue_free()
+
+# ------------------------------------------------------------------ online: racers panel
+func _make_grid() -> void:
+	$MapPanel.visible = false
+	var panel := UIKit.panel(&"Well")
+	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	panel.offset_left = -640.0
+	panel.offset_top = 230.0
+	panel.offset_right = -80.0
+	panel.offset_bottom = 650.0
+	add_child(panel)
+	var col := UIKit.vbox(10)
+	panel.add_child(col)
+	var head := UIKit.hbox(10)
+	head.add_child(UIKit.icon("ico_flag", 34))
+	var t := UIKit.label("RACERS", 30, &"TitleLabel")
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	_grid_head = UIKit.colored("", 24, UIKit.GOLD, HORIZONTAL_ALIGNMENT_RIGHT)
+	head.add_child(_grid_head)
+	col.add_child(head)
+	_grid = UIKit.vbox(8)
+	_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(_grid)
+	_grid_note = UIKit.colored("", 20, UIKit.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	_grid_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_grid_note)
+	_refresh_grid()
+
+func _refresh_grid() -> void:
+	if _net == null or _grid == null:
+		return
+	UIKit.clear(_grid)
+	var rows: Array = _net.players.duplicate()
+	rows.sort_custom(func(a, b): return int(a.get("slot", 0)) < int(b.get("slot", 0)))
+	var ready := 0
+	var dots := ".".repeat(int(_elapsed * 3.0) % 4)
+	for p in rows:
+		var id := int(p.get("id", -1))
+		var me := id == _net.my_id
+		var loaded := id in _net.loaded_ids or (me and _net.loaded_sent and _phase == "waiting")
+		var away := id in _net.away_ids
+		if loaded:
+			ready += 1
+		var r := UIKit.panel(&"RowGold" if me else &"Row")
+		var h := UIKit.hbox(12)
+		var dot := ColorRect.new()
+		dot.custom_minimum_size = Vector2(14, 40)
+		dot.color = RemoteKart.TAG_COLORS[int(p.get("slot", 0)) % RemoteKart.TAG_COLORS.size()]
+		h.add_child(dot)
+		var nm := UIKit.label(String(p.get("name", "?")) + ("  (YOU)" if me else ""), 26)
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(nm)
+		var st: Label
+		if away:
+			st = UIKit.colored("RECONNECTING" + dots, 20, UIKit.RED, HORIZONTAL_ALIGNMENT_RIGHT)
+		elif loaded:
+			st = UIKit.colored("READY", 22, UIKit.GREEN, HORIZONTAL_ALIGNMENT_RIGHT)
+			h.add_child(UIKit.icon("ico_check", 28))
+		else:
+			st = UIKit.colored("LOADING" + dots, 20, UIKit.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+		st.custom_minimum_size = Vector2(170, 0)
+		h.add_child(st)
+		r.add_child(h)
+		_grid.add_child(r)
+	_grid_head.text = "%d/%d READY" % [ready, rows.size()]
+	if _phase == "waiting":
+		var secs := maxi(0, ceili(float(_net.load_deadline_ms - Time.get_ticks_msec()) / 1000.0))
+		_grid_note.text = "Everyone starts together. Waiting for slower devices (max %d s)." % secs if ready < rows.size() \
+			else "ALL RACERS READY"
+	else:
+		_grid_note.text = "Everyone starts at the same moment, once all racers have loaded."
+
+func _wait_tick(_delta: float) -> void:
+	if _net == null or not is_instance_valid(_net):
+		_reveal()
+		return
+	if _net.resuming:
+		%Status.text = "RECONNECTING" + ".".repeat(int(_elapsed * 3.0) % 4)
+		%Status.add_theme_color_override("font_color", UIKit.RED)
+		return
+	if not _net.is_open():
+		_reveal()                         # lost: let the race scene show what happened
+		return
+	%Status.remove_theme_color_override("font_color")
+	if _net.go_at_ms > 0:
+		%Status.text = "GET READY!"
+		_set_progress(1.0)
+		_reveal()
+		return
+	var total := maxi(_net.players.size(), 1)
+	var ready := _net.loaded_ids.size()
+	_set_progress(0.9 + 0.09 * float(ready) / float(total))
+	%Status.text = ("WAITING FOR RACERS  %d/%d" % [ready, total]) + ".".repeat(int(_elapsed * 3.0) % 4)
+	%Percent.text = "%d/%d" % [ready, total]
