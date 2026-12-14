@@ -619,7 +619,8 @@ func _show_results() -> void:
 	_sub_label.label_settings.font_color = GOLD if place == 1 else Color.WHITE
 	var best := float(_hud.get("_best_lap")) if _hud != null else INF
 	var top := float(_hud.get("_top_kmh")) if _hud != null else 0.0
-	_ticker_label.text = "BEST LAP  %s     +%d COINS     TOP SPEED  %d KM/H     +%d XP" % ["--:--.--" if best == INF else _fmt(best), PlayerData.last_coins, int(top), PlayerData.last_xp]
+	var sga_txt := "     +%d SGA TO CLAIM" % PlayerData.last_coins if PlayerData.last_coins > 0 else ""
+	_ticker_label.text = "BEST LAP  %s%s     TOP SPEED  %d KM/H     +%d XP" % ["--:--.--" if best == INF else _fmt(best), sga_txt, int(top), PlayerData.last_xp]
 	if GameSession.mode != "competitive":
 		_apply_free_summary(place)
 	_update_ai_label()
@@ -656,7 +657,7 @@ func _apply_free_summary(place: int) -> void:
 	var medal_txt := "" if medal < 0 else str(FreeRaceData.MEDALS[medal][0])
 	match m:
 		"coin_rush":
-			_sub_label.text = "COIN RUSH  -  %d COINS!" % int(fr["coins"])
+			_sub_label.text = "COIN RUSH  -  %d PICKUPS!" % int(fr["coins"])
 		"time_trial":
 			_sub_label.text = "TIME TRIAL  -  BEST LAP %s" % FreeRaceData.fmt(float(fr["best_lap"]))
 		"elimination":
@@ -669,14 +670,13 @@ func _apply_free_summary(place: int) -> void:
 		_sub_label.label_settings.font_color = FreeRaceData.MEDALS[medal][2]
 	var parts: Array = []
 	if m == "coin_rush":
-		parts.append("COINS  %d" % int(fr["coins"]))
+		parts.append("PICKUPS  %d" % int(fr["coins"]))
 		parts.append("BEST  %d" % int(FreeRaceData.rush_best.get(str(fr.get("track", "")), fr["coins"])))
 	else:
 		parts.append("BEST LAP  %s" % FreeRaceData.fmt(float(fr["best_lap"])))
 	if bool(fr.get("new_record", false)) or bool(fr.get("new_best_lap", false)):
 		parts.append("NEW RECORD!")
 	parts.append("CHALLENGES  %d/%d" % [int(fr.get("challenges_done", 0)), FreeRaceData.CHALLENGES.size()])
-	parts.append("+%d COINS" % PlayerData.last_coins)
 	_ticker_label.text = "     ".join(parts)
 	# Sounds: medal jingle first, then the "new record" sting.
 	var delay := 0.9

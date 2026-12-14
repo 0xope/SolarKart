@@ -362,18 +362,25 @@ func _build_ui() -> void:
 	var coins := _panel(GOLD)
 	_anchor(coins, 1.0, 0.0, -330, 28, -105, 96)
 	root.add_child(coins)
-	_gameplay_nodes.append(coins)
 	var ch := HBoxContainer.new()
 	ch.add_theme_constant_override("separation", 12)
 	ch.alignment = BoxContainer.ALIGNMENT_CENTER
 	coins.add_child(ch)
-	var icon := CoinIcon.new()
+	var icon := TextureRect.new()       # pickups are worth SGA in online matches
+	icon.texture = UIKit.tex("ico_sga")
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.custom_minimum_size = Vector2(36, 36)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ch.add_child(icon)
 	_coin_label = _label("0", 38, GOLD, 6)
 	ch.add_child(_coin_label)
 	_coin_box = coins
+	# Free races earn no SGA, so the counter only shows in online matches.
+	# (Coin Rush keeps it: there the pickups are the score.)
+	coins.visible = GameSession.online or (GameSession.mode != "competitive" and FreeRaceData.mode == "coin_rush")
+	if coins.visible:
+		_gameplay_nodes.append(coins)
 
 	_minimap = MiniMap.new()
 	_minimap.box_style = _style(CYAN)

@@ -13,7 +13,7 @@ const KEYS := {
 const TIPS := [
 	["ico_bolt", "USE NITRO WISELY", "Save it for straights or to blast past on a corner exit."],
 	["ico_drift", "MASTER DRIFTING", "Blue, orange, purple sparks - each tier gives a longer mini-turbo."],
-	["ico_coin", "COLLECT SOLAR COINS", "Grab coins and nitro cells along the racing line."],
+	["ico_sga", "GRAB PICKUPS", "Grab pickups and nitro cells. In online matches every pickup is worth SGA."],
 	["ico_flag", "STAY ON TRACK", "Checkpoints make sure every lap counts. No shortcuts!"],
 	["ico_cone", "AVOID OBSTACLES", "Cones, crates and barriers kill your speed."],
 	["ico_flag", "RACE ONLINE", "Test season: online matches have no entry fee and no prizes yet."],

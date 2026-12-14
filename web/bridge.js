@@ -77,6 +77,13 @@ function adapterFor(def) {
         const first = Array.isArray(out) ? out[0] : out;
         return first.signature;
       },
+      async signTransaction(bytes, chain) {
+        const f = std.features['solana:signTransaction'];
+        if (!f) throw new Error('THIS WALLET CANNOT PAY HERE. UPDATE IT OR USE PHANTOM');
+        const out = await f.signTransaction({ account, transaction: bytes, chain });
+        const first = Array.isArray(out) ? out[0] : out;
+        return first.signedTransaction;
+      },
       async disconnect() {
         try { await std.features['standard:disconnect']?.disconnect(); } catch (_) {}
       },
@@ -101,6 +108,7 @@ function adapterFor(def) {
         const r = await p.signMessage(bytes, 'utf8');
         return r?.signature || r;
       },
+      async signTransaction() { throw new Error('UPDATE YOUR WALLET APP TO PAY WITH SGA'); },
       async disconnect() { try { await p.disconnect(); } catch (_) {} },
       onChange(cb) {
         try { p.on('accountChanged', (pk) => cb(pk ? pk.toString() : null)); } catch (_) {}
@@ -178,7 +186,7 @@ function walletState() {
     network: state.network,
     sol: on ? state.sol : 0,
     sol_usd: 0,
-    sga: on ? Math.floor(state.sga) : 0,
+    sga: on ? Math.floor(state.sga + 1e-9) : 0,
     // Earnings / claims arrive with the leaderboard + prizes step.
     earned: 0, claimed: 0, pending: 0, activity: [],
   };
@@ -189,7 +197,7 @@ async function refreshBalances(force = false) {
   if (!force && Date.now() - lastBalanceAt < 5000) return;
   lastBalanceAt = Date.now();
   try {
-    const r = await fetch(`/api/balance?address=${enc(state.address)}`);
+    const r = await fetch(`/api/balance?address=${enc(state.address)}${force ? '&t=' + Date.now() : ''}`, force ? { cache: 'no-store' } : undefined);
     if (r.ok) {
       const d = await r.json();
       state.sol = Number(d.sol) || 0;
@@ -213,9 +221,11 @@ async function claimRewards(data) {
     let d = {};
     try { d = JSON.parse(text); } catch (_) { /* not JSON: Vercel error page */ }
     if (r.ok && d.ok) {
+      state.sga += Number(d.amount) || 0;          // show it now: no refresh needed
+      send('wallet_state', walletState());
       reply({ ok: true, amount: d.amount, coins: d.coins, signature: d.signature });
-      lastBalanceAt = 0;
-      return pushState(true);
+      settleBalance();
+      return undefined;
     }
     if (r.status === 401) { forget(); send('wallet_state', walletState()); }
     const raw = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -223,6 +233,52 @@ async function claimRewards(data) {
   } catch (_) {
     return reply({ ok: false, error: 'NO CONNECTION. TRY AGAIN' });
   }
+}
+
+/** Reads the balance again a few times: RPC nodes can lag a second or two behind a transfer. */
+function settleBalance() {
+  for (const ms of [1500, 5000, 12000]) {
+    setTimeout(async () => { lastBalanceAt = 0; await refreshBalances(true); send('wallet_state', walletState()); }, ms);
+  }
+}
+
+/** Pay for a shop item / garage upgrade in SGA (api/shop.js). The wallet only signs;
+ *  the server adds the treasury's fee signature and sends it, so players need no SOL. */
+async function shopPurchase(data) {
+  const item = String(data.item_id || '');
+  const reply = (d) => send('shop_result', { item_id: item, ...d });
+  if (!state.token) return reply({ ok: false, error: 'CONNECT YOUR WALLET FIRST' });
+  const api = async (body) => {
+    const r = await fetch('/api/shop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.token },
+      body: JSON.stringify(body),
+    });
+    const text = await r.text();
+    let d = {};
+    try { d = JSON.parse(text); } catch (_) { /* not JSON */ }
+    if (r.status === 401) { forget(); send('wallet_state', walletState()); }
+    if (!r.ok || d.error) throw new Error(d.error || `PAYMENT FAILED (${r.status})`);
+    return d;
+  };
+  try {
+    const adapter = await ensureWallet();
+    const order = await api({ action: 'order', item });
+    const chain = state.network === 'mainnet' ? 'solana:mainnet' : `solana:${state.network || 'devnet'}`;
+    const unsigned = Uint8Array.from(atob(order.tx), (c) => c.charCodeAt(0));
+    const signed = await adapter.signTransaction(unsigned, chain);
+    let bin = '';
+    for (const b of signed) bin += String.fromCharCode(b);
+    const paid = await api({ action: 'pay', order: order.order, tx: btoa(bin) });
+    state.sga = Math.max(0, state.sga - (Number(paid.price) || 0));   // show it now
+    send('wallet_state', walletState());
+    reply({ ok: true, price: paid.price, signature: paid.signature });
+    settleBalance();
+  } catch (e) {
+    const msg = String((e && e.message) || e);
+    reply({ ok: false, error: /reject|denied|cancel/i.test(msg) ? 'PAYMENT CANCELLED' : msg.toUpperCase().slice(0, 120) });
+  }
+  return undefined;
 }
 
 async function pushState(withBalances = true) {
@@ -411,6 +467,7 @@ window.addEventListener('message', async (ev) => {
     case 'wallet_disconnect': return disconnect();
     case 'wallet_refresh': return pushState(true);
     case 'claim_rewards': return claimRewards(data);
+    case 'shop_purchase': return shopPurchase(data);
     case 'exit_game': location.href = 'https://solanagames.app'; return undefined;
     default: return undefined;   // shop, claims, leaderboard: next steps
   }

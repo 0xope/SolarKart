@@ -50,13 +50,12 @@ func refresh_header() -> void:
 	if c != null:
 		c.text = UIKit.fmt(PlayerData.coins)
 		_set_pill_icon(c, "ico_sga")
+	# Pill 2 (old race coins) is gone: SGA is the only currency.
 	var g := get_node_or_null("%GemValue") as Label
 	if g != null:
-		g.text = UIKit.fmt(PlayerData.race_coins)
-		_set_pill_icon(g, "ico_coin")
 		var pill := g.get_parent().get_parent() as Control
 		if pill != null:
-			pill.visible = true
+			pill.visible = false
 
 static func _set_pill_icon(value_label: Label, icon_name: String) -> void:
 	var icon := value_label.get_parent().get_node_or_null("Icon") as TextureRect

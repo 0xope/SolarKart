@@ -141,12 +141,14 @@ static func _simulate(type: String, data: Dictionary) -> void:
 		"wallet_refresh":
 			_later(0.1, "wallet_state", _sim_state())
 		"claim_rewards":
-			if PlayerData.TEST_COIN_CLAIM:      # editor / desktop: pretend the swap worked
-				var swap := mini(int(data.get("coins", 0)), PlayerData.race_coins)
+			if PlayerData.LOCAL_SGA_PRIZES:      # editor / desktop: pretend the claim worked
+				var swap := mini(int(data.get("coins", 0)), PlayerData.sga_unclaimed)
 				if swap <= 0:
 					_later(0.4, "claim_result", {"ok": false, "error": "NOTHING TO CLAIM"})
 				else:
+					PlayerData.coins += swap
 					_later(1.0, "claim_result", {"ok": true, "amount": swap, "coins": swap})
+					_later(1.0, "wallet_state", _sim_state())
 				return
 			var amount := PlayerData.sga_pending
 			if amount <= 0:

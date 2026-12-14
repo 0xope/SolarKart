@@ -32,10 +32,9 @@ func on_enter() -> void:
 	# SGA (wallet) + coins earned by racing (the old "gems" pill)
 	($Currencies/Coins/Row/Icon as TextureRect).texture = UIKit.tex("ico_sga")
 	($Currencies/Gems/Row/Icon as TextureRect).texture = UIKit.tex("ico_coin")
-	$Currencies/Gems.visible = true
-	_count($Currencies/Gems/Row/Value as Label, _shown_gems, PlayerData.race_coins)
+	$Currencies/Gems.visible = false     # SGA is the only currency
 	_shown_coins = PlayerData.coins
-	_shown_gems = PlayerData.race_coins
+	_shown_gems = 0
 	# notification badges
 	UIKit.set_badge(%WalletButton, PlayerData.sga_pending if PlayerData.wallet_connected else 0,
 		"!" if PlayerData.sga_pending > 0 else "")

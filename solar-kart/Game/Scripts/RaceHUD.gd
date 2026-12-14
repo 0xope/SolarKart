@@ -165,7 +165,7 @@ func _on_race_result(place: int, total: int, final_time: float) -> void:
 		final_time_label.text = "%s PLACE  of  %d" % [_ordinal(place), total]
 		final_time_label.modulate = Color(1.0, 0.85, 0.2) if place == 1 else Color(0.85, 0.9, 1.0)
 	if final_coins_label and _race_manager != null:
-		final_coins_label.text = "TIME %02d:%02d.%02d   •   %d COINS" % [minutes, seconds, centiseconds, int(_race_manager.get("coins"))]
+		final_coins_label.text = "TIME %02d:%02d.%02d" % [minutes, seconds, centiseconds]
 
 func _ordinal(n: int) -> String:
 	match n:
@@ -230,7 +230,7 @@ func _on_race_finished(final_time: float) -> void:
 	if final_time_label:
 		final_time_label.text = "FINAL TIME: %02d:%02d.%02d" % [minutes, seconds, centiseconds]
 	if final_coins_label and _race_manager != null:
-		final_coins_label.text = "SOLAR COINS: %d" % int(_race_manager.get("coins"))
+		final_coins_label.text = "PICKUPS: %d" % int(_race_manager.get("coins"))
 
 func _on_restart_pressed() -> void:
 	if finish_panel:

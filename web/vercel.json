@@ -26,6 +26,9 @@
   "functions": {
     "api/claim.js": {
       "maxDuration": 30
+    },
+    "api/shop.js": {
+      "maxDuration": 30
     }
   }
 }

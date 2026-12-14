@@ -149,9 +149,7 @@ func _card(it: Dictionary) -> PanelContainer:
 	elif it["cat"] == "karts":
 		col.add_child(UIKit.colored("NEW 3D KART  •  SAME STATS ONLINE", 18, UIKit.CYAN, HORIZONTAL_ALIGNMENT_CENTER))
 	var bottom := UIKit.hbox(12)
-	if int(it["price"]) > 0 and not owned:
-		col.add_child(UIKit.colored("OR  %s SGA" % UIKit.fmt(int(it["price"])), 18, UIKit.GOLD, HORIZONTAL_ALIGNMENT_RIGHT))
-	var price := UIKit.value_pill("ico_coin", "FREE" if int(it["price"]) == 0 else UIKit.fmt(PlayerData.coin_price(id)), 30)
+	var price := UIKit.value_pill("ico_sga", "FREE" if int(it["price"]) == 0 else UIKit.fmt(PlayerData.price_of(id)) + " SGA", 30)
 	price.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(price)
 	var b: Button
@@ -211,23 +209,17 @@ func _open_confirm(it: Dictionary) -> void:
 		info.add_child(UIKit.colored("MODEL: " + str(it["credit"]).to_upper(), 16, UIKit.DIM))
 	row.add_child(info)
 	_modal_body.add_child(row)
-	var price := int(it["price"])
-	var cprice := PlayerData.coin_price(str(it["id"]))
+	var price := PlayerData.price_of(str(it["id"]))
 	var price_row := UIKit.hbox(14, BoxContainer.ALIGNMENT_CENTER)
-	price_row.add_child(UIKit.icon("ico_coin", 52))
-	price_row.add_child(UIKit.colored(UIKit.fmt(cprice) + (" COIN" if cprice == 1 else " COINS"), 44, UIKit.GOLD))
-	price_row.add_child(UIKit.colored("OR", 24, UIKit.DIM))
-	price_row.add_child(UIKit.icon("ico_sga", 44))
-	price_row.add_child(UIKit.colored(UIKit.fmt(price) + " SGA", 36, UIKit.GOLD))
+	price_row.add_child(UIKit.icon("ico_sga", 52))
+	price_row.add_child(UIKit.colored(UIKit.fmt(price) + " SGA", 44, UIKit.GOLD))
 	_modal_body.add_child(price_row)
-	var have := "YOU HAVE  %s COINS" % UIKit.fmt(PlayerData.race_coins)
-	if PlayerData.wallet_connected or PlayerData.sandbox():
-		have += "  •  %s SGA" % UIKit.fmt(PlayerData.coins)
+	var have := "YOU HAVE  %s SGA" % UIKit.fmt(PlayerData.coins) if PlayerData.wallet_connected or PlayerData.sandbox() \
+		else "CONNECT YOUR WALLET TO PAY WITH SGA"
 	_modal_body.add_child(UIKit.colored(have, 22, UIKit.DIM, HORIZONTAL_ALIGNMENT_CENTER))
 	_modal_body.add_child(modal_buttons(_with_preview(it, [
 		["CANCEL", &"TabButton", close_modal],
-		["BUY • COINS", &"GoldButton", _purchase_coins.bind(it)],
-		["BUY • SGA", &"TabButton", _purchase_sga.bind(it)],
+		["BUY  •  %s SGA" % UIKit.fmt(price), &"GoldButton", _purchase_sga.bind(it)],
 	])))
 	open_modal("CONFIRM PURCHASE", _modal_body, 1300)
 
@@ -240,16 +232,6 @@ func _with_preview(it: Dictionary, defs: Array) -> Array:
 		defs.insert(1, ["LISTEN", &"TabButton", play_horn.bind(str(it["id"]))])
 	return defs
 
-## Pay with coins earned by racing: instant, no wallet needed.
-func _purchase_coins(it: Dictionary) -> void:
-	var err := PlayerData.buy_with_coins(str(it["id"]))
-	if err != "":
-		sfx("error")
-		toast.emit(err)
-		return
-	refresh_header()
-	_show_unlocked(str(it["id"]))
-
 ## Pay with SGA from the wallet (host page verifies the payment).
 func _purchase_sga(it: Dictionary) -> void:
 	if WebBridge.is_web() and not PlayerData.wallet_connected:
@@ -259,9 +241,9 @@ func _purchase_sga(it: Dictionary) -> void:
 	if not WebBridge.is_web() and not PlayerData.sandbox():
 		toast.emit(WebBridge.NO_WALLET_HERE)
 		return
-	if PlayerData.coins < int(it["price"]):
+	if PlayerData.coins < PlayerData.price_of(str(it["id"])):
 		sfx("error")
-		toast.emit("NOT ENOUGH SGA - PAY WITH COINS OR GET MORE SGA")
+		toast.emit("NOT ENOUGH SGA - WIN ONLINE MATCHES AND CLAIM")
 		return
 	_purchase(it)
 
@@ -274,7 +256,7 @@ func _purchase(it: Dictionary) -> void:
 	var buttons := _modal_body.get_child(_modal_body.get_child_count() - 1)
 	buttons.queue_free()
 	var status := UIKit.hbox(16, BoxContainer.ALIGNMENT_CENTER)
-	var spin := UIKit.icon("ico_coin", 52)
+	var spin := UIKit.icon("ico_sga", 52)
 	status.add_child(spin)
 	status.add_child(UIKit.label("CONFIRM IN YOUR WALLET..." if WebBridge.is_web() else "PROCESSING...", 30, &"GoldLabel"))
 	_modal_body.add_child(status)
@@ -283,7 +265,7 @@ func _purchase(it: Dictionary) -> void:
 	tw.tween_property(spin, "scale:x", -1.0, 0.25)
 	tw.tween_property(spin, "scale:x", 1.0, 0.25)
 	# price is informational only: the host page charges its own catalog price
-	WebBridge.request("shop_purchase", {"item_id": it["id"], "price": int(it["price"])})
+	WebBridge.request("shop_purchase", {"item_id": it["id"], "price": PlayerData.price_of(str(it["id"]))})
 
 func _on_shop_result(d: Dictionary) -> void:
 	var id := str(d.get("item_id", ""))

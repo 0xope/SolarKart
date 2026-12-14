@@ -571,14 +571,14 @@ func _finish_race() -> void:
 	if GameSession.mode == "competitive":
 		# Career stats / XP / leaderboard points (local; SGA rewards stay server-side).
 		PlayerData.record_race(player_place, total_racers, race_time, coins, scene_file_path_for_stats(), true)
-		PlayerData.award_race_coins(player_place, coins, "race")
+		PlayerData.award_match_sga(player_place, coins, GameSession.online)   # SGA: online matches only
 		BotDirector.last_change = {}
 	else:
 		# Free Race never touches XP, career stats, achievements or the
-		# leaderboard (only its own records in FreeRaceData). It does pay
-		# coins (grabbed + placing bonus) so players can earn shop / upgrade money.
+		# leaderboard (only its own records in FreeRaceData). It earns no SGA:
+		# SGA only comes from online matches.
 		PlayerData.last_xp = 0
-		PlayerData.award_race_coins(player_place, coins, _free_mode)
+		PlayerData.award_match_sga(player_place, coins, false)
 		BotDirector.last_change = {}
 		if _free_mode == "race" or _free_mode == "elimination":
 			BotDirector.record(scene_file_path_for_stats(), player_place, total_racers, _player_margin(), total_laps)

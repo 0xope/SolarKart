@@ -23,7 +23,7 @@ const MODE_INFO := {
 		"rules": ["No rivals - it's you against the clock.", "Your best run replays as a see-through ghost,", "and the gap to it shows live. Chase the medals!"]},
 	"elimination": {"name": "ELIMINATION", "tip": "LAST PLACE IS KNOCKED OUT EVERY LAP", "icon": "ico_bolt",
 		"rules": ["The kart in last place is OUT at the end of every lap.", "Don't be last - if you are knocked out, your race ends.", "The final lap is a duel to the line."]},
-	"coin_rush": {"name": "COIN RUSH", "tip": "2 MINUTES - GRAB AS MANY COINS AS YOU CAN", "icon": "ico_star",
+	"coin_rush": {"name": "COIN RUSH", "tip": "2 MINUTES - GRAB AS MANY PICKUPS AS YOU CAN", "icon": "ico_star",
 		"rules": ["2 minutes on the clock - grab as many coins as you can.", "Coins grow back fast, so keep driving the loop.", "Medals at 22 / 35 / 50 / 70 coins."]},
 }
 

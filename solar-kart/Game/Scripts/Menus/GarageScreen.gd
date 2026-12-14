@@ -179,7 +179,7 @@ func _update_save_button() -> void:
 		var total := 0
 		for id in missing:
 			total += PlayerData.coin_price(str(id))
-		b.text = ("BUY  " if missing.size() == 1 else "BUY %d  •  " % missing.size()) + UIKit.fmt(total)
+		b.text = ("BUY  " if missing.size() == 1 else "BUY %d  •  " % missing.size()) + UIKit.fmt(total) + " SGA"
 		b.modulate = Color(1, 1, 1)
 
 func _fill_info() -> void:
@@ -240,8 +240,7 @@ func _fill_info() -> void:
 func _set_note(id: String, owned_text: String) -> void:
 	%CosmeticNote.visible = true
 	if id != "" and not PlayerData.is_owned(id):
-		var cp := PlayerData.coin_price(id)
-		%CosmeticNote.text = "PREVIEW  •  %s %s OR %s SGA" % [UIKit.fmt(cp), "COIN" if cp == 1 else "COINS", UIKit.fmt(_sga_price(id))]
+		%CosmeticNote.text = "PREVIEW  •  %s SGA" % UIKit.fmt(_sga_price(id))
 		%CosmeticNote.add_theme_color_override("font_color", NeonUI.ORANGE)
 	else:
 		%CosmeticNote.text = owned_text
@@ -315,12 +314,8 @@ func _upgrade_card(kart: String, i: int, level: int) -> PanelContainer:
 		col.add_child(maxed)
 	else:
 		var id := PlayerData.upgrade_id(kart, i, level + 1)
-		var coins := UIKit.button(UIKit.fmt(PlayerData.coin_price(id)) + "  UPGRADE", &"GoldButton", "ico_coin", 24)
-		coins.custom_minimum_size = Vector2(0, 60)
-		coins.pressed.connect(_upgrade_with_coins.bind(id, p))
-		col.add_child(coins)
-		var sga := UIKit.button("OR  " + UIKit.fmt(PlayerData.price_of(id)) + " SGA", &"TabButton", "ico_sga", 18)
-		sga.custom_minimum_size = Vector2(0, 42)
+		var sga := UIKit.button(UIKit.fmt(PlayerData.price_of(id)) + " SGA  UPGRADE", &"GoldButton", "ico_sga", 24)
+		sga.custom_minimum_size = Vector2(0, 60)
 		sga.pressed.connect(_upgrade_with_sga.bind(id))
 		col.add_child(sga)
 	p.add_child(col)
@@ -332,7 +327,7 @@ func _locked_kart_card(kart: String) -> PanelContainer:
 	var col := UIKit.vbox(10, BoxContainer.ALIGNMENT_CENTER)
 	col.add_child(UIKit.icon("ico_lock_big", 64))
 	col.add_child(UIKit.label("BUY THIS KART TO UPGRADE IT", 26, &"", HORIZONTAL_ALIGNMENT_CENTER))
-	var b := UIKit.button("BUY  " + UIKit.fmt(PlayerData.coin_price(kart)) + " COINS", &"GoldButton", "ico_coin", 26)
+	var b := UIKit.button("BUY  " + UIKit.fmt(PlayerData.price_of(kart)) + " SGA", &"GoldButton", "ico_sga", 26)
 	b.custom_minimum_size = Vector2(0, 70)
 	b.pressed.connect(_buy.bind(kart))
 	col.add_child(b)
@@ -369,7 +364,7 @@ func _kart_card(id: String) -> PanelContainer:
 		b = UIKit.button("DRIVE", &"", "", 26)
 		b.pressed.connect(_pick_kart.bind(id))
 	else:
-		b = UIKit.button("PREVIEW  " + UIKit.fmt(PlayerData.coin_price(id)), &"TabButton", "ico_eye", 20)
+		b = UIKit.button("PREVIEW  " + UIKit.fmt(PlayerData.price_of(id)) + " SGA", &"TabButton", "ico_eye", 20)
 		b.pressed.connect(_pick_kart.bind(id))
 	b.custom_minimum_size = Vector2(0, 64)
 	col.add_child(b)
@@ -407,7 +402,7 @@ func _item_card(it: Dictionary, slot: String) -> PanelContainer:
 		b = UIKit.button("EQUIP", &"", "", 24)
 		b.pressed.connect(_equip.bind(slot, id))
 	else:
-		b = UIKit.button("TRY  " + UIKit.fmt(PlayerData.coin_price(id)), &"TabButton", "ico_eye", 20)
+		b = UIKit.button("TRY  " + UIKit.fmt(PlayerData.price_of(id)) + " SGA", &"TabButton", "ico_eye", 20)
 		b.pressed.connect(_equip.bind(slot, id))
 	b.custom_minimum_size = Vector2(0, 64)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -460,15 +455,6 @@ func _honk_current() -> void:
 	var id := str(_pending.get("horn", ""))
 	if id != "" and visible:
 		_honk(id)
-
-func _upgrade_with_coins(id: String, card: Control) -> void:
-	var err := PlayerData.buy_with_coins(id)
-	if err != "":
-		sfx("error")
-		toast.emit(err)
-		return
-	_upgrade_done(id)
-	UIKit.punch(card, 1.06)
 
 func _upgrade_with_sga(id: String) -> void:
 	if _buying_upgrade != "":
@@ -550,7 +536,7 @@ func _buy_previews() -> void:
 		var nm := UIKit.label(str(it.get("name", id)), 26)
 		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(nm)
-		h.add_child(UIKit.value_pill("ico_coin", UIKit.fmt(PlayerData.coin_price(str(id))), 24))
+		h.add_child(UIKit.value_pill("ico_sga", UIKit.fmt(PlayerData.price_of(str(id))) + " SGA", 24))
 		var b := UIKit.button("BUY", &"GoldButton", "", 26)
 		b.pressed.connect(_buy.bind(str(id)))
 		h.add_child(b)

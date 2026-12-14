@@ -52,7 +52,7 @@ func _fill() -> void:
 		["ico_medal", UIKit.fmt(int(s["podiums"])), "PODIUMS"],
 		["ico_chart", "%d%%" % (int(round(100.0 * int(s["wins"]) / races)) if races > 0 else 0), "WIN RATE"],
 		["ico_crown_gold", str(int(s["best_streak"])), "BEST STREAK"],
-		["ico_coin", UIKit.fmt(int(s["coins"])), "COINS GRABBED"],
+		["ico_coin", UIKit.fmt(int(s["coins"])), "PICKUPS GRABBED"],
 		["ico_clock", "--:--.--" if best_t == INF else "%d:%05.2f" % [int(best_t / 60.0), fmod(best_t, 60.0)], "BEST RACE"],
 		["ico_star", UIKit.fmt(PlayerData.xp()), "TOTAL XP"],
 	]

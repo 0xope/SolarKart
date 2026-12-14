@@ -146,13 +146,15 @@ static var sga_earned := 0
 static var sga_claimed := 0
 static var sga_pending := 0
 
-## TEST MODE: race coins can be swapped 1:1 for the devnet test coin (tSGA) from the wallet screen.
-## Set false once prizes come from the server (sga_pending).
-const TEST_COIN_CLAIM := true
+## SGA is the only currency. Online matches earn it (placing bonus + pickups); it waits
+## here until the player presses CLAIM, then it lands in their wallet on-chain.
+## TEST: kept on this device. Before mainnet the race server must hand out prizes (sga_pending).
+const LOCAL_SGA_PRIZES := true
+static var sga_unclaimed := 0
 
 ## What the CLAIM button can send right now.
 static func claimable() -> int:
-	return race_coins if TEST_COIN_CLAIM else sga_pending
+	return sga_unclaimed if LOCAL_SGA_PRIZES else sga_pending
 static var activity: Array = []   # [{"text", "amount", "when"}]
 static var data_is_live := false  # true once real data arrived from the web page
 
@@ -185,13 +187,13 @@ static func ensure_loaded() -> void:
 		return
 	_loaded = true
 	if sandbox():
-		coins = 1250
-		race_coins = 5000   # test money in the editor only
+		coins = 1250        # test SGA in the editor only
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
 		_sanitize_loadout()
 		return
-	race_coins = int(cfg.get_value("wallet", "race_coins", race_coins))
+	race_coins = 0      # old currency, no longer used
+	sga_unclaimed = int(cfg.get_value("wallet", "sga_unclaimed", 0))
 	player_name = str(cfg.get_value("profile", "name", player_name))
 	if player_name == "PLAYER123":      # old placeholder default
 		player_name = DEFAULT_NAME
@@ -240,7 +242,7 @@ static func save() -> void:
 	cfg.set_value("items", "owned", owned)
 	cfg.set_value("items", "equipped", equipped)
 	cfg.set_value("garage", "upgrades", upgrades)
-	cfg.set_value("wallet", "race_coins", race_coins)
+	cfg.set_value("wallet", "sga_unclaimed", sga_unclaimed)
 	cfg.set_value("career", "stats", stats)
 	cfg.set_value("career", "seen", seen)
 	cfg.set_value("career", "seen_achievements", seen_achievements)
@@ -364,19 +366,24 @@ static func collection() -> Vector2i:
 	return Vector2i(have, total)
 
 # ------------------------------------------------------------------ prices + coins
+## Every paid item / upgrade costs this many SGA while testing (0 = catalog prices).
+## Must match SHOP_PRICE on the server (web/api/shop.js), which charges its own price.
+const FLAT_SGA_PRICE := 1
+
 ## SGA price (wallet) of an item or an upgrade level.
 static func price_of(id: String) -> int:
+	var p := _catalog_sga_price(id)
+	return FLAT_SGA_PRICE if FLAT_SGA_PRICE > 0 and p > 0 else p
+
+static func _catalog_sga_price(id: String) -> int:
 	if is_upgrade_id(id):
 		var u := parse_upgrade(id)
 		return int(UPGRADE_SGA[int(u["level"]) - 1]) if not u.is_empty() else 0
 	return int(item(id).get("price", 0))
 
-## Coin price of an item or an upgrade level.
+## Old name: coins are gone, everything is priced in SGA now.
 static func coin_price(id: String) -> int:
-	var normal := _normal_coin_price(id)
-	if FLAT_COIN_PRICE > 0 and normal > 0:
-		return FLAT_COIN_PRICE
-	return normal
+	return price_of(id)
 
 static func _normal_coin_price(id: String) -> int:
 	if is_upgrade_id(id):
@@ -387,37 +394,16 @@ static func _normal_coin_price(id: String) -> int:
 		return 0
 	return int(it.get("coin_price", int(it.get("price", 0)) * COIN_RATE))
 
-## Spend coins on an item or upgrade. Returns "" on success, else the reason.
-static func buy_with_coins(id: String) -> String:
+## SGA for an online match: pickups grabbed + a placing bonus. Waits for CLAIM.
+## Free races earn nothing (call with online = false).
+static func award_match_sga(place: int, grabbed: int, online: bool) -> int:
 	ensure_loaded()
-	if is_upgrade_id(id):
-		var u := parse_upgrade(id)
-		if u.is_empty():
-			return "UNKNOWN UPGRADE"
-		if not is_owned(str(u["kart"])):
-			return "BUY THE KART FIRST"
-		if int(upgrade_levels(str(u["kart"]))[int(u["stat"])]) != int(u["level"]) - 1:
-			return "ALREADY UPGRADED"
-	elif item(id).is_empty():
-		return "UNKNOWN ITEM"
-	elif is_owned(id):
-		return "ALREADY OWNED"
-	var cost := coin_price(id)
-	if race_coins < cost:
-		return "NOT ENOUGH COINS - RACE TO EARN MORE"
-	race_coins -= cost
-	grant(id)
-	save()
-	return ""
-
-## Coins for finishing a race: coins grabbed + a placing bonus (Coin Rush: grabbed only).
-static func award_race_coins(place: int, grabbed: int, mode := "race") -> int:
-	ensure_loaded()
-	var bonus := 0
-	if mode != "coin_rush":
-		bonus = int(FINISH_COINS[place - 1]) if place >= 1 and place <= FINISH_COINS.size() else FINISH_COINS_OTHER
+	last_coins = 0
+	if not online:
+		return 0
+	var bonus := int(FINISH_COINS[place - 1]) if place >= 1 and place <= FINISH_COINS.size() else FINISH_COINS_OTHER
 	var gain := maxi(0, grabbed) + bonus
-	race_coins += gain
+	sga_unclaimed += gain
 	last_coins = gain
 	save()
 	return gain
