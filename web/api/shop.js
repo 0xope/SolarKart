@@ -1,17 +1,21 @@
 // POST /api/shop  (Authorization: Bearer <session token>)
-//   { action: "order", item }        -> { tx (base64, unsigned), order, price }
-//   { action: "pay", order, tx }     -> { ok, item, price, signature }
-// Pays for a shop item / garage upgrade in SGA (the test coin on devnet). The treasury pays
-// the network fee, so players need no SOL. The server only co-signs the exact payment it built.
+//   { action: "order", item }          -> { tx (base64, unsigned), order, price }
+//   { action: "pay", order, signature } -> { ok, item, price, signature }
+// Pays for a shop item / garage upgrade in SGA (the test coin on devnet). The player's wallet
+// signs and sends a plain payment to the treasury (with a memo naming the order); the server
+// then checks that payment on-chain. Players with no SOL get a small top-up from the treasury.
 // Test version: every paid item costs SHOP_PRICE (default 1). Ownership is kept by the game.
 import { json, readJson } from '../lib/http.js';
 import { readToken, makeToken } from '../lib/tokens.js';
 import { isSolanaAddress, decodeBase58 } from '../lib/base58.js';
+import { randomBytes } from 'node:crypto';
 
 const ITEM_RE = /^[a-z0-9_]{1,48}$/;
-const ORDER_TTL_S = 90;             // a Solana blockhash lives ~60-90 s
+const ORDER_TTL_S = 120;
 const PRICE = () => Math.max(1, Math.floor(Number(process.env.SHOP_PRICE || 1)));
-const busy = new Set();
+const MIN_FEE_LAMPORTS = 100000;                                            // 0.0001 SOL
+const TOPUP_LAMPORTS = () => Math.max(0, Math.floor(Number(process.env.FEE_TOPUP_LAMPORTS ?? 2000000)));   // 0.002 SOL
+const toppedUp = new Map();   // wallet -> ms (speed bump per server instance)
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'POST only' });
@@ -40,38 +44,38 @@ export default async function handler(req, res) {
       const { tokenProgram, decimals } = await pay.mintInfo(rpcUrl, mint);
       const rawAmount = BigInt(price) * 10n ** BigInt(decimals);
       const player = decodeBase58(wallet);
-      const { message, playerTokenAccount } = pay.buildPaymentMessage({
+      const memo = `solarkart:buy:${item}:${randomBytes(6).toString('hex')}`;
+      const bh = await pay.rpc(rpcUrl, 'getLatestBlockhash', [{ commitment: 'confirmed' }]);
+      const { message, playerTokenAccount, treasuryTokenAccount } = pay.buildPaymentMessage({
         treasuryPub: treasury.publicKey, player, mint: decodeBase58(mint), tokenProgram: decodeBase58(tokenProgram),
-        decimals, rawAmount, memo: `solarkart:buy:${item}:${Date.now().toString(36)}`,
-        blockhash: (await pay.rpc(rpcUrl, 'getLatestBlockhash', [{ commitment: 'confirmed' }])).value.blockhash,
+        decimals, rawAmount, memo, blockhash: bh.value.blockhash,
       });
-      // Enough coins? (cheap check so the wallet doesn't ask to sign a payment that would fail)
       let have = 0n;
       try {
         const b = await pay.rpc(rpcUrl, 'getTokenAccountBalance', [playerTokenAccount, { commitment: 'confirmed' }]);
         have = BigInt((b && b.value && b.value.amount) || 0);
       } catch (_) { have = 0n; }          // no token account yet = 0
       if (have < rawAmount) return json(res, 402, { error: `NOT ENOUGH SGA (COSTS ${price})` });
+      // Fee money: players with (almost) no SOL get a little from the treasury.
+      const sol = await pay.rpc(rpcUrl, 'getBalance', [wallet, { commitment: 'confirmed' }]);
+      if (((sol && sol.value) || 0) < MIN_FEE_LAMPORTS) {
+        const last = toppedUp.get(wallet) || 0;
+        if (TOPUP_LAMPORTS() <= 0 || Date.now() - last < 60000) return json(res, 402, { error: 'YOUR WALLET NEEDS A LITTLE SOL FOR THE NETWORK FEE' });
+        toppedUp.set(wallet, Date.now());
+        await pay.sendSol({ rpcUrl, treasury, to: player, lamports: TOPUP_LAMPORTS() });
+      }
       const now = Math.floor(Date.now() / 1000);
-      const order = makeToken({ t: 'order', sub: wallet, item, price, h: pay.sha256hex(message), exp: now + ORDER_TTL_S });
+      const order = makeToken({ t: 'order', sub: wallet, item, price, raw: rawAmount.toString(), memo, dst: treasuryTokenAccount, exp: now + ORDER_TTL_S });
       return json(res, 200, { tx: pay.unsignedTransaction(message).toString('base64'), order, price });
     }
 
     if (body.action === 'pay') {
       const o = readToken(String(body.order || ''), 'order');
       if (!o || o.sub !== wallet) return json(res, 400, { error: 'PAYMENT EXPIRED. TRY AGAIN' });
-      const tx = pay.parseTwoSignerTx(Buffer.from(String(body.tx || ''), 'base64'));
-      if (!tx) return json(res, 400, { error: 'BAD PAYMENT' });
-      // The wallet must have signed exactly the payment we built: nothing added, nothing changed.
-      if (pay.sha256hex(tx.message) !== o.h) return json(res, 400, { error: 'YOUR WALLET CHANGED THE PAYMENT. TRY ANOTHER WALLET' });
-      if (!pay.verifySignature(tx.message, tx.sigs[1], decodeBase58(wallet))) return json(res, 400, { error: 'PAYMENT NOT SIGNED' });
-      const lock = wallet + o.h;
-      if (busy.has(lock)) return json(res, 429, { error: 'PAYMENT ALREADY RUNNING' });
-      busy.add(lock);
-      try {
-        const { signature } = await pay.cosignAndSend({ rpcUrl, message: tx.message, playerSig: tx.sigs[1], treasury });
-        return json(res, 200, { ok: true, item: o.item, price: o.price, signature });
-      } finally { busy.delete(lock); }
+      const signature = String(body.signature || '');
+      if (!/^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(signature)) return json(res, 400, { error: 'BAD PAYMENT' });
+      await pay.checkPayment({ rpcUrl, signature, wallet, mintAddress: mint, treasuryTokenAccount: o.dst, rawAmount: o.raw, memo: o.memo });
+      return json(res, 200, { ok: true, item: o.item, price: o.price, signature });
     }
     return json(res, 400, { error: 'Bad request' });
   } catch (e) {

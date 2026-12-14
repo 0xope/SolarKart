@@ -125,10 +125,10 @@ export async function sendTokens({ rpcUrl, mintAddress, recipientAddress, amount
 }
 
 // ------------------------------------------------------------------ shop payments
-// The player pays the treasury in coins; the TREASURY pays the network fee, so players
-// need no SOL. The server builds the payment, the player's wallet signs it (sign only),
-// then the server checks it is exactly the payment it built, adds the treasury
-// signature and sends it.
+// Normal Solana dapp pattern (what wallet safety checks expect): the server builds a plain
+// payment player -> treasury with a memo naming the order; the PLAYER's wallet signs and
+// sends it and pays the tiny network fee. The server then reads the confirmed transaction
+// from the chain and checks it. If the player has no SOL, the treasury first sends a little.
 
 /** Reads the coin's token program + decimals. */
 export async function mintInfo(rpcUrl, mintAddress) {
@@ -141,57 +141,43 @@ export async function mintInfo(rpcUrl, mintAddress) {
   return { tokenProgram: acc.owner, decimals };
 }
 
-/** Unsigned payment message: player -> treasury, `rawAmount`, with a memo naming the order. */
-export function buildPaymentMessage({ treasuryPub, player, mint, tokenProgram, decimals, rawAmount, memo, blockhash }) {
-  const from = associatedTokenAddress(player, mint, tokenProgram);
-  const to = associatedTokenAddress(treasuryPub, mint, tokenProgram);
-  // [fee payer (signer, writable), player (signer, read-only), writable, read-only...]
-  const accounts = [treasuryPub, player, from, to, mint, tokenProgram, key(MEMO_PROGRAM)];
-  const amount = Buffer.alloc(8); amount.writeBigUInt64LE(BigInt(rawAmount));
-  const memoBytes = [...Buffer.from(memo, 'utf8')];
-  const ixs = [
-    { program: 5, keys: [2, 4, 3, 1], data: [12, ...amount, decimals] },   // TransferChecked
-    { program: 6, keys: [], data: memoBytes },                              // Memo
-  ];
-  const msg = [2, 1, 3, ...compact(accounts.length)];
+function message(header, accounts, ixs, blockhash) {
+  const msg = [...header, ...compact(accounts.length)];
   for (const a of accounts) msg.push(...a);
   msg.push(...key(blockhash), ...compact(ixs.length));
   for (const ix of ixs) msg.push(ix.program, ...compact(ix.keys.length), ...ix.keys, ...compact(ix.data.length), ...ix.data);
-  return { message: Buffer.from(msg), playerTokenAccount: encodeBase58(from) };
+  return Buffer.from(msg);
 }
 
-/** Full transaction bytes with two empty signature slots (what the wallet signs). */
-export function unsignedTransaction(message) {
-  return Buffer.concat([Buffer.from(compact(2)), Buffer.alloc(128), message]);
+/** Unsigned payment: player (fee payer + signer) -> treasury token account, with a memo. */
+export function buildPaymentMessage({ treasuryPub, player, mint, tokenProgram, decimals, rawAmount, memo, blockhash }) {
+  const from = associatedTokenAddress(player, mint, tokenProgram);
+  const to = associatedTokenAddress(treasuryPub, mint, tokenProgram);
+  const accounts = [player, from, to, mint, tokenProgram, key(MEMO_PROGRAM)];
+  const amount = Buffer.alloc(8); amount.writeBigUInt64LE(BigInt(rawAmount));
+  const msg = message([1, 0, 3], accounts, [
+    { program: 4, keys: [1, 3, 2, 0], data: [12, ...amount, decimals] },   // TransferChecked
+    { program: 5, keys: [], data: [...Buffer.from(memo, 'utf8')] },          // Memo
+  ], blockhash);
+  return { message: msg, playerTokenAccount: encodeBase58(from), treasuryTokenAccount: encodeBase58(to) };
 }
 
-export function sha256hex(buf) { return createHash('sha256').update(buf).digest('hex'); }
-
-/** Splits a 2-signer transaction. Returns { message, sigs: [treasury, player] } or null. */
-export function parseTwoSignerTx(bytes) {
-  if (!bytes || bytes.length < 1 + 128 + 3 || bytes[0] !== 2) return null;
-  return { sigs: [bytes.subarray(1, 65), bytes.subarray(65, 129)], message: bytes.subarray(129) };
+/** Transaction bytes with one empty signature slot (the wallet fills it in). */
+export function unsignedTransaction(msg) {
+  return Buffer.concat([Buffer.from(compact(1)), Buffer.alloc(64), msg]);
 }
 
-export function verifySignature(message, signature, publicKey) {
-  const spki = Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(publicKey)]);
-  try { return edVerify(null, message, createPublicKey({ key: spki, format: 'der', type: 'spki' }), signature); }
-  catch { return false; }
-}
-
-/** Treasury signs `message` and the full transaction is sent + confirmed. */
-export async function cosignAndSend({ rpcUrl, message, playerSig, treasury }) {
-  const treasurySig = edSign(null, message, treasury.privateKey);
-  const bytes = Buffer.concat([Buffer.from(compact(2)), treasurySig, Buffer.from(playerSig), message]);
-  let signature;
-  try {
-    signature = await rpc(rpcUrl, 'sendTransaction', [bytes.toString('base64'), { encoding: 'base64', preflightCommitment: 'confirmed', maxRetries: 3 }]);
-  } catch (e) {
-    if (/already been processed/i.test(String(e.message))) signature = encodeBase58(treasurySig);
-    else throw e;
-  }
+/** Treasury sends `lamports` SOL to `to` (fee money for players with none). */
+export async function sendSol({ rpcUrl, treasury, to, lamports }) {
+  const bh = await rpc(rpcUrl, 'getLatestBlockhash', [{ commitment: 'confirmed' }]);
+  const data = Buffer.alloc(12); data.writeUInt32LE(2, 0); data.writeBigUInt64LE(BigInt(lamports), 4);
+  const msg = message([1, 0, 1], [treasury.publicKey, to, key(SYSTEM_PROGRAM)],
+    [{ program: 2, keys: [0, 1], data: [...data] }], bh.value.blockhash);
+  const sig = edSign(null, msg, treasury.privateKey);
+  const signature = await rpc(rpcUrl, 'sendTransaction', [Buffer.concat([Buffer.from(compact(1)), sig, msg]).toString('base64'),
+    { encoding: 'base64', preflightCommitment: 'confirmed' }]);
   await waitConfirmed(rpcUrl, signature);
-  return { signature };
+  return signature;
 }
 
 async function waitConfirmed(rpcUrl, signature) {
@@ -199,9 +185,33 @@ async function waitConfirmed(rpcUrl, signature) {
   while (Date.now() < deadline) {
     const st = await rpc(rpcUrl, 'getSignatureStatuses', [[signature]]);
     const s = st && st.value && st.value[0];
-    if (s && s.err) throw new Error('Payment failed on-chain');
+    if (s && s.err) throw new Error('Transaction failed on-chain');
     if (s && (s.confirmationStatus === 'confirmed' || s.confirmationStatus === 'finalized')) return;
     await new Promise((r) => setTimeout(r, 800));
   }
-  throw new Error('Payment not confirmed in time (check your wallet in a minute)');
+  throw new Error('Not confirmed in time (check your wallet in a minute)');
+}
+
+/** Reads a sent payment from the chain and checks it paid what the order says. */
+export async function checkPayment({ rpcUrl, signature, wallet, mintAddress, treasuryTokenAccount, rawAmount, memo }) {
+  const deadline = Date.now() + 25000;
+  let tx = null;
+  while (Date.now() < deadline) {
+    tx = await rpc(rpcUrl, 'getTransaction', [signature, { encoding: 'jsonParsed', commitment: 'confirmed', maxSupportedTransactionVersion: 0 }]);
+    if (tx) break;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  if (!tx) throw new Error('Payment not found yet (check your wallet in a minute)');
+  if (tx.meta && tx.meta.err) throw new Error('Payment failed on-chain');
+  const ixs = (tx.transaction && tx.transaction.message && tx.transaction.message.instructions) || [];
+  const memoOk = ixs.some((ix) => (ix.program === 'spl-memo' || ix.programId === MEMO_PROGRAM) && ix.parsed === memo);
+  const paid = ixs.some((ix) => {
+    const p = ix.parsed;
+    if (!p || p.type !== 'transferChecked' || !p.info) return false;
+    const i = p.info;
+    return i.authority === wallet && i.mint === mintAddress && i.destination === treasuryTokenAccount &&
+      BigInt((i.tokenAmount && i.tokenAmount.amount) || 0) >= BigInt(rawAmount);
+  });
+  if (!memoOk || !paid) throw new Error('That transaction is not this payment');
+  return true;
 }

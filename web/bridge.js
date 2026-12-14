@@ -77,12 +77,12 @@ function adapterFor(def) {
         const first = Array.isArray(out) ? out[0] : out;
         return first.signature;
       },
-      async signTransaction(bytes, chain) {
-        const f = std.features['solana:signTransaction'];
+      async signAndSendTransaction(bytes, chain) {
+        const f = std.features['solana:signAndSendTransaction'];
         if (!f) throw new Error('THIS WALLET CANNOT PAY HERE. UPDATE IT OR USE PHANTOM');
-        const out = await f.signTransaction({ account, transaction: bytes, chain });
+        const out = await f.signAndSendTransaction({ account, transaction: bytes, chain });
         const first = Array.isArray(out) ? out[0] : out;
-        return first.signedTransaction;
+        return first.signature;        // Uint8Array
       },
       async disconnect() {
         try { await std.features['standard:disconnect']?.disconnect(); } catch (_) {}
@@ -108,7 +108,7 @@ function adapterFor(def) {
         const r = await p.signMessage(bytes, 'utf8');
         return r?.signature || r;
       },
-      async signTransaction() { throw new Error('UPDATE YOUR WALLET APP TO PAY WITH SGA'); },
+      async signAndSendTransaction() { throw new Error('UPDATE YOUR WALLET APP TO PAY WITH SGA'); },
       async disconnect() { try { await p.disconnect(); } catch (_) {} },
       onChange(cb) {
         try { p.on('accountChanged', (pk) => cb(pk ? pk.toString() : null)); } catch (_) {}
@@ -242,8 +242,22 @@ function settleBalance() {
   }
 }
 
-/** Pay for a shop item / garage upgrade in SGA (api/shop.js). The wallet only signs;
- *  the server adds the treasury's fee signature and sends it, so players need no SOL. */
+function base58(bytes) {
+  const A = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  const d = [0];
+  for (const b of bytes) {
+    let c = b;
+    for (let j = 0; j < d.length; j++) { c += d[j] << 8; d[j] = c % 58; c = (c / 58) | 0; }
+    while (c) { d.push(c % 58); c = (c / 58) | 0; }
+  }
+  let out = '';
+  for (let k = 0; k < bytes.length && bytes[k] === 0; k++) out += '1';
+  for (let i = d.length - 1; i >= 0; i--) out += A[d[i]];
+  return out;
+}
+
+/** Pay for a shop item / garage upgrade in SGA (api/shop.js). The wallet signs and sends a
+ *  plain payment to the treasury; the server checks it on-chain. */
 async function shopPurchase(data) {
   const item = String(data.item_id || '');
   const reply = (d) => send('shop_result', { item_id: item, ...d });
@@ -266,10 +280,10 @@ async function shopPurchase(data) {
     const order = await api({ action: 'order', item });
     const chain = state.network === 'mainnet' ? 'solana:mainnet' : `solana:${state.network || 'devnet'}`;
     const unsigned = Uint8Array.from(atob(order.tx), (c) => c.charCodeAt(0));
-    const signed = await adapter.signTransaction(unsigned, chain);
-    let bin = '';
-    for (const b of signed) bin += String.fromCharCode(b);
-    const paid = await api({ action: 'pay', order: order.order, tx: btoa(bin) });
+    send('shop_progress', { item_id: item, text: 'APPROVE THE PAYMENT IN YOUR WALLET' });
+    const sig = await adapter.signAndSendTransaction(unsigned, chain);
+    send('shop_progress', { item_id: item, text: 'CHECKING PAYMENT...' });
+    const paid = await api({ action: 'pay', order: order.order, signature: typeof sig === 'string' ? sig : base58(sig) });
     state.sga = Math.max(0, state.sga - (Number(paid.price) || 0));   // show it now
     send('wallet_state', walletState());
     reply({ ok: true, price: paid.price, signature: paid.signature });
