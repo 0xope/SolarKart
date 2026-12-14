@@ -651,9 +651,11 @@ func _report(order: Array, everyone: Dictionary) -> void:
 	var url := OS.get_environment("RESULTS_URL").strip_edges()
 	var key := OS.get_environment("RESULTS_SECRET").strip_edges()
 	if url == "" or key == "":
+		print(_tag() + "leaderboard: NOT sent (RESULTS_URL / RESULTS_SECRET not set on this server)")
 		return
 	if code != "":
-		return                          # private rooms are not ranked
+		print(_tag() + "leaderboard: not sent (private room, never ranked)")
+		return
 	var rows: Array = []
 	for o in order:
 		var p: Dictionary = everyone.get(int(o["id"]), {})
@@ -663,6 +665,8 @@ func _report(order: Array, everyone: Dictionary) -> void:
 		rows.append({"wallet": w, "name": o["name"], "place": o["place"], "pts": o["pts"],
 			"fin": o["fin"], "left": o["left"], "review": o["review"]})
 	if rows.is_empty():
+		print(_tag() + "leaderboard: not sent (no player had a verified wallet sign-in%s)"
+			% ("" if Auth.secret().length() >= 32 else " - SESSION_SECRET is not set on this server"))
 		return
 	if _boot == "":
 		_rng.randomize()
@@ -678,9 +682,9 @@ func _post_result(url: String, key: String, body: String, attempt: int) -> void:
 	http.request_completed.connect(func(result: int, status: int, _h: PackedStringArray, _b: PackedByteArray):
 		http.queue_free()
 		if result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300:
-			print(_tag() + "result sent to the leaderboard")
+			print(_tag() + "leaderboard: result sent (%s)" % _b.get_string_from_utf8().left(200))
 		elif attempt < 4:
-			print(_tag() + "leaderboard send failed (%d / HTTP %d), retrying" % [result, status])
+			print(_tag() + "leaderboard: send failed (result %d / HTTP %d: %s), retrying" % [result, status, _b.get_string_from_utf8().left(120)])
 			get_tree().create_timer(5.0 * (attempt + 1)).timeout.connect(_post_result.bind(url, key, body, attempt + 1))
 		else:
 			push_warning("NetRoom: could not send the result to the leaderboard"))

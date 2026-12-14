@@ -56,6 +56,11 @@ func start() -> bool:
 		push_error("NetServer: cannot listen on port %d (error %d)" % [port, err])
 		return false
 	_ka_url = _keepalive_url()
+	var auth_ok := OS.get_environment("SESSION_SECRET").length() >= 32
+	var lb_ok := OS.get_environment("RESULTS_URL") != "" and OS.get_environment("RESULTS_SECRET") != ""
+	print("[server] wallet sign-in check: %s | leaderboard reporting: %s" % [
+		"ON" if auth_ok else "OFF (set SESSION_SECRET, same as the website)",
+		("ON -> " + OS.get_environment("RESULTS_URL")) if lb_ok else "OFF (set RESULTS_URL + RESULTS_SECRET)"])
 	if _ka_url != "":
 		print("[server] keep-alive on: pinging %s every %d min" % [_ka_url, int(KEEPALIVE_EVERY / 60.0)])
 	print("[server] v%d listening on port %d | %s | %d laps | min %d players | %s | %d tracks votable | up to %d rooms"
