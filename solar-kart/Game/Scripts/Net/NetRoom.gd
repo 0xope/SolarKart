@@ -23,12 +23,17 @@ extends Node
 ## No votes = the server's default (or the rotation).
 ##
 ## Leaving: lobby = free, slot frees up, countdown stops if too few remain.
-## After "start" = LEFT in the result. Silent for IDLE_TIMEOUT s = dropped.
+## During a match a lost / silent player is AWAY (others see "reconnecting") and can
+## resume with their key; after NetProto.RESUME_WINDOW they are LEFT in the result.
+## "bye" (pressed leave) = LEFT at once. Lobby: silent for IDLE_TIMEOUT s = dropped.
+##
+## Start (v5): LOBBY -> LOADING (everyone loads the track, sends "loaded") ->
+## STARTING (shared countdown, "go") -> RACING -> DONE.
 ##
 ## Private rooms (code != "") are for friends: never used by quick match and,
 ## in Phase 4, never pay prizes (stops friends farming the treasury).
 
-enum Phase { LOBBY, STARTING, RACING, DONE }
+enum Phase { LOBBY, LOADING, STARTING, RACING, DONE }
 
 var code := ""                      # "" = public quick-match room, else private room code
 var room_no := 0
@@ -59,6 +64,9 @@ static var online_total := 0        # players connected to the whole server (set
 var _track_ok: Array = []           # indices into NetProto.TRACK_SCENES this server can run
 var _start_count := 0               # players on the grid when the match started
 var _match_ids: Array = []          # who raced in the current / last match
+var _load_left := 0.0               # LOADING: seconds until we start without slow loaders
+var _last_order: Array = []         # last result (sent again to a player who resumes)
+var _rng := RandomNumberGenerator.new()
 
 func setup(cfg: Dictionary) -> void:
 	min_players = int(cfg.get("min", min_players))
@@ -89,7 +97,10 @@ func player_count() -> int:
 	return _players.size()
 
 func is_racing() -> bool:
-	return _phase == Phase.STARTING or _phase == Phase.RACING
+	return _phase == Phase.LOADING or _phase == Phase.STARTING or _phase == Phase.RACING
+
+func _in_match() -> bool:
+	return is_racing()
 
 ## Loads a track's centre-line once for all rooms. Used by NetServer at start.
 static func preload_track(path: String) -> bool:
@@ -153,7 +164,10 @@ func admit(ws: WebSocketPeer, msg: Dictionary) -> void:
 		nm = "%s %d" % [base, k]
 	var pid := _next_id
 	_next_id += 1
-	_players[pid] = {"id": pid, "ws": ws, "slot": slot, "name": nm, "rate": 0.0,
+	_rng.randomize()
+	var key := "%08x%08x" % [_rng.randi(), _rng.randi()]
+	_players[pid] = {"id": pid, "ws": ws, "slot": slot, "name": nm, "rate": 0.0, "key": key,
+		"away": false, "away_ms": 0, "loaded": false,
 		"pos": Vector3.ZERO, "yaw": 0.0, "spd": 0.0,
 		"ct": -1.0, "fresh": false,                 # sender's clock of the last state, new since last snapshot?
 		"vt": -1, "vl": 0,                          # vote: track index / laps (-1 / 0 = any)
@@ -163,7 +177,7 @@ func admit(ws: WebSocketPeer, msg: Dictionary) -> void:
 	print(_tag() + "+ %s (id %d, slot %d) | %d in room" % [nm, pid, slot, _players.size()])
 	var pick := _vote_result()
 	_send(_players[pid], {
-		"t": "welcome", "id": pid, "slot": slot, "track": pick[0], "laps": pick[1],
+		"t": "welcome", "id": pid, "key": key, "slot": slot, "track": pick[0], "laps": pick[1],
 		"min": min_players, "players": _roster(), "tracks": _track_ok,
 		"lap_options": NetProto.LAP_OPTIONS, "room": code, "room_no": room_no,
 	})
@@ -195,18 +209,35 @@ func _poll_players(delta: float) -> void:
 		ws.poll()
 		p["rate"] = maxf(0.0, float(p["rate"]) - 120.0 * delta)
 		var st := ws.get_ready_state()
-		if st == WebSocketPeer.STATE_CLOSED:
-			_drop(id, "disconnected")
-			continue
-		if st != WebSocketPeer.STATE_OPEN:
-			continue
-		if Time.get_ticks_msec() - int(p["last_ms"]) > int(NetProto.IDLE_TIMEOUT * 1000.0):
-			_drop(id, "timed out")
-			continue
+		var now := Time.get_ticks_msec()
+		var silent := float(now - int(p["last_ms"])) / 1000.0
+		if _in_match() and id in _match_ids:
+			# During a match nobody is thrown out for a slow device or a short network
+			# drop: they are AWAY and may resume. Loading the track can freeze a slow
+			# device for a while, so the LOADING phase allows LOAD_TIMEOUT of silence.
+			var limit := NetProto.LOAD_TIMEOUT if _phase == Phase.LOADING and not bool(p["loaded"]) else NetProto.AWAY_AFTER
+			if not bool(p["away"]) and (st == WebSocketPeer.STATE_CLOSED or silent > limit):
+				_set_away(p, true, "connection lost" if st == WebSocketPeer.STATE_CLOSED else "no updates")
+			if bool(p["away"]) and float(now - int(p["away_ms"])) / 1000.0 > NetProto.RESUME_WINDOW:
+				_drop(id, "timed out")
+				continue
+			if st != WebSocketPeer.STATE_OPEN:
+				continue
+		else:
+			if st == WebSocketPeer.STATE_CLOSED:
+				_drop(id, "disconnected")
+				continue
+			if st != WebSocketPeer.STATE_OPEN:
+				continue
+			if silent > NetProto.IDLE_TIMEOUT:
+				_drop(id, "timed out")
+				continue
 		var kick := false
 		while ws.get_available_packet_count() > 0:
 			p["rate"] = float(p["rate"]) + 1.0
 			p["last_ms"] = Time.get_ticks_msec()
+			if bool(p["away"]):
+				_set_away(p, false, "")         # same socket came back (e.g. the tab was hidden)
 			var raw := ws.get_packet().get_string_from_utf8()
 			if float(p["rate"]) > 240.0 or raw.length() > 512:
 				_flag(p, "flooding the server")
@@ -220,6 +251,11 @@ func _poll_players(delta: float) -> void:
 					_on_vote(p, msg)
 				"ping":
 					_send(p, {"t": "pong", "c": msg.get("c", 0)})   # keep-alive + ping measure
+				"loaded":
+					if not bool(p["loaded"]):
+						p["loaded"] = true
+						if _phase == Phase.LOADING:
+							_broadcast_loading()
 				"ready":
 					if _phase == Phase.LOBBY or (_phase == Phase.DONE and not (id in _match_ids)):
 						p["ready"] = bool(msg.get("on", false))
@@ -278,7 +314,7 @@ func _vote_counts(key: String, none: int) -> Dictionary:
 # --- state + anti-cheat ----------------------------------------------------------
 
 func _on_state(p: Dictionary, msg: Dictionary) -> void:
-	if _phase == Phase.LOBBY or _phase == Phase.DONE:
+	if _phase == Phase.LOBBY or _phase == Phase.DONE or _phase == Phase.LOADING:
 		return
 	var a: Variant = msg.get("p")
 	if not (a is Array) or (a as Array).size() != 3:
@@ -413,6 +449,10 @@ func _tick(delta: float) -> void:
 			elif _lobby_timer >= 0.0:
 				_lobby_timer = -1.0
 				_broadcast_lobby()
+		Phase.LOADING:
+			_load_left -= delta
+			if _all_loaded() or _load_left <= 0.0:
+				_go()
 		Phase.STARTING:
 			_snapshots(delta)
 			if Time.get_ticks_msec() >= _t0_ms:
@@ -436,16 +476,101 @@ func _begin() -> void:
 	laps = int(pick[1])
 	_start_count = _players.size()
 	_match_ids = _players.keys()
-	_phase = Phase.STARTING
+	_phase = Phase.LOADING
+	_load_left = NetProto.LOAD_TIMEOUT
 	_match_no += 1
-	_t0_ms = Time.get_ticks_msec() + int(NetProto.START_DELAY * 1000.0)
+	_t0_ms = 0
 	_finish_order.clear()
 	_gone.clear()
+	_last_order = []
 	_grace_left = INF
 	for id in _players:
 		_reset_run(_players[id])
-	print(_tag() + "match %d starts with %d players on %s" % [_match_no, _players.size(), track_scene.get_file()])
-	_broadcast({"t": "start", "in": NetProto.START_DELAY, "track": track_scene, "laps": laps, "players": _roster()})
+		_players[id]["loaded"] = false
+		_players[id]["away"] = false
+		_players[id]["last_ms"] = Time.get_ticks_msec()
+	print(_tag() + "match %d: %d players loading %s" % [_match_no, _players.size(), track_scene.get_file()])
+	# "start" = load this track. The countdown begins with "go", once everyone has loaded.
+	_broadcast({"t": "start", "track": track_scene, "laps": laps, "players": _roster(), "load_max": NetProto.LOAD_TIMEOUT})
+
+## Everyone (still here) has loaded the track?
+func _all_loaded() -> bool:
+	for id in _match_ids:
+		if _players.has(id) and not bool(_players[id]["loaded"]) and not bool(_players[id]["away"]):
+			return false
+	return true
+
+func _loaded_count() -> int:
+	var n := 0
+	for id in _match_ids:
+		if _players.has(id) and bool(_players[id]["loaded"]):
+			n += 1
+	return n
+
+func _broadcast_loading() -> void:
+	var n := 0
+	for id in _match_ids:
+		if _players.has(id):
+			n += 1
+	_broadcast({"t": "loading", "ready": _loaded_count(), "total": n, "left": snappedf(maxf(_load_left, 0.0), 0.1)})
+
+## Shared countdown: every client starts its 3-2-1 when this arrives.
+func _go() -> void:
+	_phase = Phase.STARTING
+	_t0_ms = Time.get_ticks_msec() + int(NetProto.GO_DELAY * 1000.0)
+	var slow: Array = []
+	for id in _match_ids:
+		if _players.has(id) and not bool(_players[id]["loaded"]):
+			slow.append(String(_players[id]["name"]))
+	print(_tag() + "GO in %.0f s | %d/%d loaded%s" % [NetProto.GO_DELAY, _loaded_count(), _match_ids.size(),
+		(" | still loading: " + ", ".join(slow)) if not slow.is_empty() else ""])
+	_broadcast({"t": "go", "in": NetProto.GO_DELAY})
+
+## AWAY: still in the race (and the result), shown as reconnecting to the others.
+func _set_away(p: Dictionary, on: bool, why: String) -> void:
+	if bool(p["away"]) == on:
+		return
+	p["away"] = on
+	if on:
+		p["away_ms"] = Time.get_ticks_msec()
+		print(_tag() + "~ %s away (%s)" % [p["name"], why])
+		_broadcast({"t": "away", "id": p["id"], "name": p["name"]})
+	else:
+		print(_tag() + "~ %s is back" % p["name"])
+		_broadcast({"t": "back", "id": p["id"], "name": p["name"]})
+	if _phase == Phase.LOADING:
+		_broadcast_loading()
+
+## A player's game reconnected with its key: swap in the new connection and carry on.
+func try_resume(ws: WebSocketPeer, key: String) -> bool:
+	if key.length() < 8:
+		return false
+	for id in _players:
+		var p: Dictionary = _players[id]
+		if String(p["key"]) != key:
+			continue
+		var old: WebSocketPeer = p["ws"]
+		if old != ws and old.get_ready_state() == WebSocketPeer.STATE_OPEN:
+			old.close(1000)
+		p["ws"] = ws
+		p["last_ms"] = Time.get_ticks_msec()
+		p["rate"] = 0.0
+		var phase_name: String = ["lobby", "loading", "starting", "racing", "done"][_phase]
+		var go_in := float(_t0_ms - Time.get_ticks_msec()) / 1000.0 if _t0_ms > 0 else 999.0
+		_send(p, {"t": "resumed", "id": id, "key": key, "slot": p["slot"], "track": track_scene, "laps": laps,
+			"phase": phase_name, "go_in": snappedf(go_in, 0.01), "players": _match_roster(),
+			"my_laps": int(p["laps"]), "order": _last_order})
+		_set_away(p, false, "")
+		print(_tag() + "~ %s resumed (%s)" % [p["name"], phase_name])
+		return true
+	return false
+
+func _match_roster() -> Array:
+	var out: Array = []
+	for id in _match_ids:
+		if _players.has(id):
+			out.append({"id": id, "name": _players[id]["name"], "slot": _players[id]["slot"], "away": _players[id]["away"]})
+	return out
 
 func _all_ready() -> bool:
 	for id in _lobby_ids():
@@ -490,6 +615,7 @@ func _end_race() -> void:
 			"time": snappedf(float(int(p["finish_ms"])) / 1000.0, 0.001) if fin else -1.0,
 			"left": _gone.has(int(p["id"])) and not fin, "review": bool(p["review"])})
 	print(_tag() + "RESULT: ", JSON.stringify(order))
+	_last_order = order
 	_save_proof(order, everyone)
 	_broadcast({"t": "result", "order": order})
 	_phase = Phase.DONE
@@ -553,7 +679,7 @@ func _drop(id: int, why: String) -> void:
 	if ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		ws.close(1000)
 	_players.erase(id)
-	if (_phase == Phase.STARTING or _phase == Phase.RACING) and not bool(p["finished"]):
+	if (_phase == Phase.LOADING or _phase == Phase.STARTING or _phase == Phase.RACING) and not bool(p["finished"]):
 		_gone[id] = p                       # stays in the result as LEFT
 	elif _phase == Phase.RACING and bool(p["finished"]):
 		_gone[id] = p                       # finished, then closed the game: keep the result
@@ -570,6 +696,8 @@ func _drop(id: int, why: String) -> void:
 		if _phase == Phase.RACING or _phase == Phase.STARTING:
 			_end_race()
 		_reset()
+	elif _phase == Phase.LOADING:
+		_broadcast_loading()
 
 # --- sending -----------------------------------------------------------------------------
 

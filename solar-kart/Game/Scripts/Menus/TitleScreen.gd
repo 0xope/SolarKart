@@ -28,12 +28,12 @@ func on_enter() -> void:
 	var rank_label := $Profile/Row/Names/Rank as Label
 	rank_label.text = "LV %d  •  %s" % [PlayerData.level(), UIKit.RANKS[rank]["text"]]
 	rank_label.add_theme_color_override("font_color", UIKit.RANKS[rank]["color"])
-	_count($Currencies/Coins/Row/Value as Label, _shown_coins, PlayerData.coins)
+	_count($Currencies/Coins/Row/Value as Label, _shown_coins, PlayerData.spendable_sga())
 	# SGA (wallet) + coins earned by racing (the old "gems" pill)
 	($Currencies/Coins/Row/Icon as TextureRect).texture = UIKit.tex("ico_sga")
 	($Currencies/Gems/Row/Icon as TextureRect).texture = UIKit.tex("ico_coin")
 	$Currencies/Gems.visible = false     # SGA is the only currency
-	_shown_coins = PlayerData.coins
+	_shown_coins = PlayerData.spendable_sga()
 	_shown_gems = 0
 	# notification badges
 	UIKit.set_badge(%WalletButton, PlayerData.sga_pending if PlayerData.wallet_connected else 0,

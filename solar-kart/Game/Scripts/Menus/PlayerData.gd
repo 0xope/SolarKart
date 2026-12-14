@@ -394,6 +394,34 @@ static func _normal_coin_price(id: String) -> int:
 		return 0
 	return int(it.get("coin_price", int(it.get("price", 0)) * COIN_RATE))
 
+## SGA you can spend right now: in the wallet + unclaimed match winnings.
+static func spendable_sga() -> int:
+	return coins + sga_unclaimed
+
+## Pay with unclaimed SGA (no wallet, no transaction). Returns "" on success, else the reason.
+## Unclaimed SGA is used first; when there isn't enough, the shop asks the wallet to pay.
+static func buy_with_unclaimed(id: String) -> String:
+	ensure_loaded()
+	if is_upgrade_id(id):
+		var u := parse_upgrade(id)
+		if u.is_empty():
+			return "UNKNOWN UPGRADE"
+		if not is_owned(str(u["kart"])):
+			return "BUY THE KART FIRST"
+		if int(upgrade_levels(str(u["kart"]))[int(u["stat"])]) != int(u["level"]) - 1:
+			return "ALREADY UPGRADED"
+	elif item(id).is_empty():
+		return "UNKNOWN ITEM"
+	elif is_owned(id):
+		return "ALREADY OWNED"
+	var cost := price_of(id)
+	if sga_unclaimed < cost:
+		return "NOT ENOUGH UNCLAIMED SGA"
+	sga_unclaimed -= cost
+	grant(id)
+	save()
+	return ""
+
 ## SGA for an online match: pickups grabbed + a placing bonus. Waits for CLAIM.
 ## Free races earn nothing (call with online = false).
 static func award_match_sga(place: int, grabbed: int, online: bool) -> int:

@@ -5,8 +5,13 @@ extends Node
 ## Puts you on your grid slot, shows the other players' karts, sends your state
 ## 20x a second, holds the countdown until the server's start time, and shows
 ## the server's final result. Also handles leaving: other players leaving
-## (their kart vanishes + a notice) and us losing the connection (a panel
-## with a way back to the online menu).
+## (their kart vanishes + a notice) and us losing the connection.
+##
+## Start (protocol v5): once the track is built we tell the server "loaded" and wait
+## on the grid ("WAITING FOR PLAYERS 2/4"). The server sends "go" when everyone is
+## loaded, so all players get the same 3-2-1 together, slow devices included.
+## Connection drops: NetClient reconnects by itself and rejoins this race; we show
+## "RECONNECTING..." meanwhile. Only when that fails do we show CONNECTION LOST.
 
 var _rm: RaceManager
 var _kart: Node3D
@@ -37,13 +42,50 @@ func setup(rm: RaceManager, kart: Node3D) -> void:
 		return
 	_net.received.connect(_on_msg)
 	_net.closed.connect(_on_closed)
+	_net.reconnecting.connect(_on_reconnecting)
+	_net.reconnected.connect(_on_reconnected)
 	_rm.online_setup(_net.my_slot)
 	for p in _net.players:
 		_ensure_remote(int(p.get("id", -1)), String(p.get("name", "?")), int(p.get("slot", 0)))
-	# Same GO moment for everyone: the server fixed it at "start" + START_DELAY.
+	if _net.go_at_ms > 0:
+		_release()                      # we loaded late: the race already has its GO time
+	else:
+		_show_waiting()
+	# Let the heavy first frames (shaders, track build) pass, then report "loaded".
+	for i in 3:
+		await get_tree().process_frame
+	if is_instance_valid(_net):
+		_net.send_loaded()
+
+var _released := false
+
+## Start our 3-2-1 so GO lands on the server's moment (or right away if we are late).
+func _release() -> void:
+	if _released:
+		return
+	_released = true
 	var left := float(_net.go_at_ms - Time.get_ticks_msec()) / 1000.0
 	_rm.release_start(maxf(left, 0.7))
-	_say("ONLINE RACE  |  %d PLAYERS" % (_remotes.size() + 1), 6.0)
+	if left < 0.0:
+		_say("YOU JOINED LATE  -  GO GO GO!", 4.0)
+	else:
+		_say("ONLINE RACE  |  %d PLAYERS" % (_remotes.size() + 1), 5.0)
+
+func _show_waiting() -> void:
+	if _released:
+		return
+	var total := maxi(_net.loading_total, _remotes.size() + 1)
+	_say("WAITING FOR PLAYERS  %d/%d LOADED" % [mini(_net.loading_ready, total), total])
+
+func _on_reconnecting() -> void:
+	_say("CONNECTION LOST  -  RECONNECTING...")
+
+func _on_reconnected() -> void:
+	_say("RECONNECTED", 3.0)
+	if _net.go_at_ms > 0:
+		_release()
+	else:
+		_show_waiting()
 
 func _exit_tree() -> void:
 	Engine.max_physics_steps_per_frame = _old_steps
@@ -104,6 +146,20 @@ func _on_msg(msg: Dictionary) -> void:
 				# the other kart is replayed exactly as it was driven.
 				var t := float(row[8]) if (row as Array).size() > 8 else rt
 				rk.push(t, Vector3(float(row[1]), float(row[2]), float(row[3])), float(row[4]))
+		"loading":
+			_show_waiting()
+		"go":
+			_release()
+		"away":
+			var rk: RemoteKart = _remotes.get(int(msg.get("id", -1)))
+			if rk != null:
+				rk.set_away(true)
+			_say("%s IS RECONNECTING..." % String(msg.get("name", "A PLAYER")), 4.0)
+		"back":
+			var rk2: RemoteKart = _remotes.get(int(msg.get("id", -1)))
+			if rk2 != null:
+				rk2.set_away(false)
+			_say("%s IS BACK" % String(msg.get("name", "A PLAYER")), 3.0)
 		"left":
 			_remove_remote(int(msg.get("id", -1)))
 			_on_player_left(String(msg.get("name", "A PLAYER")), String(msg.get("why", "left")))

@@ -8,6 +8,8 @@ extends Node
 signal connected
 signal closed(reason: String)
 signal received(msg: Dictionary)
+signal reconnecting                 # lost the server mid-match: trying to resume
+signal reconnected                  # back in the same match
 
 static var _inst: NetClient
 
@@ -28,7 +30,14 @@ var track := ""
 var laps := 3
 var min_players := 2
 var starts_in := -1.0              # lobby countdown (seconds, -1 = waiting for players)
-var go_at_ms := 0                  # local clock time when controls switch on (set by "start")
+var go_at_ms := 0                  # local clock time when controls switch on (set by "go"), 0 = not yet
+var loading_ready := 0             # players who have loaded the track (LOADING phase)
+var loading_total := 0
+var my_key := ""                   # resume key from the server (rejoin the same match after a drop)
+var resuming := false              # true while we try to get back into the match
+var loaded_sent := false
+var _resume_left := 0.0
+var _last_rx_ms := 0
 var started := false
 var last_result: Array = []
 # Lobby vote (what the server last told us)
@@ -100,6 +109,11 @@ func join(url: String, player_name: String, ticket := "", room := "", create := 
 	started = false
 	last_result = []
 	_ticket = ticket
+	my_key = ""
+	resuming = false
+	loaded_sent = false
+	go_at_ms = 0
+	_last_rx_ms = Time.get_ticks_msec()
 	return OK
 
 var _ticket := ""
@@ -115,6 +129,8 @@ func leave() -> void:
 	_url = ""
 	_retry_in = -1.0
 	waking = false
+	resuming = false
+	my_key = ""
 	my_id = -1
 	my_slot = -1
 	players = []
@@ -133,6 +149,13 @@ func send_ready(on: bool) -> void:
 	my_ready = on
 	if is_open():
 		_ws.send_text(NetProto.encode({"t": "ready", "on": on}))
+
+## The track is loaded and the kart is on the grid. The server starts the shared
+## countdown once every player has sent this (or after NetProto.LOAD_TIMEOUT).
+func send_loaded() -> void:
+	loaded_sent = true
+	if is_open():
+		_ws.send_text(NetProto.encode({"t": "loaded"}))
 
 ## sim_t: the sender's own simulation clock (seconds) for this sample. Other
 ## players replay our kart on THIS clock, so uneven network / server timing
@@ -154,11 +177,21 @@ func _process(delta: float) -> void:
 	if _retry_in >= 0.0:
 		_age += delta
 		_retry_in -= delta
+		if resuming:
+			_resume_left -= delta
+			if _resume_left <= 0.0:
+				_fail_resume("Connection lost.")
+				return
 		if _retry_in < 0.0 and _url != "":
+			if resuming:
+				_age = 0.0                  # each resume attempt gets its own 5 s
 			_ws = WebSocketPeer.new()
 			if _ws.connect_to_url(_url) != OK:
 				_ws = null
-				_give_up()
+				if resuming:
+					_retry_in = 1.5
+				else:
+					_give_up()
 			else:
 				_no_delay(_ws)
 		return
@@ -168,6 +201,14 @@ func _process(delta: float) -> void:
 	match _ws.get_ready_state():
 		WebSocketPeer.STATE_CONNECTING:
 			_age += delta
+			if resuming:
+				_resume_left -= delta
+				if _resume_left <= 0.0:
+					_fail_resume("Connection lost.")
+				elif _age > 5.0:            # this attempt hangs: try a fresh one
+					_ws = null
+					_retry_in = 0.5
+				return
 			if _age > 6.0:
 				waking = true
 			if _age > WAKE_TIME:
@@ -175,23 +216,42 @@ func _process(delta: float) -> void:
 		WebSocketPeer.STATE_OPEN:
 			if not _opened:
 				_opened = true
-				_ws.send_text(NetProto.encode({"t": "hello", "ver": NetProto.VERSION,
-					"name": _hello_name, "ticket": _ticket, "room": _want_room, "create": _want_create}))
+				_last_rx_ms = Time.get_ticks_msec()
+				var hello := {"t": "hello", "ver": NetProto.VERSION,
+					"name": _hello_name, "ticket": _ticket, "room": _want_room, "create": _want_create}
+				if resuming:
+					hello["resume"] = my_key
+				_ws.send_text(NetProto.encode(hello))
 				_want_create = false        # a reconnect must not open a second room
-				connected.emit()
+				if not resuming:
+					connected.emit()
 			_ping_acc += delta
 			if _ping_acc >= NetProto.PING_EVERY:
 				_ping_acc = 0.0
 				_ws.send_text(NetProto.encode({"t": "ping", "c": Time.get_ticks_msec()}))   # keep-alive + ping
 			while _ws != null and _ws.get_available_packet_count() > 0:
+				_last_rx_ms = Time.get_ticks_msec()
 				var msg := NetProto.decode(_ws.get_packet().get_string_from_utf8())
 				if not msg.is_empty():
 					_handle(msg)
 					received.emit(msg)
+			# A connection can die without closing (phone switches network, router drop).
+			# Mid-race the server talks 20x a second: silence means it's gone, so resume.
+			if _ws != null and started and go_at_ms > 0 and not resuming \
+					and Time.get_ticks_msec() - _last_rx_ms > int(NetProto.SERVER_SILENT * 1000.0):
+				_ws = null
+				_opened = false
+				_start_resume()
 		WebSocketPeer.STATE_CLOSED:
 			var was_open := _opened
 			_ws = null
 			_opened = false
+			if resuming:
+				_retry_in = 1.5            # keep trying until the resume window runs out
+				return
+			if was_open and started and my_key != "" and _url != "":
+				_start_resume()
+				return
 			if not was_open and _url != "" and _age < WAKE_TIME:
 				waking = _age > 2.0
 				_retry_in = 3.0            # a sleeping free server answers after ~1 min
@@ -204,6 +264,25 @@ static func _no_delay(ws: WebSocketPeer) -> void:
 	if ws != null and not OS.has_feature("web"):
 		ws.set_no_delay(true)
 
+## Lost the server during a match: reconnect and rejoin the same race.
+func _start_resume() -> void:
+	if resuming:
+		return
+	resuming = true
+	_resume_left = NetProto.RESUME_WINDOW - 5.0
+	_retry_in = 0.3
+	_age = 0.0
+	print("[net] connection lost mid-match: reconnecting...")
+	reconnecting.emit()
+
+func _fail_resume(reason: String) -> void:
+	resuming = false
+	_ws = null
+	_opened = false
+	_url = ""
+	_retry_in = -1.0
+	closed.emit(reason)
+
 func _give_up() -> void:
 	_ws = null
 	_url = ""
@@ -213,8 +292,27 @@ func _give_up() -> void:
 
 func _handle(msg: Dictionary) -> void:
 	match String(msg.get("t", "")):
+		"busy":
+			if resuming:
+				_fail_resume(String(msg.get("why", "Connection lost.")))
+		"resumed":
+			resuming = false
+			my_id = int(msg.get("id", my_id))
+			my_slot = int(msg.get("slot", my_slot))
+			track = String(msg.get("track", track))
+			laps = int(msg.get("laps", laps))
+			var go_in := float(msg.get("go_in", 999.0))
+			if go_in < 900.0:
+				go_at_ms = Time.get_ticks_msec() + int(go_in * 1000.0)
+			if loaded_sent:
+				send_loaded()               # the server may still be waiting for us
+			if String(msg.get("phase", "")) == "done":
+				last_result = msg.get("order", [])
+			print("[net] back in the match (%s)" % String(msg.get("phase", "")))
+			reconnected.emit()
 		"welcome":
 			my_id = int(msg.get("id", -1))
+			my_key = String(msg.get("key", ""))
 			my_slot = int(msg.get("slot", 0))
 			track = String(msg.get("track", ""))
 			laps = int(msg.get("laps", 3))
@@ -242,8 +340,19 @@ func _handle(msg: Dictionary) -> void:
 			players = msg.get("players", [])
 			track = String(msg.get("track", track))
 			laps = int(msg.get("laps", laps))
-			go_at_ms = Time.get_ticks_msec() + int(float(msg.get("in", 8.0)) * 1000.0)
+			go_at_ms = 0                    # set by "go" once everyone has loaded
+			loaded_sent = false
+			loading_ready = 0
+			loading_total = players.size()
 			started = true
+		"loading":
+			loading_ready = int(msg.get("ready", 0))
+			loading_total = int(msg.get("total", loading_total))
+		"go":
+			# Everyone gets this at (almost) the same moment. Half the round trip is
+			# already gone by the time it arrives, so start that much sooner.
+			var lag := clampi(rtt_ms / 2, 0, 300) if rtt_ms > 0 else 0
+			go_at_ms = Time.get_ticks_msec() + int(float(msg.get("in", NetProto.GO_DELAY)) * 1000.0) - lag
 		"result":
 			last_result = msg.get("order", [])
 			my_ready = false

@@ -51,6 +51,18 @@ func setup(id: int, display_name: String, slot: int) -> void:
 	tag.no_depth_test = true
 	tag.position = Vector3(0, 3.2, 0)
 	add_child(tag)
+	_tag = tag
+
+var _tag: Label3D
+var away := false
+
+## The player lost their connection and is reconnecting: show a see-through ghost.
+func set_away(on: bool) -> void:
+	away = on
+	for n in find_children("*", "GeometryInstance3D", true, false):
+		(n as GeometryInstance3D).transparency = 0.6 if on else 0.0
+	if _tag != null:
+		_tag.text = racer_name + ("  ...RECONNECTING" if on else "")
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # moved in _process

@@ -110,6 +110,13 @@ func _route(ws: WebSocketPeer, msg: Dictionary) -> bool:
 		return _refuse(ws, "Update the game (version mismatch).")
 	if not _ticket_ok(String(msg.get("ticket", ""))):
 		return _refuse(ws, "Entry ticket not valid.")
+	# A game that lost its connection mid-match comes back with its key.
+	var key := String(msg.get("resume", ""))
+	if key != "":
+		for r in _rooms:
+			if (r as NetRoom).try_resume(ws, key):
+				return true
+		return _refuse(ws, "That match is over.")
 	var room: NetRoom = null
 	var want := NetProto.clean_code(String(msg.get("room", "")))
 	if bool(msg.get("create", false)):

@@ -460,6 +460,15 @@ func _upgrade_with_sga(id: String) -> void:
 	if _buying_upgrade != "":
 		toast.emit("FINISH THE PAYMENT IN YOUR WALLET FIRST")
 		return
+	# Unclaimed match winnings first: instant, no wallet.
+	if PlayerData.sga_unclaimed >= PlayerData.price_of(id):
+		var err := PlayerData.buy_with_unclaimed(id)
+		if err != "":
+			sfx("error")
+			toast.emit(err)
+			return
+		_upgrade_done(id)
+		return
 	if WebBridge.is_web() and not PlayerData.wallet_connected:
 		toast.emit("CONNECT YOUR WALLET TO PAY WITH SGA")
 		navigate.emit("wallet")

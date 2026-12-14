@@ -214,8 +214,9 @@ func _open_confirm(it: Dictionary) -> void:
 	price_row.add_child(UIKit.icon("ico_sga", 52))
 	price_row.add_child(UIKit.colored(UIKit.fmt(price) + " SGA", 44, UIKit.GOLD))
 	_modal_body.add_child(price_row)
-	var have := "YOU HAVE  %s SGA" % UIKit.fmt(PlayerData.coins) if PlayerData.wallet_connected or PlayerData.sandbox() \
-		else "CONNECT YOUR WALLET TO PAY WITH SGA"
+	var have := "YOU HAVE  %s SGA" % UIKit.fmt(PlayerData.spendable_sga())
+	if PlayerData.sga_unclaimed > 0:
+		have += "  (%s UNCLAIMED, USED FIRST)" % UIKit.fmt(PlayerData.sga_unclaimed)
 	_modal_body.add_child(UIKit.colored(have, 22, UIKit.DIM, HORIZONTAL_ALIGNMENT_CENTER))
 	_modal_body.add_child(modal_buttons(_with_preview(it, [
 		["CANCEL", &"TabButton", close_modal],
@@ -234,6 +235,16 @@ func _with_preview(it: Dictionary, defs: Array) -> Array:
 
 ## Pay with SGA from the wallet (host page verifies the payment).
 func _purchase_sga(it: Dictionary) -> void:
+	# Unclaimed match winnings first: instant, no wallet.
+	if PlayerData.sga_unclaimed >= PlayerData.price_of(str(it["id"])):
+		var err := PlayerData.buy_with_unclaimed(str(it["id"]))
+		if err != "":
+			sfx("error")
+			toast.emit(err)
+			return
+		refresh_header()
+		_show_unlocked(str(it["id"]))
+		return
 	if WebBridge.is_web() and not PlayerData.wallet_connected:
 		toast.emit("CONNECT YOUR WALLET TO PAY WITH SGA")
 		_to_wallet()

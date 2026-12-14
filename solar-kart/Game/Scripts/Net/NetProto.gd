@@ -3,10 +3,20 @@ extends RefCounted
 
 ## Shared constants + helpers for the online race protocol (client AND server).
 ## Messages are small JSON text frames over a WebSocket. Each has a "t" (type):
-##   client -> server: hello (+ room code / create), s (state), vote, ready, ping, bye
-##   server -> client: welcome, lobby, start, snap, fin, left, result, busy
+##   client -> server: hello (+ room code / create / resume key), s (state), vote, ready,
+##                     loaded, ping, bye
+##   server -> client: welcome, lobby, start (load this track), loading (who is loaded),
+##                     go (countdown starts NOW for everyone), snap, fin, away, back,
+##                     resumed, left, result, busy
+##
+## Match start (v5): "start" only says which track to load. Each client loads it and
+## sends "loaded". When everyone is loaded (or LOAD_TIMEOUT passes) the server sends
+## "go" and every player sees the same 3-2-1 at the same moment.
+## Connection trouble (v5): a player who goes silent or loses the connection during a
+## match is "away", not removed. Their game reconnects with its resume key and carries
+## on in the same race. Only after RESUME_WINDOW are they listed as LEFT.
 
-const VERSION := 4
+const VERSION := 5
 const MAX_PLAYERS := 6
 const MIN_PLAYERS := 2
 const DEFAULT_PORT := 9080
@@ -32,7 +42,12 @@ const ROAD_MARGIN := 14.0           # metres beyond the road edge still treated 
 const LAP_OPTIONS := [1, 3, 5]
 const DEFAULT_LAPS := 3
 # Leaving: a player the server hears nothing from for this long is dropped.
-const IDLE_TIMEOUT := 25.0          # seconds
+const IDLE_TIMEOUT := 25.0          # seconds (lobby / result screen)
+const LOAD_TIMEOUT := 45.0          # longest wait for slow devices to load the track
+const GO_DELAY := 4.0               # "go" -> controls on (3-2-1-GO on every screen)
+const AWAY_AFTER := 6.0             # silent this long during a match = "away" (reconnecting)
+const RESUME_WINDOW := 60.0         # an away player has this long to come back before LEFT
+const SERVER_SILENT := 8.0          # client: nothing from the server this long in a race = reconnect
 const MAX_ROOMS := 30               # cap per server process (6 players each = 180 players)
 const ROOM_CODE_LEN := 4
 const ROOM_CODE_CHARS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # no 0/O, 1/I

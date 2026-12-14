@@ -48,7 +48,7 @@ func refresh_header() -> void:
 	# Pill 1 = SGA in the wallet, pill 2 (was "gems") = coins earned by racing.
 	var c := get_node_or_null("%CoinValue") as Label
 	if c != null:
-		c.text = UIKit.fmt(PlayerData.coins)
+		c.text = UIKit.fmt(PlayerData.spendable_sga())   # wallet + unclaimed
 		_set_pill_icon(c, "ico_sga")
 	# Pill 2 (old race coins) is gone: SGA is the only currency.
 	var g := get_node_or_null("%GemValue") as Label
