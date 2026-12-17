@@ -20,7 +20,7 @@ var _waiting := false
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 10)
-	_note = UIKit.body("Pick your Solana wallet. Signing in is free: no transaction.", 22)
+	_note = UIKit.line("Pick your Solana wallet. Signing in is free: no transaction.", 22)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_note)
 	for w in WALLETS:

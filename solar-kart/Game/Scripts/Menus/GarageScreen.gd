@@ -76,14 +76,14 @@ func on_back() -> bool:
 	if _is_dirty():
 		var body := UIKit.vbox(24)
 		if _previewing():
-			body.add_child(UIKit.body("You're previewing items you don't own yet. They come off when you leave.", 26))
+			body.add_child(modal_text("You're previewing items you don't own yet. They come off when you leave.", 26))
 			body.add_child(modal_buttons([
 				["KEEP LOOKING", &"TabButton", close_modal],
 				["LEAVE", &"GoldButton", _leave.bind(true)],
 			]))
 			open_modal("LEAVE PREVIEW?", body)
 		else:
-			body.add_child(UIKit.body("You changed your loadout. Save it before leaving?", 26))
+			body.add_child(modal_text("You changed your loadout. Save it before leaving?", 26))
 			body.add_child(modal_buttons([
 				["DISCARD", &"RedButton", _leave.bind(false)],
 				["SAVE", &"GoldButton", _leave.bind(true)],
@@ -154,7 +154,7 @@ func _refresh() -> void:
 	refresh_header()
 	for b in %Categories.get_children():
 		(b as Button).theme_type_variation = &"GoldButton" if String(b.name) == _cat else &"TabButton"
-		(b as Button).add_theme_font_size_override("font_size", 22)
+		(b as Button).add_theme_font_size_override("font_size", 28)
 		UIKit.set_badge(b as Control, PlayerData.unseen_items(String(b.name)), "NEW")
 	var kart := _kart()
 	var info := PlayerData.kart_info(kart)
@@ -201,7 +201,7 @@ func _fill_info() -> void:
 			var ui := int(pair[1])
 			var r := UIKit.hbox(12)
 			r.add_child(UIKit.icon(PlayerData.STAT_ICONS[si], 40))
-			var l := UIKit.label(PlayerData.STAT_NAMES[si], 22)
+			var l := UIKit.label(PlayerData.STAT_NAMES[si], 25)
 			l.custom_minimum_size = Vector2(190, 0)
 			r.add_child(l)
 			r.add_child(UIKit.segments(int(base[si]), 5, Vector2(30, 18)))
@@ -292,8 +292,8 @@ func _fill_strip() -> void:
 
 # ------------------------------------------------------------------ upgrade cards
 func _upgrade_card(kart: String, i: int, level: int) -> PanelContainer:
-	var p := UIKit.panel()
-	p.custom_minimum_size = Vector2(322, 0)
+	var p := UIKit.panel(&"Card")
+	p.custom_minimum_size = Vector2(325, 0)
 	var col := UIKit.vbox(6, BoxContainer.ALIGNMENT_CENTER)
 	var head := UIKit.hbox(10, BoxContainer.ALIGNMENT_CENTER)
 	head.add_child(UIKit.icon(PlayerData.UPGRADE_ICONS[i], 34))
@@ -304,7 +304,9 @@ func _upgrade_card(kart: String, i: int, level: int) -> PanelContainer:
 	var now_txt := "+%d%% %s" % [level * step, PlayerData.UPGRADE_EFFECT[i]]
 	if level < PlayerData.UPGRADE_MAX:
 		now_txt += "  >  +%d%%" % ((level + 1) * step)
-	col.add_child(UIKit.colored(now_txt, 18, UIKit.CYAN, HORIZONTAL_ALIGNMENT_CENTER))
+	var effect := UIKit.line(now_txt, 21, &"CyanLabel")
+	effect.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(effect)
 	var seg := UIKit.segments(level, PlayerData.UPGRADE_MAX, Vector2(46, 14))
 	seg.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(seg)
@@ -408,7 +410,7 @@ func _item_card(it: Dictionary, slot: String) -> PanelContainer:
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(b)
 	if slot == "horn" and id != "":
-		var play := UIKit.button("", &"", "ico_speaker", 22)
+		var play := UIKit.button("", &"ArcStep", "ico_speaker", 22)
 		play.custom_minimum_size = Vector2(64, 64)
 		play.tooltip_text = "Hear it from the kart"
 		play.pressed.connect(_honk.bind(id))
@@ -536,7 +538,7 @@ func _buy_previews() -> void:
 		_buy(str(missing[0]))
 		return
 	var body := UIKit.vbox(14)
-	body.add_child(UIKit.body("Buy the ones you want. The rest come off when you leave.", 24))
+	body.add_child(modal_text("Buy the ones you want. The rest come off when you leave.", 24))
 	for id in missing:
 		var it := PlayerData.item(str(id))
 		var row := UIKit.panel(&"Row")

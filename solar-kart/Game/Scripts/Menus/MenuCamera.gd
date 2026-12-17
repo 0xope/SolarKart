@@ -5,6 +5,9 @@ extends Camera3D
 
 @export var title_pos := Vector3(36, 3.0, 3.0)
 @export var title_look := Vector3(18, 1.4, -1.0)
+## Main menu: looking up the Tropical Ring start straight, gantry in the middle.
+@export var ring_pos := Vector3(-33, 4.2, 0)
+@export var ring_look := Vector3(0, 3.6, 0)
 @export var mode_pos := Vector3(24, 7.0, 20.0)
 @export var mode_look := Vector3(12, 1.0, 0.0)
 @export var track_center := Vector3(80, 0, 200)
@@ -37,6 +40,13 @@ func _ready() -> void:
 func go_to_shot(shot: String) -> void:
 	_shot = shot
 
+## Jump to the current shot without gliding (used when the world behind it changes).
+func snap() -> void:
+	var s := _target(_shot)
+	_pos = s[0]
+	_look = s[1]
+	_apply()
+
 ## Garage: which kart to orbit.
 func set_focus(p: Vector3) -> void:
 	_focus = p
@@ -55,6 +65,8 @@ func _apply() -> void:
 
 func _target(shot: String) -> Array:
 	match shot:
+		"title":
+			return [ring_pos + Vector3(sin(_t * 0.25) * 0.5, sin(_t * 0.4) * 0.12, cos(_t * 0.2) * 0.45), ring_look]
 		"mode", "shop", "howto", "settings":
 			return [mode_pos + Vector3(sin(_t * 0.2) * 2.0, 0.0, 0.0), mode_look]
 		"track", "leaderboard":
@@ -64,5 +76,5 @@ func _target(shot: String) -> Array:
 			var g := _t * garage_orbit_speed + 0.6
 			return [_focus + Vector3(cos(g) * garage_radius, garage_height, sin(g) * garage_radius),
 				_focus + Vector3(0, 0.5 - garage_look_drop, 0)]
-	# title / wallet: gentle hand-held sway in front of the hero kart
+	# wallet: gentle hand-held sway in front of the hero kart
 	return [title_pos + Vector3(sin(_t * 0.3) * 1.5, sin(_t * 0.5) * 0.3, cos(_t * 0.25) * 2.0), title_look]

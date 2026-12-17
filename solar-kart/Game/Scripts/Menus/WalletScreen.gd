@@ -59,7 +59,7 @@ func _connect() -> void:
 # ------------------------------------------------------------------ wallet picker
 func _open_picker() -> void:
 	var body := UIKit.vbox(14)
-	_note = UIKit.body("Pick your Solana wallet. Signing in is free: no transaction.", 22)
+	_note = UIKit.line("Pick your Solana wallet. Signing in is free: no transaction.", 22)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(_note)
 	var list := UIKit.vbox(10)
@@ -202,7 +202,7 @@ static func _icon_from_data_uri(uri: String) -> Texture2D:
 
 func _disconnect() -> void:
 	var body := UIKit.vbox(24)
-	body.add_child(UIKit.body("Disconnect %s? Your earnings stay safe on your account." % PlayerData.short_address(), 26))
+	body.add_child(modal_text("Disconnect %s? Your earnings stay safe on your account." % PlayerData.short_address(), 26))
 	body.add_child(modal_buttons([
 		["CANCEL", &"TabButton", close_modal],
 		["DISCONNECT", &"RedButton", _do_disconnect],

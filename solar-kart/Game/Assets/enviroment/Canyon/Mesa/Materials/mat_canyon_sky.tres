@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Canyon/SunsetSky.gdshader" id="1_22oo7"]
+
+[resource]
+shader = ExtResource("1_22oo7")
+shader_parameter/sun_dir = Vector3(0.82, 0.205, 0.545)
+shader_parameter/top = Color(0.2, 0.09, 0.42, 1)
+shader_parameter/upper = Color(0.47, 0.16, 0.6, 1)
+shader_parameter/middle = Color(0.86, 0.25, 0.52, 1)
+shader_parameter/low = Color(1, 0.46, 0.22, 1)
+shader_parameter/horizon = Color(1, 0.7, 0.28, 1)
+shader_parameter/ground = Color(0.94, 0.5, 0.42, 1)
+shader_parameter/sun_core = Color(1, 0.96, 0.62, 1)
+shader_parameter/sun_rim = Color(1, 0.78, 0.22, 1)
+shader_parameter/sun_size = 0.105

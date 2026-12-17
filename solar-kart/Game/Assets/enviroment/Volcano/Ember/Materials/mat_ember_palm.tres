@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Tropical/Flora.gdshader" id="1_sy1hu"]
+[ext_resource type="Texture2D" path="res://Game/Assets/enviroment/Tropical/Island/Textures/flora.png" id="2_jd7gn"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_sy1hu")
+shader_parameter/atlas = ExtResource("2_jd7gn")
+shader_parameter/wind = 0.6
+shader_parameter/brightness = 0.86

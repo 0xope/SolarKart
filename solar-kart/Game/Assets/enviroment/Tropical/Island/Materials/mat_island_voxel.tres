@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Tropical/IslandVoxel.gdshader" id="1_oie1q"]
+[ext_resource type="Texture2D" path="res://Game/Assets/enviroment/Tropical/Island/Textures/detail.png" id="2_51qif"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_oie1q")
+shader_parameter/detail = ExtResource("2_51qif")
+shader_parameter/detail_strength = 0.62

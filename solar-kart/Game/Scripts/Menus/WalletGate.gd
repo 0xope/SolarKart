@@ -12,7 +12,7 @@ signal continue_competitive
 signal play_free
 signal closed
 
-const CARD_W := 860.0
+const CARD_W := 1060.0
 
 var _title: Label
 var _body: VBoxContainer
@@ -34,7 +34,7 @@ func _ready() -> void:
 	box.custom_minimum_size = Vector2(CARD_W, 0)
 	var col := UIKit.vbox(18)
 	var head := UIKit.vbox(6, BoxContainer.ALIGNMENT_CENTER)
-	_title = UIKit.label("", 46, &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	_title = UIKit.label("", 50, &"ArcDialogTitle", HORIZONTAL_ALIGNMENT_CENTER)
 	head.add_child(_title)
 	var accent := ColorRect.new()
 	accent.color = NeonUI.CYAN
@@ -74,7 +74,7 @@ func _buttons(defs: Array) -> HBoxContainer:
 func _build_ask() -> void:
 	UIKit.clear(_body)
 	_title.text = "WALLET NEEDED"
-	var t := UIKit.body("Competitive races pay real SGA prizes, so you need a wallet to enter and to receive your winnings.", 24)
+	var t := UIKit.line("Competitive races pay real SGA prizes, so you need a wallet to enter and to receive your winnings.", 24)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_body.add_child(t)
 	_body.add_child(WalletPicker.new())

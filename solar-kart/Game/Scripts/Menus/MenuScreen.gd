@@ -117,7 +117,13 @@ func play_horn(horn_id: String) -> void:
 	p.finished.connect(p.queue_free)
 
 # ------------------------------------------------------------------ modal
-func open_modal(title: String, content: Control, width := 760.0) -> PanelContainer:
+## One centred line of text for a window.
+func modal_text(text: String, size := 26) -> Label:
+	var l := UIKit.line(text, size, &"ArcSub")
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+func open_modal(title: String, content: Control, width := 1060.0) -> PanelContainer:
 	close_modal(true)
 	var overlay := Control.new()
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -135,7 +141,7 @@ func open_modal(title: String, content: Control, width := 760.0) -> PanelContain
 	box.custom_minimum_size = Vector2(width, 0)
 	var col := UIKit.vbox(18)
 	var head := UIKit.vbox(6, BoxContainer.ALIGNMENT_CENTER)
-	head.add_child(UIKit.label(title, 46, &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	head.add_child(UIKit.label(title, 50, &"ArcDialogTitle", HORIZONTAL_ALIGNMENT_CENTER))
 	var accent := ColorRect.new()
 	accent.color = NeonUI.CYAN
 	accent.custom_minimum_size = Vector2(72, 4)

@@ -77,7 +77,7 @@ func _fill() -> void:
 func _loadout_line(ic: String, text: String) -> void:
 	var r := UIKit.hbox(10)
 	r.add_child(UIKit.icon(ic, 34))
-	var l := UIKit.label(text, 22)
+	var l := UIKit.label(text, 26)
 	l.clip_text = true
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.add_child(l)
@@ -90,9 +90,9 @@ func _stat_tile(ic: String, value: String, title: String) -> PanelContainer:
 	var col := UIKit.vbox(0, BoxContainer.ALIGNMENT_CENTER)
 	var top := UIKit.hbox(10, BoxContainer.ALIGNMENT_CENTER)
 	top.add_child(UIKit.icon(ic, 40))
-	top.add_child(UIKit.label(value, 38))
+	top.add_child(UIKit.label(value, 42))
 	col.add_child(top)
-	col.add_child(UIKit.label(title, 18, &"CyanLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(UIKit.label(title, 24, &"CyanLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	p.add_child(col)
 	return p
 
@@ -106,11 +106,11 @@ func _ach_tile(a: Dictionary, on: bool, fresh: bool) -> PanelContainer:
 	var col := UIKit.vbox(0, BoxContainer.ALIGNMENT_CENTER)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var head := UIKit.hbox(8)
-	head.add_child(UIKit.label(a["name"], 22, &"GoldLabel" if on else &""))
+	head.add_child(UIKit.label(a["name"], 27, &"GoldLabel" if on else &""))
 	if fresh:
 		head.add_child(UIKit.colored("NEW!", 18, UIKit.GREEN))
 	col.add_child(head)
-	var d := UIKit.body(a["desc"], 16)
+	var d := UIKit.line(a["desc"], 20)
 	if not on:
 		d.add_theme_color_override("font_color", UIKit.DIM)
 	col.add_child(d)

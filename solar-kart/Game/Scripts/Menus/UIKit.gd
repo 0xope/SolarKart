@@ -1,10 +1,29 @@
 class_name UIKit
 extends RefCounted
 
-## Small builders for the pixel UI so screens can create repeated rows/cards
-## in code while matching the SolarKartTheme look. Static, no autoload needed.
+## Small builders so screens can create repeated rows/cards in code with the
+## arcade look (Game/UI/Arcade/ArcadeMenu.tres). Static, no autoload needed.
 
 const PIX := "res://Game/UI/Pixel/"
+const ICONS := "res://Game/UI/Arcade/icons/"
+const FitLabel := preload("res://Game/UI/Arcade/ArcadeFitLabel.gd")
+## Pixel icon name -> new icon in ICONS. Anything not listed still uses the pixel picture.
+const NEW_ICONS := {
+	"ico_trophy": "trophy_big", "ico_bag": "bag", "ico_book": "book", "ico_wallet": "wallet", "ico_gear": "gear_cyan",
+	"ico_sga": "coin", "ico_coin": "coin", "ico_flag": "flag_small", "ico_check": "check", "ico_bars": "bars",
+	"ico_back": "arrow_back", "ico_star": "star_on", "ico_star_off": "star_off", "ico_friends": "friends",
+	"ico_gamepad": "gamepad", "ico_clock": "stopwatch", "ico_medal": "medal_gold", "ico_helmet": "avatar",
+	"ico_plus": "create", "ico_next": "arrow_next", "ico_crown": "crown", "ico_crown_gold": "crown_gold",
+	"ico_crown_silver": "crown_silver", "ico_crown_bronze": "crown_bronze", "ico_eye": "eye", "ico_speaker": "speaker",
+	"ico_gauge": "gauge", "ico_wheel": "wheel", "ico_glow": "glow", "ico_drift": "drift", "ico_rainbow": "trail",
+	"ico_palette": "palette", "ico_bolt": "bolt", "ico_nitro": "bolt", "ico_kart": "kart", "ico_horn": "horn",
+	"ico_globe": "globe", "ico_cone": "cone", "ico_vibrate": "vibrate", "ico_phone": "phone", "ico_monitor": "monitor",
+	"ico_music": "music", "ico_lock": "lock", "ico_lock_big": "lock", "ico_leftright": "leftright",
+	"ico_arrow_up": "arrow_up", "ico_arrow_down": "arrow_down", "ico_info": "info", "ico_chart": "chart",
+	"ico_calendar": "calendar", "ico_gift": "gift", "ico_reset": "reset", "ico_copy": "copy", "ico_sol": "sol",
+	"rank_racer": "rank_racer", "rank_veteran": "rank_veteran", "rank_elite": "rank_elite",
+	"rank_champion": "rank_champion", "rank_legend": "rank_legend",
+}
 
 # Neon Circuit palette (see Game/UI/NeonUI.gd). GOLD is kept for money only.
 const GOLD := NeonUI.GOLD
@@ -31,7 +50,7 @@ const RANKS := {
 }
 
 static func tex(name: String) -> Texture2D:
-	var path := PIX + name + ".png"
+	var path := (ICONS + str(NEW_ICONS[name]) if NEW_ICONS.has(name) else PIX + name) + ".png"
 	if ResourceLoader.exists(path):
 		return load(path)
 	return null
@@ -43,6 +62,18 @@ static func label(text: String, size := 28, variation: StringName = &"", align :
 	l.add_theme_font_size_override("font_size", size)
 	l.horizontal_alignment = align
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
+
+## Small text that always stays on one line: it shrinks when the space is too narrow.
+static func line(text: String, size := 22, variation: StringName = &"BodyLabel") -> Label:
+	var l := Label.new()
+	l.set_script(FitLabel)
+	l.set("max_size", size)
+	l.text = text
+	l.theme_type_variation = variation
+	l.add_theme_font_size_override("font_size", size)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
 
 static func body(text: String, size := 22, wrap := true) -> Label:
@@ -59,6 +90,7 @@ static func colored(text: String, size: int, color: Color, align := HORIZONTAL_A
 static func icon(name: String, px := 48) -> TextureRect:
 	var t := TextureRect.new()
 	t.texture = tex(name)
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if NEW_ICONS.has(name) else CanvasItem.TEXTURE_FILTER_NEAREST
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.custom_minimum_size = Vector2(px, px)
@@ -97,9 +129,13 @@ static func button(text: String, variation: StringName = &"", icon_name := "", s
 	b.add_theme_font_size_override("font_size", size)
 	if icon_name != "":
 		b.icon = tex(icon_name)
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		b.expand_icon = true
+		if text == "":
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.add_theme_constant_override("icon_max_width", int(size * 1.4))
-	b.focus_mode = Control.FOCUS_NONE
+	# Keep generated controls reachable with keyboard and controller navigation.
+	b.focus_mode = Control.FOCUS_ALL
 	return b
 
 static func spacer(w := 0, h := 0, expand := false) -> Control:

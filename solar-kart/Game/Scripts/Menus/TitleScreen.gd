@@ -2,9 +2,18 @@ extends Control
 
 signal navigate(screen: String)
 signal toast(text: String)
+signal exit_requested
+
+const BADGE_ART := preload("res://Game/UI/Arcade/badge.png")
+## Text sizes, and the space the text has inside the painted panels (pixels).
+const NAME_PX := 44
+const NAME_PX_MIN := 24
+const NAME_WIDTH := 268.0
+const COINS_PX := 42
+const COINS_PX_MIN := 26
+const COINS_WIDTH := 146.0
 
 var _shown_coins := -1
-var _shown_gems := -1
 
 func _ready() -> void:
 	PlayerData.ensure_loaded()
@@ -16,30 +25,71 @@ func _ready() -> void:
 	%HowToPlayButton.pressed.connect(navigate.emit.bind("howto"))
 	%SettingsButton.pressed.connect(navigate.emit.bind("settings"))
 	%ProfileButton.pressed.connect(navigate.emit.bind("profile"))
-	%CoinPlus.pressed.connect(navigate.emit.bind("shop"))
-	%GemPlus.pressed.connect(navigate.emit.bind("shop"))
-	_add_exit_button()
+	%AddFunds.pressed.connect(navigate.emit.bind("wallet"))
+	%ExitButton.pressed.connect(exit_requested.emit)
 	WebBridge.on("wallet_state", _on_wallet_state)
 	on_enter()
+	_intro()
 
 func on_enter() -> void:
 	%PlayerName.text = PlayerData.player_name
+	_fit(%PlayerName, PlayerData.player_name, NAME_PX, NAME_PX_MIN, NAME_WIDTH)
 	var rank := PlayerData.rank_for_points(PlayerData.career_points())
-	var rank_label := $Profile/Row/Names/Rank as Label
-	rank_label.text = "LV %d  •  %s" % [PlayerData.level(), UIKit.RANKS[rank]["text"]]
-	rank_label.add_theme_color_override("font_color", UIKit.RANKS[rank]["color"])
-	_count($Currencies/Coins/Row/Value as Label, _shown_coins, PlayerData.spendable_sga())
-	# SGA (wallet) + coins earned by racing (the old "gems" pill)
-	($Currencies/Coins/Row/Icon as TextureRect).texture = UIKit.tex("ico_sga")
-	($Currencies/Gems/Row/Icon as TextureRect).texture = UIKit.tex("ico_coin")
-	$Currencies/Gems.visible = false     # SGA is the only currency
+	%Level.text = "LV.%d" % PlayerData.level()
+	%Rank.text = UIKit.RANKS[rank]["text"]
+	# keep the dot and rank right behind the level, whatever its length
+	var w: float = %Level.get_minimum_size().x
+	%Dot.position.x = %Level.position.x + w + 4.0
+	%Rank.position.x = %Dot.position.x + 28.0
+	_fit(%Balance as Label, UIKit.fmt(PlayerData.spendable_sga()), COINS_PX, COINS_PX_MIN, COINS_WIDTH)
+	_count(%Balance as Label, _shown_coins, PlayerData.spendable_sga())
 	_shown_coins = PlayerData.spendable_sga()
-	_shown_gems = 0
 	# notification badges
 	UIKit.set_badge(%WalletButton, PlayerData.sga_pending if PlayerData.wallet_connected else 0,
 		"!" if PlayerData.sga_pending > 0 else "")
 	UIKit.set_badge(%GarageButton, PlayerData.unseen_items(), "NEW")
 	UIKit.set_badge(%ProfileButton, PlayerData.unseen_achievements())
+	for b in [%WalletButton, %GarageButton, %ProfileButton]:
+		_place_badge(b)
+
+## Red painted badge on the top edge, near the right corner (same spot everywhere).
+func _place_badge(target: Control) -> void:
+	var b := target.get_node_or_null("NotifyBadge") as PanelContainer
+	if b == null:
+		return
+	if not b.has_theme_stylebox_override("panel"):
+		var box := StyleBoxTexture.new()
+		box.texture = BADGE_ART
+		box.set_texture_margin_all(16.0)
+		box.set_content_margin_all(4.0)
+		box.content_margin_left = 13.0
+		box.content_margin_right = 13.0
+		b.add_theme_stylebox_override("panel", box)
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		var l := b.get_child(0) as Label
+		l.add_theme_font_override("font", %PlayerName.get_theme_font("font"))
+		l.add_theme_font_size_override("font_size", 28)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.offset_right = -14.0
+	b.offset_left = b.offset_right - 52.0   # grows to the left for "NEW"
+	b.offset_top = -12.0
+	b.offset_bottom = 32.0
+
+## Long names and big balances get a smaller size instead of being cut off.
+func _fit(l: Label, text: String, px: int, px_min: int, width: float) -> void:
+	var font := l.get_theme_font("font")
+	while px > px_min and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+		px -= 1
+	l.add_theme_font_size_override("font_size", px)
+
+## Short entrance when the game opens (changing screens has its own slide).
+func _intro() -> void:
+	var tw := create_tween().set_parallel(true)
+	var delay := 0.15
+	for part: Control in [$TopBar, $GameLogo, %PlayButton, $NavigationButtons, $BottomSection]:
+		part.modulate.a = 0.0
+		tw.tween_property(part, "modulate:a", 1.0, 0.3).set_delay(delay)
+		delay += 0.08
 
 func _count(l: Label, from: int, to: int) -> void:
 	if from < 0:
@@ -47,47 +97,5 @@ func _count(l: Label, from: int, to: int) -> void:
 	else:
 		UIKit.count_to(l, from, to)
 
-func _process(_delta: float) -> void:
-	if not is_visible_in_tree():
-		return
-	# Breathing glow on PLAY so the main action always reads first.
-	var k := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.004)
-	%PlayButton.self_modulate = Color(1.0 + 0.18 * k, 1.0 + 0.14 * k, 1.0 + 0.05 * k)
-
 func _on_wallet_state(_d: Dictionary) -> void:
 	on_enter()
-
-
-## EXIT GAME: bottom-right, beside the button grid. Press twice (confirm) so it can't be hit by accident.
-var _exit_btn: Button
-var _exit_armed := false
-
-func _add_exit_button() -> void:
-	_exit_btn = Button.new()
-	_exit_btn.text = "EXIT"
-	_exit_btn.focus_mode = Control.FOCUS_NONE
-	_exit_btn.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_exit_btn.anchor_left = 0.5
-	_exit_btn.anchor_right = 0.5
-	_exit_btn.offset_left = 610.0
-	_exit_btn.offset_right = 840.0
-	_exit_btn.offset_top = 912.0
-	_exit_btn.offset_bottom = 990.0
-	_exit_btn.pressed.connect(_on_exit_pressed)
-	add_child(_exit_btn)
-
-func _on_exit_pressed() -> void:
-	if not _exit_armed:
-		_exit_armed = true
-		_exit_btn.text = "SURE?"
-		get_tree().create_timer(3.0).timeout.connect(_disarm_exit)
-		return
-	if WebBridge.is_web():
-		WebBridge.request("exit_game")      # page leaves the game (web/bridge.js)
-	else:
-		get_tree().quit()
-
-func _disarm_exit() -> void:
-	_exit_armed = false
-	if is_instance_valid(_exit_btn):
-		_exit_btn.text = "EXIT"

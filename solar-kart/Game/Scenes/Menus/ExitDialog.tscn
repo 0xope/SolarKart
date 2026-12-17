@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="1"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/ExitDialog.gd" id="2"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeButton.gd" id="3"]
+
+
+[node name="ExitDialog" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.02, 0.06, 0.72)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Box" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(860, 340)
+layout_mode = 2
+theme_type_variation = &"ArcDialog"
+
+[node name="Content" type="VBoxContainer" parent="Center/Box"]
+layout_mode = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="Heading" type="Label" parent="Center/Box/Content"]
+layout_mode = 2
+theme_type_variation = &"ArcDialogTitle"
+text = "EXIT GAME"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Center/Box/Content"]
+layout_mode = 2
+theme_type_variation = &"ArcDialogText"
+text = "Are you sure you want to leave Solar Kart?"
+horizontal_alignment = 1
+
+[node name="Gap" type="Control" parent="Center/Box/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 6)
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Box/Content"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Confirm" type="Button" parent="Center/Box/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 84)
+layout_mode = 2
+theme_type_variation = &"ArcLeave"
+text = "EXIT GAME"
+script = ExtResource("3")
+
+[node name="CancelExit" type="Button" parent="Center/Box/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 84)
+layout_mode = 2
+theme_type_variation = &"ArcCancel"
+text = "CANCEL"
+script = ExtResource("3")

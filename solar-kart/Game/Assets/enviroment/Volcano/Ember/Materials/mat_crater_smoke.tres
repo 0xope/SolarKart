@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Volcano/Plume.gdshader" id="1_d45sy"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_d45sy")
+shader_parameter/height = 330.0
+shader_parameter/width = 30.0
+shader_parameter/cycle = 46.0
+shader_parameter/lean = Vector2(0.3, -0.62)
+shader_parameter/spread = 10.0
+shader_parameter/young = Color(0.86, 0.3, 0.16, 1)
+shader_parameter/old = Color(0.15, 0.09, 0.14, 1)

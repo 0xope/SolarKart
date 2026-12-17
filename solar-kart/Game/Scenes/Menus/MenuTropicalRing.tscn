@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://Game/Scenes/Tropical/MenuStartRoad.res" id="1_7ctiu"]
+[ext_resource type="Material" path="res://Game/Assets/enviroment/Tropical/Materials/mat_checker_line.tres" id="2_tb2ro"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/Tropical/StartGantry.scn" id="3_75ipe"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/Tropical/TropicalIsland.scn" id="4_23k3v"]
+
+[sub_resource type="PlaneMesh" id="StartLine"]
+size = Vector2(4, 24)
+
+[node name="MenuTropicalRing" type="Node3D" unique_id=1981746500]
+
+[node name="Road" type="MeshInstance3D" parent="." unique_id=583473469]
+cast_shadow = 0
+mesh = ExtResource("1_7ctiu")
+
+[node name="StartLine" type="MeshInstance3D" parent="." unique_id=666668181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+material_override = ExtResource("2_tb2ro")
+cast_shadow = 0
+mesh = SubResource("StartLine")
+
+[node name="Gantry" parent="." unique_id=1695608359 instance=ExtResource("3_75ipe")]
+idle = Color(1, 0.16, 0.12, 1)
+
+[node name="TropicalIsland" parent="." unique_id=952936420 instance=ExtResource("4_23k3v")]

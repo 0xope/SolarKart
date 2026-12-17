@@ -38,6 +38,7 @@ var _rm: Node
 static var _halo_tex: Texture2D
 static var _halo_mats := {}
 static var _halo_quad: QuadMesh
+static var _last_text: Label3D     # the "+1" on screen now
 const FAR_SQ := 130.0 * 130.0      # further than this from the kart: skip the bob/spin animation
 
 func _ready() -> void:
@@ -180,16 +181,16 @@ func _collect(body: Node) -> void:
 			body.on_coin_collected()
 		if audio != null and audio.has_method("play_coin"):
 			audio.play_coin()
-		_spawn_pickup_burst(pos, _color())
-		_spawn_text(pos, "+1", _color())
+		_spawn_pickup_burst(body, pos, _color())
+		_spawn_text(body, pos, "+1", _color())
 	else:
 		var nitro_ctrl: Node = body.get("nitro") if "nitro" in body else null
 		if nitro_ctrl != null and nitro_ctrl.has_method("add_charge"):
 			nitro_ctrl.add_charge(nitro_restore_amount)
 		if audio != null and audio.has_method("play_nitro_cell"):
 			audio.play_nitro_cell()
-		_spawn_pickup_burst(pos, _color())
-		_spawn_text(pos, "+NITRO", _color())
+		_spawn_pickup_burst(body, pos, _color())
+		_spawn_text(body, pos, "+NITRO", _color())
 
 func reset_collectible() -> void:
 	_collected = false
@@ -205,7 +206,14 @@ func reset_collectible() -> void:
 	if _collision_shape != null:
 		_collision_shape.set_deferred("disabled", false)
 
-func _spawn_pickup_burst(pos: Vector3, color: Color) -> void:
+## Keeps a pickup effect with the kart. Left in the world it would stand still while
+## the camera, right behind the kart, drove straight through it and filled the screen.
+static func _ride(t: float, node: Node3D, body: Node, offset: Vector3, rise: float) -> void:
+	if not is_instance_valid(node) or not is_instance_valid(body) or not body is Node3D:
+		return
+	node.global_position = (body as Node3D).get_global_transform_interpolated().origin + offset + Vector3.UP * rise * t
+
+func _spawn_pickup_burst(body: Node, pos: Vector3, color: Color) -> void:
 	var burst := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.6
@@ -220,14 +228,16 @@ func _spawn_pickup_burst(pos: Vector3, color: Color) -> void:
 	burst.mesh = sphere
 	burst.material_override = mat
 	burst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	burst.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	get_tree().current_scene.add_child(burst)
 	burst.global_position = pos
 	var tween := burst.create_tween()
 	tween.tween_property(burst, "scale", Vector3(3.0, 3.0, 3.0), 0.25)
+	tween.parallel().tween_method(_ride.bind(burst, body, Vector3.UP * 1.5, 0.0), 0.0, 1.0, 0.25)
 	tween.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.25)
 	tween.tween_callback(burst.queue_free)
 
-func _spawn_text(pos: Vector3, text: String, color: Color) -> void:
+func _spawn_text(body: Node, pos: Vector3, text: String, color: Color) -> void:
 	var label := Label3D.new()
 	label.text = text
 	label.font_size = 96
@@ -238,9 +248,13 @@ func _spawn_text(pos: Vector3, text: String, color: Color) -> void:
 	label.no_depth_test = true
 	label.fixed_size = false
 	label.pixel_size = 0.012
+	label.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	if is_instance_valid(_last_text):
+		_last_text.queue_free()           # coins in a row: never stack two texts
+	_last_text = label
 	get_tree().current_scene.add_child(label)
 	label.global_position = pos
 	var tw := label.create_tween()
-	tw.tween_property(label, "global_position", pos + Vector3.UP * 2.2, 0.6).set_ease(Tween.EASE_OUT)
+	tw.tween_method(_ride.bind(label, body, Vector3.UP * 1.5, 2.2), 0.0, 1.0, 0.6).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(label, "modulate:a", 0.0, 0.6).set_delay(0.25)
 	tw.tween_callback(label.queue_free)

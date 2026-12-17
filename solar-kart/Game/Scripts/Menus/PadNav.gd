@@ -26,7 +26,9 @@ signal focus_moved(control: Control)
 ## B pressed while this scope is open and nothing else used it (optional).
 signal back_pressed
 
-const TAB_LIKE := [&"GoldButton", &"TabButton", &""]
+const TAB_LIKE := [&"GoldButton", &"TabButton", &"", &"ArcThumb", &"ArcThumbOn", &"ArcVote", &"ArcVoteOn"]
+## The picked one in such a row.
+const TAB_ON := [&"GoldButton", &"ArcThumbOn", &"ArcVoteOn"]
 const STICK_ON := 0.6           # stick must pass this to move...
 const STICK_OFF := 0.35         # ...and come back under this before it can move again
 const REPEAT_DELAY := 0.38      # hold this long before auto-repeat starts
@@ -34,7 +36,7 @@ const REPEAT_RATE := 0.085      # then move every this many seconds
 const ACCEPT_GRACE := 0.45      # A is ignored this long after a scope opens
 
 ## Names that win the default focus when a scope opens (first match).
-var default_names: PackedStringArray = ["PlayButton", "StartButton", "FreeButton", "ResumeButton", "AgainButton"]
+var default_names: PackedStringArray = ["PlayButton", "StartButton", "FreeButton", "FindButton", "ResumeButton", "AgainButton", "CancelExit"]
 ## Race scenes: drop focus while no scope is open, so A (= nitro) can't
 ## "click" a HUD button that kept focus after a mouse click.
 var release_when_idle := false
@@ -442,7 +444,7 @@ func _find_tabs() -> Array:
 			if c is Button and (c as Button).visible:
 				btns.append(c)
 				var v := (c as Button).theme_type_variation
-				if v == &"GoldButton":
+				if v in TAB_ON:
 					gold += 1
 				elif not v in TAB_LIKE:
 					tab_like = false
@@ -458,7 +460,7 @@ func _cycle_tab(dir: int) -> void:
 		return
 	var cur := 0
 	for i in _tabs.size():
-		if (_tabs[i] as Button).theme_type_variation == &"GoldButton":
+		if (_tabs[i] as Button).theme_type_variation in TAB_ON:
 			cur = i
 	var f := _focus_owner()
 	var nxt := _tabs[wrapi(cur + dir, 0, _tabs.size())] as Button
@@ -468,6 +470,15 @@ func _cycle_tab(dir: int) -> void:
 	_tabs = _find_tabs()
 
 # ------------------------------------------------------------------ hint bar
+## Bottom-left instead of bottom-right (the main menu has EXIT GAME on the right).
+func set_hints_left(on: bool) -> void:
+	_hints.set_anchors_preset(Control.PRESET_BOTTOM_LEFT if on else Control.PRESET_BOTTOM_RIGHT)
+	_hints.grow_horizontal = Control.GROW_DIRECTION_END if on else Control.GROW_DIRECTION_BEGIN
+	_hints.offset_left = 44.0 if on else -30.0
+	_hints.offset_right = 44.0 if on else -30.0
+	_hints.offset_top = -44.0 if on else -20.0
+	_hints.offset_bottom = -44.0 if on else -20.0
+
 func _update_hints() -> void:
 	var want: Array = [["A", "SELECT"], ["B", back_hint]]
 	if _tabs.size() >= 3:

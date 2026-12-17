@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Frost/IceRoad.gdshader" id="1_g054n"]
+[ext_resource type="Texture2D" path="res://Game/Assets/enviroment/Frost/Textures/asphalt.png" id="2_qnnbw"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_g054n")
+shader_parameter/tex = ExtResource("2_qnnbw")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/sheen = Color(0.66, 0.88, 1, 1)
+shader_parameter/shine = 0.42
+shader_parameter/gloss = 0.6
+shader_parameter/sparkle = 1.0

@@ -14,9 +14,14 @@ extends CanvasLayer
 ##   "FINISH!" slam + place -> orbit camera around your kart ->
 ##   results panels fly in (rows stagger, podium trophy pops, confetti).
 
-# Neon Circuit palette (Game/UI/NeonUI.gd). Gold here = podium / rewards only.
-const NAVY := Color(0.02, 0.03, 0.07, 0.9)
-const NAVY_ROW := Color(0.043, 0.071, 0.141, 0.92)
+# Same arcade look as the menus (Game/UI/Arcade).
+const ArcadeShape := preload("res://Game/UI/Arcade/ArcadeShape.gd")
+const ARC_THEME := preload("res://Game/UI/Arcade/ArcadeMenu.tres")
+const TEX_CHECKER := preload("res://Game/UI/Arcade/icons/checker.png")
+const TEX_TROPHY := preload("res://Game/UI/Arcade/icons/trophy_big.png")
+const TEX_CROWNS := [preload("res://Game/UI/Arcade/icons/crown_gold.png"), preload("res://Game/UI/Arcade/icons/crown_silver.png"), preload("res://Game/UI/Arcade/icons/crown_bronze.png")]
+const NAVY := Color(0.035, 0.1, 0.25, 0.97)
+const NAVY_ROW := Color(0.04, 0.13, 0.28, 0.96)
 const CYAN := NeonUI.CYAN
 const CYAN_GLOW := Color(0.13, 0.9, 1.0, 0.3)
 const GOLD := NeonUI.GOLD
@@ -35,43 +40,44 @@ static func draw_checker(ci: CanvasItem, origin: Vector2, cells_x: int, cells_y:
 			var o := origin + Vector2(x * cell - y * cell * skew, y * cell)
 			ci.draw_colored_polygon(PackedVector2Array([o, o + Vector2(cell, 0), o + Vector2(cell - cell * skew, cell), o + Vector2(-cell * skew, cell)]), col)
 
-## Slanted banner with glow border and checkered flags at both ends.
+## Pointed banner with checkered flags at both ends (same shape as the menu titles).
 class Banner extends Control:
 	var skew := 0.28
-	var fill := Color(0.02, 0.03, 0.07, 0.92)
 	var border := NeonUI.CYAN
 	var flags := true
 
 	func _draw() -> void:
-		var s := size
-		var k := s.y * skew
-		var outer := PackedVector2Array([Vector2(k - 6, -6), Vector2(s.x + 6, -6), Vector2(s.x - k + 6, s.y + 6), Vector2(-6, s.y + 6)])
-		draw_colored_polygon(outer, Color(border.r, border.g, border.b, 0.18))
-		var poly := PackedVector2Array([Vector2(k, 0), Vector2(s.x, 0), Vector2(s.x - k, s.y), Vector2(0, s.y)])
-		draw_colored_polygon(poly, fill)
-		var loop := poly.duplicate()
-		loop.append(poly[0])
-		draw_polyline(loop, border, 3.0)
+		draw_style_box(RaceFinishScreen.arcade_box(NAVY, border, Color(border, 0.45), Vector2(size.y * 0.42, size.y * 0.5)), Rect2(Vector2.ZERO, size))
 		if flags:
-			var cell := s.y * 0.16
-			RaceFinishScreen.draw_checker(self, Vector2(k + 18, s.y * 0.26), 4, 3, cell, skew)
-			RaceFinishScreen.draw_checker(self, Vector2(s.x - k - 18 - cell * 4 + cell * 3 * skew, s.y * 0.26), 4, 3, cell, skew)
+			var tex := TEX_CHECKER as Texture2D
+			var h := size.y * 0.36
+			var w := h * 2.6
+			draw_texture_rect(tex, Rect2(size.y * 0.62, (size.y - h) * 0.5, w, h), false)
+			draw_set_transform(Vector2(size.x - size.y * 0.62, 0), 0.0, Vector2(-1, 1))
+			draw_texture_rect(tex, Rect2(0, (size.y - h) * 0.5, w, h), false)
+			draw_set_transform(Vector2.ZERO)
+
+## Cut-corner box with a neon edge, the shape every menu panel uses.
+static func arcade_box(bg: Color, border: Color, glow: Color, cut: Vector2, edge := 4.0) -> StyleBox:
+	var s: StyleBox = ArcadeShape.new()
+	s.set("fill_top", bg.lightened(0.04))
+	s.set("fill_bottom", bg.darkened(0.4))
+	s.set("edge_top", border.lightened(0.35))
+	s.set("edge_bottom", border)
+	s.set("edge_width", edge)
+	s.set("glow_color", glow)
+	s.set("glow_size", 14.0 if glow.a > 0.0 else 0.0)
+	for c in ["top_left", "top_right", "bottom_right", "bottom_left"]:
+		s.set(c, cut)
+	return s
 
 class Crown extends Control:
 	var col := Color(1.0, 0.8, 0.12)
 
 	func _draw() -> void:
-		var w := size.x
-		var h := size.y
-		var pts := PackedVector2Array([
-			Vector2(0, h), Vector2(0, h * 0.3), Vector2(w * 0.25, h * 0.6), Vector2(w * 0.5, 0),
-			Vector2(w * 0.75, h * 0.6), Vector2(w, h * 0.3), Vector2(w, h)])
-		var shadow := PackedVector2Array()
-		for p in pts:
-			shadow.append(p + Vector2(3, 3))
-		draw_colored_polygon(shadow, Color(0.02, 0.03, 0.1))
-		draw_colored_polygon(pts, col)
-		draw_rect(Rect2(0, h * 0.78, w, h * 0.22), col.darkened(0.25))
+		var tex: Texture2D = TEX_CROWNS[0 if col == GOLD else (1 if col == SILVER else 2)]
+		var side := minf(size.x, size.y)
+		draw_texture_rect(tex, Rect2((size - Vector2(side, side)) * 0.5, Vector2(side, side)), false)
 
 class Avatar extends Control:
 	var col := Color.WHITE
@@ -83,7 +89,7 @@ class Avatar extends Control:
 		draw_circle(c, r, NeonUI.CYAN)
 		draw_circle(c, r - 4.0, col.darkened(0.35))
 		draw_circle(c + Vector2(0, -r * 0.18), r * 0.42, col)
-		var font := NeonUI.title_font()
+		var font := ARC_THEME.get_font(&"font", &"ArcHead")
 		var fs := int(r * 0.9)
 		var tw := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string_outline(font, c + Vector2(-tw * 0.5, fs * 0.38), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0.02, 0.03, 0.1))
@@ -99,34 +105,15 @@ class Trophy extends Control:
 			var a := spin + TAU * float(i) / 12.0
 			var b := a + TAU / 24.0
 			draw_colored_polygon(PackedVector2Array([c, c + Vector2(cos(a), sin(a)) * size.x * 0.48, c + Vector2(cos(b), sin(b)) * size.x * 0.48]), Color(1.0, 0.85, 0.3, 0.16))
-		var gold := Color(1.0, 0.78, 0.12)
-		var hi := Color(1.0, 0.93, 0.55)
-		var dark := Color(0.7, 0.45, 0.05)
-		# flags
+		var flag := TEX_CHECKER as Texture2D
 		for side in [-1.0, 1.0]:
-			var pole := c + Vector2(float(side) * size.x * 0.33, -size.y * 0.32)
-			draw_line(pole, pole + Vector2(0, size.y * 0.6), Color(0.85, 0.85, 0.9), 5.0)
-			var origin := pole + (Vector2(4, 0) if side > 0.0 else Vector2(-4 - 14.0 * 4, 0))
-			RaceFinishScreen.draw_checker(self, origin, 4, 3, 14.0, 0.0)
-		# cup
-		var top := c + Vector2(0, -size.y * 0.3)
-		var cw := size.x * 0.2
-		var cup := PackedVector2Array([top + Vector2(-cw, 0), top + Vector2(cw, 0), top + Vector2(cw * 0.75, size.y * 0.25), top + Vector2(cw * 0.25, size.y * 0.36), top + Vector2(-cw * 0.25, size.y * 0.36), top + Vector2(-cw * 0.75, size.y * 0.25)])
-		draw_arc(top + Vector2(-cw, size.y * 0.1), cw * 0.45, PI * 0.5, PI * 1.5, 10, dark, 9.0)
-		draw_arc(top + Vector2(cw, size.y * 0.1), cw * 0.45, -PI * 0.5, PI * 0.5, 10, dark, 9.0)
-		draw_colored_polygon(cup, gold)
-		draw_colored_polygon(PackedVector2Array([top + Vector2(-cw * 0.7, 6), top + Vector2(-cw * 0.35, 6), top + Vector2(-cw * 0.15, size.y * 0.3), top + Vector2(-cw * 0.3, size.y * 0.3)]), hi)
-		draw_rect(Rect2(top + Vector2(-cw * 0.12, size.y * 0.36), Vector2(cw * 0.24, size.y * 0.1)), dark)
-		draw_rect(Rect2(top + Vector2(-cw * 0.55, size.y * 0.46), Vector2(cw * 1.1, size.y * 0.08)), gold)
-		draw_rect(Rect2(top + Vector2(-cw * 0.7, size.y * 0.54), Vector2(cw * 1.4, size.y * 0.08)), dark)
-		# star
-		var sc := top + Vector2(0, size.y * 0.14)
-		var star := PackedVector2Array()
-		for i in 10:
-			var r := cw * (0.32 if i % 2 == 0 else 0.14)
-			var a := -PI * 0.5 + TAU * float(i) / 10.0
-			star.append(sc + Vector2(cos(a), sin(a)) * r)
-		draw_colored_polygon(star, hi)
+			draw_set_transform(c + Vector2(float(side) * size.x * 0.3, 0), 0.0, Vector2(-float(side), 1))
+			draw_texture_rect(flag, Rect2(-64, -24, 128, 48), false)
+		draw_set_transform(Vector2.ZERO)
+		var cup := TEX_TROPHY as Texture2D
+		var h := size.y * 0.96
+		var w := h * cup.get_width() / float(cup.get_height())
+		draw_texture_rect(cup, Rect2(c - Vector2(w, h) * 0.5, Vector2(w, h)), false)
 
 ## Diagonal checkered band that sweeps across the screen.
 class Wipe extends Control:
@@ -184,7 +171,7 @@ var _sv: SubViewport
 
 func _ready() -> void:
 	layer = 3   # above the world pixel filter and the HUD
-	_font = NeonUI.title_font()
+	_font = ARC_THEME.get_font(&"font", &"ArcHead")
 	_build()
 	call_deferred("_connect")
 
@@ -225,20 +212,14 @@ func _label(text: String, fs: int, col: Color, outline: int = 8) -> Label:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
-## Chamfered (cut-corner) panel with a glowing border, like the references.
-func _panel_style(bg: Color, border: Color, glow: Color, skew: float = 0.0, border_w: int = 5) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = border
-	s.set_border_width_all(clampi(border_w - 2, 1, 3))
-	s.set_corner_radius_all(14)
-	s.corner_detail = 1   # chamfered corners
-	s.shadow_color = glow
-	s.shadow_size = 14
-	s.skew = Vector2(skew * 0.6, 0)
-	s.anti_aliasing = true
-	s.content_margin_left = 22
-	s.content_margin_right = 22
+## Cut-corner panel with a glowing border. skew > 0 = pointed button / pill shape.
+func _panel_style(bg: Color, border: Color, glow: Color, skew: float = 0.0, border_w: int = 5) -> StyleBox:
+	var s := arcade_box(bg, border, glow, Vector2(30, 34) if border_w >= 5 else Vector2(18, 26), clampf(border_w - 1.0, 2.0, 4.0))
+	if skew > 0.0:
+		s.set("top_right", Vector2(9, 12))
+		s.set("bottom_left", Vector2(9, 12))
+	s.content_margin_left = 24
+	s.content_margin_right = 24
 	s.content_margin_top = 14
 	s.content_margin_bottom = 14
 	return s
@@ -276,7 +257,7 @@ func _color_for(e: Dictionary) -> Color:
 func _button(text: String, primary: bool, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 78)
+	b.custom_minimum_size = Vector2(0, 74)
 	b.add_theme_font_override("font", _font)
 	b.add_theme_font_size_override("font_size", 34)
 	var fg := INK if primary else Color.WHITE
@@ -339,11 +320,11 @@ func _build() -> void:
 	th.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title.add_child(th)
 	th.add_child(_label("RACE", 76, Color.WHITE, 12))
-	th.add_child(_label("RESULTS", 76, CYAN, 12))
+	th.add_child(_label("RESULTS", 76, GOLD, 12))
 
 	_sub = PanelContainer.new()
 	_sub.add_theme_stylebox_override("panel", _panel_style(NAVY, CYAN, CYAN_GLOW, 0.25, 4))
-	_anchor(_sub, 0.5, 0.0, -380, 150, 380, 214)
+	_anchor(_sub, 0.5, 0.0, -470, 150, 470, 214)
 	_results.add_child(_sub)
 	_sub_label = _label("", 34, Color.WHITE, 8)
 	_sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -352,7 +333,11 @@ func _build() -> void:
 
 	# Results table (left).
 	_table = PanelContainer.new()
-	_table.add_theme_stylebox_override("panel", _panel_style(NAVY, CYAN, CYAN_GLOW))
+	var ts := _panel_style(NAVY, CYAN, CYAN_GLOW)
+	ts.content_margin_left = 32
+	ts.content_margin_right = 32
+	ts.content_margin_top = 20
+	_table.add_theme_stylebox_override("panel", ts)
 	_anchor(_table, 0.5, 0.0, -860, 240, 210, 860)
 	_results.add_child(_table)
 	var tv := VBoxContainer.new()
@@ -405,13 +390,13 @@ func _build() -> void:
 	_anchor(_card, 0.5, 0.0, 250, 240, 860, 860)
 	_results.add_child(_card)
 	var cv := VBoxContainer.new()
-	cv.add_theme_constant_override("separation", 8)
+	cv.add_theme_constant_override("separation", 4)
 	_card.add_child(cv)
 	var ct := _label("WINNER", 44, Color.WHITE, 10)
 	ct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cv.add_child(ct)
 	_trophy = Trophy.new()
-	_trophy.custom_minimum_size = Vector2(0, 175)
+	_trophy.custom_minimum_size = Vector2(0, 138)
 	cv.add_child(_trophy)
 	_winner_name = _label("", 48, GOLD, 10)
 	_winner_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -764,7 +749,8 @@ func _fill(standings: Array) -> void:
 		(r["pos"] as Label).text = str(place)
 		(r["pos"] as Label).label_settings.font_color = GOLD if place == 1 else (SILVER if place == 2 else (BRONZE if place == 3 else Color.WHITE))
 		var crown: Crown = r["crown"]
-		crown.visible = place <= 3 and not out
+		crown.visible = true
+		crown.modulate.a = 1.0 if place <= 3 and not out else 0.0      # keeps the columns lined up
 		crown.col = GOLD if place == 1 else (SILVER if place == 2 else BRONZE)
 		crown.queue_redraw()
 		var av: Avatar = r["avatar"]
@@ -791,13 +777,13 @@ func _fill(standings: Array) -> void:
 			gl.text = "LAP %d" % maxi(1, int(e.get("elim_lap", 1)))
 			gl.label_settings.font_color = Color(1.0, 0.6, 0.55)
 		# 1st = gold bar, you = bright cyan bar, others = dark rows.
-		var style: StyleBoxFlat
+		var style: StyleBox
 		if place == 1:
 			style = _panel_style(GOLD_DARK, GOLD, Color(1.0, 0.75, 0.1, 0.5), 0.0, 4)
 		elif is_player:
 			style = _panel_style(Color(0.13, 0.9, 1.0, 0.16), CYAN, CYAN_GLOW, 0.0, 4)
 		else:
-			style = _panel_style(NAVY_ROW, NeonUI.LINE, Color(0, 0, 0, 0), 0.0, 3)
+			style = _panel_style(NAVY_ROW, Color("255c9e"), Color(0, 0, 0, 0), 0.0, 3)
 		if out:
 			style = _panel_style(Color(0.22, 0.05, 0.08, 0.95), Color(0.85, 0.25, 0.25), Color(0.8, 0.1, 0.1, 0.35), 0.0, 3)
 		style.content_margin_top = 6
@@ -831,7 +817,7 @@ func _time_trial_laps(max_rows: int) -> Array:
 func _fill_lap_row(r: Dictionary, e: Dictionary) -> void:
 	var is_best := bool(e["best"])
 	(r["panel"] as PanelContainer).visible = true
-	(r["crown"] as Control).visible = false
+	(r["crown"] as Control).modulate.a = 0.0
 	(r["avatar"] as Control).modulate.a = 0.0
 	var pos: Label = r["pos"]
 	pos.text = "L%d" % int(e["n"])
@@ -845,11 +831,11 @@ func _fill_lap_row(r: Dictionary, e: Dictionary) -> void:
 	var gl: Label = r["gap"]
 	gl.text = "" if is_best else "+%.2fs" % float(e["gap"])
 	gl.label_settings.font_color = SILVER
-	var style: StyleBoxFlat
+	var style: StyleBox
 	if is_best:
 		style = _panel_style(GOLD_DARK, GOLD, Color(1.0, 0.75, 0.1, 0.4), 0.0, 3)
 	else:
-		style = _panel_style(NAVY_ROW, NeonUI.LINE, Color(0, 0, 0, 0), 0.0, 3)
+		style = _panel_style(NAVY_ROW, Color("255c9e"), Color(0, 0, 0, 0), 0.0, 3)
 	style.content_margin_top = 6
 	style.content_margin_bottom = 6
 	(r["panel"] as PanelContainer).add_theme_stylebox_override("panel", style)
@@ -878,6 +864,12 @@ func _online_refresh() -> void:
 		var place := int(_rm.get("player_place"))
 		_sub_label.text = "YOU FINISHED %s!" % _ordinal(place)
 		_sub_label.label_settings.font_color = GOLD if place == 1 else Color.WHITE
+		# Leaderboard points (decided by the race server) next to SGA / XP, once official.
+		if not _ticker_label.text.contains("PTS"):
+			if PlayerData.last_rank_pts >= 0:
+				_ticker_label.text += "     +%d LEADERBOARD PTS" % PlayerData.last_rank_pts
+			else:
+				_ticker_label.text += "     NOT RANKED (CONNECT A WALLET)"
 
 func _on_again() -> void:
 	if GameSession.online:

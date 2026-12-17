@@ -71,7 +71,11 @@ func _on_board(data: Dictionary) -> void:
 			msg = str(data["error"]).to_upper()
 		elif _board == "lastweek":
 			msg = "NO RACES LAST WEEK"
-		%Rows.add_child(UIKit.colored(msg, 28, UIKit.RED if data.has("error") else UIKit.DIM, HORIZONTAL_ALIGNMENT_CENTER))
+		var empty := UIKit.line(msg, 30, &"ArcInfo")
+		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		empty.custom_minimum_size = Vector2(0, 120)
+		empty.add_theme_color_override("font_color", UIKit.RED if data.has("error") else UIKit.DIM)
+		%Rows.add_child(empty)
 		%TopName.text = "-"
 		%TopPoints.text = "-"
 	if rows.size() > 0:
@@ -127,12 +131,12 @@ func _make_row(i: int, r: Dictionary, weekly: bool) -> PanelContainer:
 	row.add_child(nm)
 	var rank := PlayerData.rank_for_points(int(r["points"]), weekly)
 	var rank_box := UIKit.hbox(10)
-	rank_box.custom_minimum_size = Vector2(300, 0)
+	rank_box.custom_minimum_size = Vector2(270, 0)
 	rank_box.add_child(UIKit.icon("rank_" + rank, 44))
 	rank_box.add_child(UIKit.colored(UIKit.RANKS[rank]["text"], 26, UIKit.RANKS[rank]["color"]))
 	row.add_child(rank_box)
 	var pts := UIKit.label(UIKit.fmt(int(r["points"])), 34, &"", HORIZONTAL_ALIGNMENT_RIGHT)
-	pts.custom_minimum_size = Vector2(250, 0)
+	pts.custom_minimum_size = Vector2(200, 0)
 	row.add_child(pts)
 	p.add_child(row)
 	p.mouse_filter = Control.MOUSE_FILTER_STOP

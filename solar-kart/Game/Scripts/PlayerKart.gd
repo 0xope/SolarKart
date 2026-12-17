@@ -486,6 +486,7 @@ func _move_kart(delta: float) -> void:
 		var other := collision.get_collider()
 		if impact > 0.08 and Time.get_ticks_msec() - _last_rumble_ms > 140:
 			_last_rumble_ms = Time.get_ticks_msec()
+			_burst_hit(collision.get_position(), collision.get_normal(), impact)
 			if other is Node and (other as Node).is_in_group("racer"):
 				Haptics.bump(impact)
 			else:
@@ -585,16 +586,13 @@ func _update_tire_effects(delta: float) -> void:
 		_dust.emitting = dusty
 
 # Effect meshes shared by every puff / spark (they used to be rebuilt each time).
-static var _fx_puff: SphereMesh
+static var _fx_puff: BoxMesh           # blocky dust, like everything else on the track
 static var _fx_box: BoxMesh
 
 static func _fx_meshes() -> void:
 	if _fx_puff == null:
-		_fx_puff = SphereMesh.new()
-		_fx_puff.radius = 0.22
-		_fx_puff.height = 0.44
-		_fx_puff.radial_segments = 8       # tiny + fading: no need for a smooth sphere
-		_fx_puff.rings = 4
+		_fx_puff = BoxMesh.new()
+		_fx_puff.size = Vector3(0.32, 0.32, 0.32)
 		_fx_box = BoxMesh.new()
 		_fx_box.size = Vector3(0.14, 0.14, 0.14)
 
@@ -604,6 +602,7 @@ static func _fx_meshes() -> void:
 ## dust puffs grow x1.8 and fade in 0.25 s, sparks fly up/back and fade in 0.22 s.
 var _dust: CPUParticles3D
 var _sparks_fx: CPUParticles3D
+var _hit_fx: CPUParticles3D
 var _spark_scale_tier := -1
 
 func _build_fx_particles() -> void:
@@ -619,10 +618,31 @@ func _build_fx_particles() -> void:
 	_dust.scale_amount_curve = grow
 	_sparks_fx = _fx_emitter(_fx_box, 6 if low else 12, 0.22,
 		PackedVector3Array([Vector3(-0.8, 0.25, 1.5), Vector3(0.8, 0.25, 1.5)]))
+	_hit_fx = _fx_emitter(_fx_box, 6 if low else 14, 0.38, PackedVector3Array([Vector3.ZERO]))
+	_hit_fx.one_shot = true
+	_hit_fx.explosiveness = 1.0
+	_hit_fx.spread = 55.0
+	_hit_fx.gravity = Vector3(0.0, -14.0, 0.0)
+	_hit_fx.top_level = true
 	_sparks_fx.direction = Vector3(0.0, 0.66, 0.75)
 	_sparks_fx.spread = 35.0
 	_sparks_fx.initial_velocity_min = 4.0
 	_sparks_fx.initial_velocity_max = 5.5
+
+## Sent with every visible hit, for map effects (Ice Peak's snow burst). Nothing listens on other maps.
+signal wall_hit(at: Vector3, normal: Vector3, impact: float)
+
+## Wall / kart hit: one short burst of block chips at the contact point. Visual only.
+func _burst_hit(at: Vector3, normal: Vector3, impact: float) -> void:
+	wall_hit.emit(at, normal, impact)
+	if _hit_fx == null:
+		return
+	_hit_fx.global_position = at + Vector3.UP * 0.45
+	_hit_fx.direction = (normal + Vector3.UP * 0.7).normalized()
+	_hit_fx.initial_velocity_min = 3.0 + 4.0 * impact
+	_hit_fx.initial_velocity_max = 6.0 + 7.0 * impact
+	_hit_fx.color = Color(1.0, 0.86, 0.42)
+	_hit_fx.restart()
 
 func _fx_emitter(mesh: PrimitiveMesh, amount: int, life: float, points: PackedVector3Array) -> CPUParticles3D:
 	var mat := StandardMaterial3D.new()

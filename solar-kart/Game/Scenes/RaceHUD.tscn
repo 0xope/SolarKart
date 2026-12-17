@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Panel_Time.png" id="3_time"]
 [ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Panel_Position.png" id="4_pos"]
 [ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Pill_Coins.png" id="5_coin"]
-[ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Button_Pause.png" id="6_pause"]
+[ext_resource type="Texture2D" path="res://Game/UI/RaceHud/hud_pause.png" id="6_pause"]
 [ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Panel_Speed.png" id="7_spd"]
 [ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Panel_Nitro.png" id="8_nit"]
 [ext_resource type="Texture2D" path="res://Game/Assets/GUI/HUD/Nitro_Segment.png" id="9_seg"]
@@ -223,11 +223,12 @@ vertical_alignment = 1
 
 [node name="PauseButton" type="Button" parent="Root/TopRight"]
 layout_mode = 0
-offset_left = 310.0
-offset_top = 25.0
-offset_right = 385.0
-offset_bottom = 100.0
+offset_left = 284.0
+offset_top = 18.0
+offset_right = 370.0
+offset_bottom = 104.0
 focus_mode = 0
+texture_filter = 1
 theme_override_styles/normal = SubResource("StyleBox_Empty")
 icon = ExtResource("6_pause")
 flat = true
@@ -491,9 +492,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -190.0
-offset_top = 85.0
+offset_top = 118.0
 offset_right = 190.0
-offset_bottom = 135.0
+offset_bottom = 168.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBox_OOBPanel")
 

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Downtown/Facade.gdshader" id="1_i5clq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_i5clq")
+shader_parameter/glass_low = Color(0.1, 0.3, 0.62, 1)
+shader_parameter/glass_high = Color(0.36, 0.8, 0.98, 1)
+shader_parameter/lit_warm = Color(1, 0.83, 0.45, 1)
+shader_parameter/lit_cool = Color(0.5, 0.95, 1, 1)

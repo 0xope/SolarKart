@@ -12,27 +12,26 @@ func _ready() -> void:
 	%CompeteCard.gui_input.connect(_on_compete_card_input)
 	if COMPETITIVE_ENABLED:
 		_enable_competitive()
+	_link_highlight(%FreeButton, %FreeCard)
+	_link_highlight(%CompeteButton, %CompeteCard)
+	item_rect_changed.connect(_pin_backdrop)
+
+## The painted background stays put while the screen slides in and out.
+func _pin_backdrop() -> void:
+	$Backdrop.position = -position
+
+## The card lights up a little while its button is hovered or picked with a gamepad.
+func _link_highlight(button: Button, card: Control) -> void:
+	var update := func() -> void:
+		var lit := not button.disabled and (button.is_hovered() or button.has_focus(true))
+		card.theme_type_variation = &"ArcCardHot" if lit else &"ArcCard"
+	for s: Signal in [button.mouse_entered, button.mouse_exited, button.focus_entered, button.focus_exited, visibility_changed]:
+		s.connect(update)
 
 ## Competitive is live: online matches against real players.
 func _enable_competitive() -> void:
 	%CompeteButton.disabled = false
-	%CompeteButton.text = "PLAY ONLINE  >>"
-	var card: Control = %CompeteCard
-	var overlay := card.get_node_or_null("SoonOverlay") as CanvasItem
-	if overlay != null:
-		overlay.visible = false
-	var row := card.get_node_or_null("Row") as CanvasItem
-	if row != null:
-		row.modulate = Color.WHITE
-	_set_text(card, "Row/Text/Desc", "Race up to 5 real players online.\nTest season: no prizes yet.")
-	_set_text(card, "Row/Text/Feature0/Text", "No prizes yet")
-	_set_text(card, "Row/Text/Feature1/Text", "Real players only")
-	_set_text(card, "Row/Text/Feature2/Text", "Same kart stats")
-
-func _set_text(root: Node, path: String, text: String) -> void:
-	var l := root.get_node_or_null(path) as Label
-	if l != null:
-		l.text = text
+	%CompeteCard.get_node("SoonOverlay").visible = false
 
 func _on_compete_card_input(event: InputEvent) -> void:
 	# Competitive is locked in the scene (CompeteButton.disabled). Tapping the card just explains.

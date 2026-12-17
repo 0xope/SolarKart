@@ -7,6 +7,7 @@ extends Control
 ## pick of whoever joined first. Your pick is remembered between matches.
 ## Right: the 6 grid slots (name, vote, ready), status, FIND MATCH / READY /
 ## LEAVE, private rooms (CREATE ROOM / JOIN with a code), controller, ping, rules.
+## Everything you see is in OnlineScreen.tscn (look: Game/UI/Arcade/ArcadeMenu.tres).
 ## FIND MATCH = quick match: the server puts you in the fullest public lobby.
 ## Phase 2: test season - no entry fee and no prizes yet (Phase 4 adds the
 ## entry ticket + fixed treasury prizes; the rules text is already final).
@@ -15,18 +16,18 @@ signal navigate(screen: String)
 signal toast(text: String)
 signal start_race(scene_path: String)
 
-const THEME := "res://Game/UI/SolarKartTheme.tres"
+const BADGE_THEME := preload("res://Game/UI/SolarKartTheme.tres")     # red vote badges
 const PIX := "res://Game/UI/Pixel/"
+const ICONS := "res://Game/UI/Arcade/icons/"
 const CFG := "user://online.cfg"        # server address, your vote, rules seen
 const TRACK_SCREEN := "res://Game/Scripts/Menus/TrackScreen.gd"
-const MINIMAP := "res://Game/Scripts/Menus/TrackMinimap.gd"
 const RULES := [
-	["ico_kart", "SAME KART STATS FOR EVERYONE", "Your paint and trail are yours. Speed and handling are equal."],
-	["ico_trophy", "PRIZES ARE NOT LIVE YET", "Planned: fixed SGA prizes for the top 3, paid by the treasury."],
-	["ico_flag", "THE SERVER DECIDES THE RESULT", "Laps and finishing order are checked on the server."],
-	["ico_check", "LEAVE BEFORE THE START FOR FREE", "Quitting during the race earns nothing."],
-	["ico_friends", "TRACK AND LAPS BY VOTE", "Most votes wins. A tie goes to the pick of whoever joined first."],
-	["ico_globe", "PRIVATE ROOMS ARE FOR FUN", "Race friends with a room code. Private rooms never pay prizes."],
+	["ico_kart", "FAIR KART STATS", "Cosmetics are personal. Every racer has the same speed and handling."],
+	["ico_trophy", "SGA PRIZES ARE NOT AVAILABLE", "Online races currently award leaderboard points only."],
+	["ico_flag", "RESULTS ARE VERIFIED ONLINE", "The server records laps and finishing order."],
+	["ico_check", "LEAVE BEFORE THE RACE STARTS", "Leaving after the race begins records your result as unfinished."],
+	["ico_friends", "VOTE ON TRACK AND LAPS", "The most popular choice wins. The first player to join breaks a tie."],
+	["ico_globe", "PRIVATE ROOMS ARE UNRANKED", "Race with friends using a room code. Private races do not affect the leaderboard."],
 ]
 
 enum State { IDLE, CONNECTING, LOBBY, STARTING }
@@ -57,7 +58,7 @@ var _laps_votes: Label
 var _leading: Label
 
 # lobby card
-var _slots: Array = []             # [{panel, name, tag, ready}]
+var _slots: Array = []             # [{panel, num, name, tag, ready}]
 var _count: Label
 var _status: Label
 var _sub: Label
@@ -70,10 +71,6 @@ var _room_row: HBoxContainer
 var _code: LineEdit
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if ResourceLoader.exists(THEME):
-		theme = load(THEME)
 	_load_track_info()
 	var cfg := ConfigFile.new()
 	if cfg.load(CFG) == OK:
@@ -86,7 +83,7 @@ func _ready() -> void:
 		var s := String(a)
 		if s.begins_with("--server="):
 			server_url = s.substr(9)
-	_build()
+	_bind_nodes()
 	_net = NetClient.shared(get_tree())
 	_net.received.connect(_on_msg)
 	_net.closed.connect(_on_closed)
@@ -142,252 +139,59 @@ func on_back() -> void:
 		return
 	navigate.emit("mode")
 
-# ================================================================== layout
-func _build() -> void:
-	var back := Button.new()
-	back.icon = UIKit.tex("ico_back")
-	back.expand_icon = true
-	back.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	back.tooltip_text = "Back"
-	back.position = Vector2(36, 28)
-	back.size = Vector2(120, 96)
-	back.pressed.connect(on_back)
-	add_child(back)
-
-	var title := UIKit.label("ONLINE MATCH", 52, &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
-	title.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	title.offset_left = -400
-	title.offset_right = 400
-	title.offset_top = 36
-	title.offset_bottom = 110
-	add_child(title)
-
-	var main := UIKit.hbox(36, BoxContainer.ALIGNMENT_CENTER)
-	main.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	main.offset_left = 110
-	main.offset_right = -110
-	main.offset_top = 140
-	main.offset_bottom = -40
-	add_child(main)
-	main.add_child(_build_vote())
-	main.add_child(_build_lobby())
-
-# ------------------------------------------------------------------ vote card
-func _build_vote() -> Control:
-	var card := UIKit.panel(&"CardGold")
-	card.custom_minimum_size = Vector2(820, 0)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var col := UIKit.vbox(12)
-	card.add_child(col)
-
-	var head := UIKit.hbox(12)
-	head.add_child(UIKit.icon("ico_flag", 44))
-	head.add_child(UIKit.label("VOTE: TRACK & LAPS", 34, &"TitleLabel"))
-	head.add_child(UIKit.spacer(0, 0, true))
-	_pc_votes = UIKit.colored("", 24, UIKit.GOLD, HORIZONTAL_ALIGNMENT_RIGHT)
-	head.add_child(_pc_votes)
-	col.add_child(head)
-
-	# Postcard with name / region / stars on top, like the Free Race screen.
-	var frame := Control.new()
-	frame.custom_minimum_size = Vector2(0, 250)
-	frame.clip_contents = true
-	col.add_child(frame)
-	_postcard = TextureRect.new()
-	_postcard.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_postcard.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_postcard.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	frame.add_child(_postcard)
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0.01, 0.06, 0.55)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	shade.offset_top = -96
-	frame.add_child(shade)
-	var over := UIKit.hbox(12)
-	over.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	over.offset_left = 18
-	over.offset_right = -18
-	over.offset_top = -92
-	over.offset_bottom = -6
-	frame.add_child(over)
-	var names := UIKit.vbox(0, BoxContainer.ALIGNMENT_CENTER)
-	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_pc_name = UIKit.label("", 40, &"GoldLabel")
-	names.add_child(_pc_name)
-	_pc_region = UIKit.colored("", 20, UIKit.CYAN)
-	names.add_child(_pc_region)
-	over.add_child(names)
-	_stars = UIKit.hbox(4, BoxContainer.ALIGNMENT_CENTER)
-	for i in 5:
-		_stars.add_child(UIKit.icon("ico_star_off", 30))
-	over.add_child(_stars)
-
-	# Live map + stats
-	var mid := UIKit.hbox(16)
-	var map_panel := UIKit.panel(&"Row")
-	map_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_map = Control.new()
-	var ms: Variant = load(MINIMAP)
-	if ms is Script:
-		_map.set_script(ms)
-	_map.custom_minimum_size = Vector2(0, 170)
-	map_panel.add_child(_map)
-	mid.add_child(map_panel)
-	var stats := UIKit.vbox(6, BoxContainer.ALIGNMENT_CENTER)
-	stats.custom_minimum_size = Vector2(240, 0)
-	_len_val = _stat_row(stats, "LENGTH")
-	_corner_val = _stat_row(stats, "CORNERS")
-	mid.add_child(stats)
-	col.add_child(mid)
-
+# ================================================================== nodes
+## Hooks the nodes of OnlineScreen.tscn up to the code below.
+func _bind_nodes() -> void:
+	%BackButton.pressed.connect(on_back)
+	_postcard = %Postcard
+	_pc_name = %TrackName
+	_pc_region = %Region
+	_pc_votes = %TrackVotes
+	_stars = %Stars
+	_map = %Minimap
+	_len_val = %LengthValue
+	_corner_val = %CornersValue
+	_laps_val = %LapsValue
+	_laps_votes = %LapsVotes
+	_leading = %Leading
 	# Thumbnails: ANY + one per track, each with a vote badge.
-	var thumbs := UIKit.hbox(10, BoxContainer.ALIGNMENT_CENTER)
-	var any := UIKit.button("ANY", &"", "", 24)
-	any.custom_minimum_size = Vector2(104, 80)
-	any.tooltip_text = "No preference: go with the others"
-	any.pressed.connect(_pick_track.bind(-1))
-	thumbs.add_child(any)
-	_thumbs.append(any)
-	for i in NetProto.TRACK_SCENES.size():
-		var b := UIKit.button("", &"", "", 20)
-		b.custom_minimum_size = Vector2(118, 80)
-		var th := PIX + "thumb_%s.png" % String(_info[i].get("art", ""))
-		if ResourceLoader.exists(th):
-			b.icon = load(th)
-			b.expand_icon = true
-			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		else:
-			b.text = NetProto.track_key(NetProto.TRACK_SCENES[i]).to_upper()
-		b.tooltip_text = String(_info[i].get("name", ""))
-		b.pressed.connect(_pick_track.bind(i))
-		thumbs.add_child(b)
+	for i in %Thumbs.get_child_count():
+		var b := %Thumbs.get_child(i) as Button
+		b.pressed.connect(_pick_track.bind(i - 1))
 		_thumbs.append(b)
-	col.add_child(thumbs)
-
-	# LAPS  (2 VOTES)  [<] 3 [>]
-	var lr := UIKit.hbox(14)
-	lr.add_child(UIKit.label("LAPS", 30, &"BodyLabel"))
-	_laps_votes = UIKit.colored("", 22, UIKit.DIM)
-	_laps_votes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lr.add_child(_laps_votes)
-	var lp := UIKit.button("<", &"", "", 34)
-	lp.custom_minimum_size = Vector2(72, 72)
-	lp.pressed.connect(_step_laps.bind(-1))
-	lr.add_child(lp)
-	_laps_val = UIKit.label("", 30, &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
-	_laps_val.custom_minimum_size = Vector2(150, 72)
-	_laps_val.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lr.add_child(_laps_val)
-	var ln := UIKit.button(">", &"GreenButton", "", 34)
-	ln.custom_minimum_size = Vector2(72, 72)
-	ln.pressed.connect(_step_laps.bind(1))
-	lr.add_child(ln)
-	col.add_child(lr)
-	_thumbs.append(lp)        # kept in the list so they lock with the rest at the start
-	_thumbs.append(ln)
-
-	_leading = UIKit.label("", 26, &"GoldLabel", HORIZONTAL_ALIGNMENT_CENTER)
-	col.add_child(_leading)
-	return card
-
-func _stat_row(parent: Control, caption: String) -> Label:
-	var row := UIKit.vbox(0)
-	row.add_child(UIKit.colored(caption, 18, UIKit.DIM))
-	var v := UIKit.label("--", 30, &"TitleLabel")
-	row.add_child(v)
-	parent.add_child(row)
-	return v
-
-# ------------------------------------------------------------------ lobby card
-func _build_lobby() -> Control:
-	var card := UIKit.panel()
-	card.custom_minimum_size = Vector2(800, 0)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var col := UIKit.vbox(12)
-	card.add_child(col)
-	var head := UIKit.hbox(12)
-	head.add_child(UIKit.icon("ico_friends", 44))
-	head.add_child(UIKit.label("PLAYERS", 34, &"TitleLabel"))
-	head.add_child(UIKit.spacer(0, 0, true))
-	_count = UIKit.label("0 / %d" % NetProto.MAX_PLAYERS, 32, &"GoldLabel")
-	head.add_child(_count)
-	col.add_child(head)
-	_room_lbl = UIKit.colored("", 20, UIKit.CYAN)
-	col.add_child(_room_lbl)
-	for i in NetProto.MAX_PLAYERS:
-		var p := UIKit.panel(&"Row")
-		p.custom_minimum_size = Vector2(0, 56)
-		var row := UIKit.hbox(14)
-		var num := UIKit.label(str(i + 1), 28, &"CyanLabel", HORIZONTAL_ALIGNMENT_CENTER)
-		num.custom_minimum_size = Vector2(44, 0)
-		row.add_child(num)
-		var nm := UIKit.label("", 28)
-		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nm.clip_text = true
-		row.add_child(nm)
-		var tag := UIKit.colored("", 20, UIKit.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
-		row.add_child(tag)
-		var rdy := UIKit.colored("", 22, UIKit.GREEN, HORIZONTAL_ALIGNMENT_RIGHT)
-		rdy.custom_minimum_size = Vector2(96, 0)
-		row.add_child(rdy)
-		p.add_child(row)
-		col.add_child(p)
-		_slots.append({"panel": p, "name": nm, "tag": tag, "ready": rdy})
-	col.add_child(UIKit.spacer(0, 0, true))
-	_status = UIKit.label("", 34, &"GoldLabel", HORIZONTAL_ALIGNMENT_CENTER)
-	col.add_child(_status)
-	_sub = UIKit.body("", 20)
-	_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(_sub)
-	var btns := UIKit.hbox(12)
-	_main_btn = UIKit.button("FIND MATCH", &"GoldButton", "ico_globe", 34)
-	_main_btn.custom_minimum_size = Vector2(0, 92)
-	_main_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if i > 0:
+			b.tooltip_text = String(_info[i - 1].get("name", ""))
+			var th := PIX + "thumb_%s.png" % String(_info[i - 1].get("art", ""))
+			if ResourceLoader.exists(th):
+				(b.get_node("Picture") as TextureRect).texture = load(th)
+	%LapsMinus.pressed.connect(_step_laps.bind(-1))
+	%LapsPlus.pressed.connect(_step_laps.bind(1))
+	_thumbs.append(%LapsMinus)        # kept in the list so they lock with the rest at the start
+	_thumbs.append(%LapsPlus)
+	_count = %Count
+	_room_lbl = %RoomInfo
+	for p in %Slots.get_children():
+		_slots.append({"panel": p, "num": p.get_node("Row/Number"), "name": p.get_node("Row/PlayerName"),
+			"tag": p.get_node("Row/Vote"), "ready": p.get_node("Row/Ready")})
+	_status = %Status
+	_sub = %Sub
+	_main_btn = %FindButton
 	_main_btn.pressed.connect(_on_main)
-	btns.add_child(_main_btn)
-	_leave_btn = UIKit.button("LEAVE", &"RedButton", "", 28)
-	_leave_btn.custom_minimum_size = Vector2(200, 92)
+	_leave_btn = %LeaveButton
 	_leave_btn.pressed.connect(_leave)
-	btns.add_child(_leave_btn)
-	col.add_child(btns)
-	var opts := UIKit.hbox(10)
-	_pad_btn = UIKit.button("", &"", "ico_gamepad", 18)
-	_pad_btn.custom_minimum_size = Vector2(0, 54)
-	_pad_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pad_btn = %PadButton
 	_pad_btn.tooltip_text = "Which controller this window uses (two players on one PC)"
 	_pad_btn.pressed.connect(_cycle_pad)
-	opts.add_child(_pad_btn)
-	var rules := UIKit.button("RULES", &"TabButton", "ico_info", 18)
-	rules.custom_minimum_size = Vector2(150, 54)
-	rules.pressed.connect(_open_rules)
-	opts.add_child(rules)
-	_ping = UIKit.colored("", 18, UIKit.DIM, HORIZONTAL_ALIGNMENT_CENTER)
-	_ping.custom_minimum_size = Vector2(120, 0)
-	opts.add_child(_ping)
-	col.add_child(opts)
+	%RulesButton.pressed.connect(_open_rules)
+	_ping = %Ping
 	# Private rooms: [CODE] [JOIN ROOM] [CREATE ROOM]
-	_room_row = UIKit.hbox(10)
-	_code = LineEdit.new()
-	_code.placeholder_text = "ROOM CODE"
+	_room_row = %RoomRow
+	_code = %RoomCode
 	_code.max_length = NetProto.ROOM_CODE_LEN
-	_code.custom_minimum_size = Vector2(190, 54)
-	_code.add_theme_font_size_override("font_size", 24)
-	_code.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_code.text_submitted.connect(func(_t: String): _join_code())
-	_room_row.add_child(_code)
-	var jb := UIKit.button("JOIN ROOM", &"", "ico_friends", 20)
-	jb.custom_minimum_size = Vector2(0, 54)
-	jb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	jb.pressed.connect(_join_code)
-	_room_row.add_child(jb)
-	var cb := UIKit.button("CREATE ROOM", &"TabButton", "", 20)
-	cb.custom_minimum_size = Vector2(0, 54)
-	cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cb.tooltip_text = "Open a private room and share its code with friends"
-	cb.pressed.connect(func(): _join("", true))
-	_room_row.add_child(cb)
-	col.add_child(_room_row)
-	return card
+	%JoinRoom.pressed.connect(_join_code)
+	%CreateRoom.tooltip_text = "Open a private room and share its code with friends"
+	%CreateRoom.pressed.connect(func(): _join("", true))
 
 # ================================================================== vote
 func _in_room() -> bool:
@@ -464,7 +268,7 @@ func _show_vote() -> void:
 		_pc_region.text = String(info.get("region", ""))
 	var stars := int(info.get("stars", 0))
 	for s in _stars.get_child_count():
-		(_stars.get_child(s) as TextureRect).texture = UIKit.tex("ico_star" if s < stars else "ico_star_off")
+		(_stars.get_child(s) as TextureRect).texture = load(ICONS + ("star_on.png" if s < stars else "star_off.png"))
 	_len_val.text = str(info.get("length", "--"))
 	_corner_val.text = str(info.get("corners", "--"))
 	if _map.has_method("set_track"):
@@ -473,19 +277,22 @@ func _show_vote() -> void:
 			_map.set_meta("shown", key)
 			_map.call("set_track", String(info.get("json", "")), shown < 0)
 	_pc_votes.text = _plural(_votes_for(tv, _vote_track), "VOTE") if room and _vote_track >= 0 else ""
-	# thumbnails: selected = gold, vote-count badge, tracks the server can't run = dimmed
+	# thumbnails: selected = bright frame, vote-count badge, tracks the server can't run = dimmed
 	var can := _state != State.STARTING
 	for k in NetProto.TRACK_SCENES.size() + 1:
 		var b: Button = _thumbs[k]
 		var ti := k - 1
 		var sel := ti == _vote_track
-		var want: StringName = &"GoldButton" if sel else &""
+		var want: StringName = &"ArcVoteOn" if sel else &"ArcVote"
 		if b.theme_type_variation != want:
 			b.theme_type_variation = want
 		var ok := _track_allowed(ti)
 		b.disabled = not can or not ok
-		b.modulate = Color.WHITE if sel else (Color(0.6, 0.65, 0.8) if ok else Color(0.4, 0.4, 0.45, 0.6))
+		b.modulate = Color.WHITE if sel else (Color(0.8, 0.83, 0.92) if ok else Color(0.4, 0.4, 0.45, 0.6))
 		UIKit.set_badge(b, _votes_for(tv, ti) if room and ti >= 0 else 0)
+		var badge := b.get_node_or_null("NotifyBadge") as Control
+		if badge != null and badge.theme == null:
+			badge.theme = BADGE_THEME
 	for k in range(NetProto.TRACK_SCENES.size() + 1, _thumbs.size()):
 		(_thumbs[k] as Button).disabled = not can
 	# laps
@@ -573,20 +380,21 @@ func _set_state(s: State) -> void:
 	_room_row.visible = s == State.IDLE
 	_main_btn.disabled = s == State.STARTING
 	_leave_btn.visible = s == State.LOBBY
+	(_main_btn.get_node("Icon") as CanvasItem).visible = s == State.IDLE      # magnifier = search
 	match s:
 		State.IDLE:
 			_main_btn.text = "FIND MATCH"
-			_main_btn.theme_type_variation = &"GoldButton"
+			_main_btn.theme_type_variation = &"ArcFind"
 			_status.text = "READY TO RACE?"
 			_sub.text = "Quick match with anyone, or create a private room for friends."
 		State.CONNECTING:
 			_main_btn.text = "CANCEL"
-			_main_btn.theme_type_variation = &"RedButton"
+			_main_btn.theme_type_variation = &"ArcFindStop"
 			_status.text = "CONNECTING..."
 			_sub.text = ""
 		State.STARTING:
 			_main_btn.text = "GET READY!"
-			_main_btn.theme_type_variation = &"GreenButton"
+			_main_btn.theme_type_variation = &"ArcFindGo"
 			_status.text = "MATCH STARTING"
 			_sub.text = ""
 	_refresh()
@@ -606,10 +414,11 @@ func _refresh() -> void:
 		if rdy:
 			ready_n += 1
 		(s["name"] as Label).text = (String(p.get("name", "?")) + ("  (YOU)" if me else "")) if p != null else "WAITING..."
-		(s["name"] as Label).modulate = Color.WHITE if p != null else Color(1, 1, 1, 0.35)
+		(s["name"] as Label).modulate = Color.WHITE if p != null else Color(0.55, 0.66, 0.95, 0.6)
+		(s["num"] as Label).modulate = Color.WHITE if p != null else Color(1, 1, 1, 0.8)
 		(s["tag"] as Label).text = _vote_short(int(p.get("vt", -1)), int(p.get("vl", 0))) if p != null else ""
 		(s["ready"] as Label).text = "READY" if rdy else ""
-		var want: StringName = &"CardGold" if me else &"Row"
+		var want: StringName = &"ArcSlotMe" if me else (&"ArcSlotOn" if p != null else &"ArcSlot")
 		if (s["panel"] as PanelContainer).theme_type_variation != want:
 			(s["panel"] as PanelContainer).theme_type_variation = want
 	_count.text = "%d / %d" % [players.size(), NetProto.MAX_PLAYERS]
@@ -619,7 +428,7 @@ func _refresh() -> void:
 		else:
 			_status.text = "WAITING FOR PLAYERS  %d / %d" % [players.size(), _net.min_players]
 		_main_btn.text = "NOT READY" if _net.my_ready else "I'M READY"
-		var mv: StringName = &"" if _net.my_ready else &"GreenButton"
+		var mv: StringName = &"ArcFindIdle" if _net.my_ready else &"ArcFindGo"
 		if _main_btn.theme_type_variation != mv:
 			_main_btn.theme_type_variation = mv
 		if ready_n > 0:
@@ -657,26 +466,26 @@ func _open_rules() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(center)
-	var box := UIKit.panel(&"CardGold")
-	box.custom_minimum_size = Vector2(980, 0)
+	var box := UIKit.panel(&"ArcDialog")
+	box.custom_minimum_size = Vector2(1060, 0)
 	var col := UIKit.vbox(12)
-	col.add_child(UIKit.label("MATCH RULES", 46, &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
-	col.add_child(UIKit.colored("UP TO %d REAL PLAYERS  •  NO BOTS" % NetProto.MAX_PLAYERS, 22, UIKit.CYAN, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(UIKit.label("MATCH RULES", 50, &"ArcDialogTitle", HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(UIKit.label("UP TO %d REAL PLAYERS  •  NO BOTS" % NetProto.MAX_PLAYERS, 28, &"ArcRegion", HORIZONTAL_ALIGNMENT_CENTER))
 	for r in RULES:
-		var row := UIKit.panel(&"Row")
+		var row := UIKit.panel(&"ArcSlotOn")
+		row.custom_minimum_size.y = 74.0
 		var hb := UIKit.hbox(16)
 		hb.add_child(UIKit.icon(r[0], 48))
 		var t := UIKit.vbox(0, BoxContainer.ALIGNMENT_CENTER)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		t.add_child(UIKit.label(r[1], 26))
-		t.add_child(UIKit.colored(r[2], 19, UIKit.DIM))
+		t.add_child(UIKit.label(r[1], 30, &"ArcInfo"))
+		t.add_child(UIKit.label(r[2], 20, &"ArcSub"))
 		hb.add_child(t)
 		row.add_child(hb)
 		col.add_child(row)
-	var pill := UIKit.value_pill("ico_info", "TEST SEASON  •  NO ENTRY FEE  •  NO PRIZES YET", 20, UIKit.CYAN)
-	pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pill := UIKit.label("TEST SEASON  •  NO ENTRY FEE  •  NO PRIZES YET", 28, &"ArcTaglineText", HORIZONTAL_ALIGNMENT_CENTER)
 	col.add_child(pill)
-	var close := UIKit.button("GOT IT", &"GoldButton", "", 32)
+	var close := UIKit.button("GOT IT", &"ArcCancel", "", 34)
 	close.custom_minimum_size = Vector2(300, 84)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(_close_rules)
@@ -686,7 +495,7 @@ func _open_rules() -> void:
 	add_child(overlay)
 	_modal = overlay
 	overlay.modulate.a = 0.0
-	box.pivot_offset = Vector2(490, 320)
+	box.pivot_offset = Vector2(530, 420)
 	box.scale = Vector2(0.88, 0.88)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(overlay, "modulate:a", 1.0, 0.16)

@@ -43,8 +43,8 @@ func _ready() -> void:
 	GameSettings.ensure_loaded()
 	PlayerData.ensure_loaded()
 	GameSettings.apply_scene(self)
-	# Competitive = online match screen (built in code, lives next to the other screens).
-	var online := OnlineScreen.new()
+	# Competitive = online match screen (lives next to the other screens).
+	var online := preload("res://Game/Scenes/Menus/OnlineScreen.tscn").instantiate() as Control
 	online.name = "Online"
 	$UI/Root.add_child(online)
 	$UI/Root.move_child(online, _screens["mode"].get_index() + 1)
@@ -68,12 +68,15 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 	_make_turntable()
 	_apply_backdrop_loadout()
+	_show_world(true)
+	_screens["title"].connect("exit_requested", _open_exit_dialog)
 	# Gamepad: A select, B back, D-pad / stick move, LB / RB tabs.
 	_pad = PadNav.new()
 	_pad.name = "PadNav"
 	add_child(_pad)
 	_pad.setup($UI/Root, _pad_scope, _pad_tabs_allowed)
 	_pad.focus_moved.connect(_on_pad_focus)
+	_pad.set_hints_left(true)
 	_toast.visible = false
 	if GameSession.menu_start != "":
 		call_deferred("show_screen", GameSession.menu_start)   # e.g. back to the online lobby after a match
@@ -102,8 +105,10 @@ func show_screen(key: String) -> void:
 	var dir := 1.0 if ORDER.find(key) > ORDER.find(_current) else -1.0
 	if key == "title" or _current == "title":
 		dir = -1.0 if key == "title" else 1.0
+	# The main menu has its own 3D world: dip to black while the worlds swap.
+	var swap_world := (key == "title") != (_current == "title")
 	_current = key
-	if _camera.has_method("go_to_shot"):
+	if not swap_world and _camera.has_method("go_to_shot"):
 		_camera.go_to_shot(key)
 	_turntable.visible = key == "garage"
 	if key != "garage":
@@ -113,7 +118,13 @@ func show_screen(key: String) -> void:
 	var out := create_tween().set_parallel(true)
 	out.tween_property(old, "modulate:a", 0.0, 0.18)
 	out.tween_property(old, "position:x", -160.0 * dir, 0.18).set_ease(Tween.EASE_IN)
+	if swap_world:
+		out.tween_property(_fade, "color:a", 1.0, 0.18)
 	await out.finished
+	if swap_world:
+		_camera.go_to_shot(key)
+		_camera.snap()
+		_show_world(key == "title")
 	old.visible = false
 	old.position.x = 0.0
 	new.visible = true
@@ -122,6 +133,8 @@ func show_screen(key: String) -> void:
 	var inn := create_tween().set_parallel(true)
 	inn.tween_property(new, "modulate:a", 1.0, 0.25)
 	inn.tween_property(new, "position:x", 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if swap_world:
+		inn.tween_property(_fade, "color:a", 0.0, 0.28)
 	await inn.finished
 	_busy = false
 
@@ -200,6 +213,36 @@ func _on_gate_free() -> void:
 
 func _on_gate_closed() -> void:
 	_overlay = null
+
+# ------------------------------------------------------------------ leaving the game
+func _open_exit_dialog() -> void:
+	var d: Control = preload("res://Game/Scenes/Menus/ExitDialog.tscn").instantiate()
+	d.connect("confirmed", _leave_game)
+	d.connect("closed", func() -> void: _overlay = null)
+	_open_overlay(d)
+
+func _leave_game() -> void:
+	if WebBridge.is_web():
+		WebBridge.request("exit_game")      # page leaves the game (web/bridge.js)
+		if is_instance_valid(_overlay):     # stay usable if the page keeps the game open
+			_overlay.queue_free()
+		_overlay = null
+	else:
+		get_tree().quit()
+
+# ------------------------------------------------------------------ world behind the menus
+## true = Tropical Ring start line (main menu), false = the menu track with the karts.
+func _show_world(ring: bool) -> void:
+	$Backdrop.show_ring(ring)
+	if _pad != null:
+		_pad.set_hints_left(ring)
+	for n in [$Backdrop.get_node_or_null("HeroKart"), $Backdrop.get_node_or_null("RivalKart"), _show_kart]:
+		if n != null:
+			n.visible = not ring
+	if not ring and _show_kart != null:      # only one of these two is on show at a time
+		var custom := _current_stand == _show_kart
+		_show_kart.visible = custom
+		$Backdrop.get_node("HeroKart").visible = not custom
 
 # ------------------------------------------------------------------ gamepad
 ## What the pad can reach right now: the open modal, else the current screen.

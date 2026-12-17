@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Downtown/CityRoad.gdshader" id="1_tl02a"]
+[ext_resource type="Texture2D" path="res://Game/Assets/enviroment/Downtown/City/Textures/road.png" id="2_iywv4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tl02a")
+shader_parameter/tex = ExtResource("2_iywv4")
+shader_parameter/sheen = Color(0.46, 0.64, 0.92, 1)
+shader_parameter/strength = 0.26

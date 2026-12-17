@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Downtown/CityGround.gdshader" id="1_51ps1"]
+[ext_resource type="Texture2D" path="res://Game/Assets/enviroment/Downtown/City/Textures/ground.png" id="2_f5efn"]
+[ext_resource type="Texture2D" path="res://Game/Assets/enviroment/Downtown/City/Textures/city_plan.res" id="3_aq17k"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_51ps1")
+shader_parameter/plan = ExtResource("3_aq17k")
+shader_parameter/detail = ExtResource("2_f5efn")
+shader_parameter/area = Vector4(-470, -230, 1070, 930)
+shader_parameter/beyond = Color(0.5, 0.56, 0.68, 1)

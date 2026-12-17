@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://Game/Assets/kart/Cars/RedFury/RedFury_godot_-z.glb" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Assets/kart/Cars/SandHopper/SandHopper_godot_-z.glb" id="4"]
 [ext_resource type="Shader" path="res://Game/Shaders/Pixelate.gdshader" id="5"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/MenuBackdrop.gd" id="6"]
+[ext_resource type="PackedScene" path="res://Game/Scenes/Menus/MenuTropicalRing.tscn" id="7"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.16, 0.42, 0.9, 1)
@@ -41,6 +43,7 @@ shader_parameter/outline_threshold = 0.22
 shader_parameter/outline_strength = 0.22
 
 [node name="MenuBackdrop" type="Node3D"]
+script = ExtResource("6")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")
@@ -59,6 +62,8 @@ transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
 script = ExtResource("1")
 world_scale = 3.0
 spawn_collectibles = false
+
+[node name="MenuTropicalRing" parent="." instance=ExtResource("7")]
 
 [node name="HeroKart" parent="." instance=ExtResource("3")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 18, 0, -1)

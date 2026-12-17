@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Tropical/TrackSurface.gdshader" id="1_df3n7"]
+[ext_resource type="Texture2D" path="res://Game/Assets/enviroment/Tropical/Island/Textures/curb.png" id="2_2c2pf"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_df3n7")
+shader_parameter/tex = ExtResource("2_2c2pf")
+shader_parameter/v_fill = true
+shader_parameter/u_scale = 1.0
+shader_parameter/tint = Color(1, 1, 1, 1)

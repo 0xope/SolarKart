@@ -34,7 +34,7 @@ func _build() -> void:
 
 	UIKit.clear(%GraphicsRows)
 	_add(%GraphicsRows, "ico_eye", "PIXEL FILTER", "The retro pixel-art look", _toggle(GameSettings.pixel_filter, "pixel_filter"))
-	_add(%GraphicsRows, "ico_gauge", "QUALITY", "AUTO adjusts to keep the game smooth",
+	_add(%GraphicsRows, "ico_gauge", "QUALITY", "AUTO keeps the game smooth",
 		_segments(["LOW", "MED", "HIGH", "AUTO"], GameSettings.quality, "quality"))
 	if GameSettings.is_desktop():
 		_add(%GraphicsRows, "ico_monitor", "FULLSCREEN", "Fill the whole screen", _toggle(GameSettings.fullscreen, "fullscreen"))
@@ -42,7 +42,7 @@ func _build() -> void:
 
 	UIKit.clear(%GameplayRows)
 	_add(%GameplayRows, "ico_bolt", "CAMERA SHAKE", "Bumps and boosts shake the view", _toggle(GameSettings.camera_shake, "camera_shake"))
-	_add(%GameplayRows, "ico_vibrate", "RUMBLE", "Controller + phone feedback on hits, boosts and surfaces",
+	_add(%GameplayRows, "ico_vibrate", "RUMBLE", "Controller and phone feedback",
 		_segments(["OFF", "LOW", "MED", "HIGH"], GameSettings.rumble, "rumble"))
 	_add(%GameplayRows, "ico_phone", "TOUCH CONTROLS", "On-screen racing buttons",
 		_segments(["AUTO", "ON", "OFF"], GameSettings.touch_controls, "touch_controls"))
@@ -68,14 +68,15 @@ func _add(parent: Control, ic: String, title: String, desc: String, ctrl: Contro
 	r.add_child(UIKit.icon(ic, 44))
 	var text := UIKit.vbox(-2, BoxContainer.ALIGNMENT_CENTER)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.add_child(UIKit.label(title, 26))
-	var d := UIKit.body(desc, 17)
+	text.add_child(UIKit.label(title, 30))
+	var d := UIKit.line(desc, 20)
 	d.add_theme_color_override("font_color", UIKit.DIM)
 	text.add_child(d)
 	r.add_child(text)
 	ctrl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	r.add_child(ctrl)
 	p.add_child(r)
+	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	parent.add_child(p)
 
 func _toggle(value: bool, key: String) -> CheckButton:
@@ -86,14 +87,15 @@ func _toggle(value: bool, key: String) -> CheckButton:
 	return t
 
 func _slider(value: float) -> Control:
-	var box := UIKit.vbox(0, BoxContainer.ALIGNMENT_CENTER)
-	var pct := UIKit.label("%d%%" % int(round(value * 100.0)), 24, &"GoldLabel", HORIZONTAL_ALIGNMENT_RIGHT)
+	var box := UIKit.hbox(16)
+	var pct := UIKit.label("%d%%" % int(round(value * 100.0)), 28, &"GoldLabel", HORIZONTAL_ALIGNMENT_RIGHT)
+	pct.custom_minimum_size = Vector2(80, 0)
 	var s := HSlider.new()
 	s.min_value = 0
 	s.max_value = 100
 	s.step = 5
 	s.value = round(value * 100.0)
-	s.custom_minimum_size = Vector2(230, 48)
+	s.custom_minimum_size = Vector2(260, 48)
 	s.focus_mode = Control.FOCUS_NONE
 	s.value_changed.connect(_on_volume.bind(pct))
 	box.add_child(pct)
@@ -104,8 +106,8 @@ func _segments(options: Array, selected: int, key: String) -> HBoxContainer:
 	var row := UIKit.hbox(4)
 	row.set_meta("pad_no_tabs", true)   # a setting, not screen tabs (PadNav LB/RB)
 	for i in options.size():
-		var b := UIKit.button(options[i], &"GoldButton" if i == selected else &"TabButton", "", 20)
-		b.custom_minimum_size = Vector2(76, 54)
+		var b := UIKit.button(options[i], &"GoldButton" if i == selected else &"TabButton", "", 24)
+		b.custom_minimum_size = Vector2(84, 54)
 		b.pressed.connect(_on_segment.bind(row, i, key))
 		row.add_child(b)
 	return row
@@ -114,7 +116,7 @@ func _on_segment(row: HBoxContainer, index: int, key: String) -> void:
 	for k in row.get_child_count():
 		var b := row.get_child(k) as Button
 		b.theme_type_variation = &"GoldButton" if k == index else &"TabButton"
-		b.add_theme_font_size_override("font_size", 20)
+		b.add_theme_font_size_override("font_size", 24)
 	_apply_setting(index, key)
 
 func _apply_setting(value: Variant, key: String) -> void:
@@ -190,16 +192,17 @@ func _show_ai_info() -> void:
 		"Winning by a lot raises the level more than winning by a nose.",
 		"Online matches are real players only, so this level never applies there.",
 	]:
-		body.add_child(UIKit.body(line, 22))
+		body.add_child(modal_text(line, 22))
 	body.add_child(modal_buttons([
 		["RESET FREE RACE DATA", &"RedButton", _ask_reset_free],
 		["CLOSE", &"TabButton", close_modal],
 	]))
-	open_modal("AI DIFFICULTY", body, 1000)
+	open_modal("AI DIFFICULTY", body, 1440)
 
 func _ask_reset_free() -> void:
 	var body := UIKit.vbox(24)
-	body.add_child(UIKit.body("Delete your Free Race medals, best laps, ghosts, challenges and AI level? Coins, XP and your profile are NOT touched.", 26))
+	body.add_child(modal_text("Delete your Free Race medals, best laps, ghosts, challenges and AI level?", 26))
+	body.add_child(modal_text("Coins, XP and your profile are NOT touched.", 26))
 	body.add_child(modal_buttons([
 		["CANCEL", &"TabButton", close_modal],
 		["DELETE", &"RedButton", _do_reset_free],
@@ -214,7 +217,7 @@ func _do_reset_free() -> void:
 
 func _ask_reset() -> void:
 	var body := UIKit.vbox(24)
-	body.add_child(UIKit.body("Put every setting back to its default value?", 26))
+	body.add_child(modal_text("Put every setting back to its default value?", 26))
 	body.add_child(modal_buttons([
 		["CANCEL", &"TabButton", close_modal],
 		["RESET", &"RedButton", _do_reset],

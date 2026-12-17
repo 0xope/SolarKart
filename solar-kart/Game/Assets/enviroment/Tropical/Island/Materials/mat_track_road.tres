@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Tropical/TrackSurface.gdshader" id="1_vjjkn"]
+[ext_resource type="Texture2D" path="res://Game/Assets/enviroment/Tropical/Island/Textures/road.png" id="2_kslgi"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_vjjkn")
+shader_parameter/tex = ExtResource("2_kslgi")
+shader_parameter/v_fill = true
+shader_parameter/u_scale = 1.0
+shader_parameter/tint = Color(1, 1, 1, 1)

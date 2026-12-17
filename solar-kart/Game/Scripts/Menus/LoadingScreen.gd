@@ -24,7 +24,7 @@ const THEMES := {
 	"canyon": {"accent": Color(1.0, 0.55, 0.2), "pitch": "Fast mesa speedway with long straights and one nasty hairpin. Sand drifts eat your speed.",
 		"tip": ["ico_cone", "DODGE THE DRIFTS", "Sand patches cover half the road - aim for the clean lane beside them."]},
 	"downtown": {"accent": Color(1.0, 0.8, 0.2), "pitch": "Street race through Solar City. Ninety-degree corners, a tight chicane and boost pads on the boulevards.",
-		"tip": ["ico_bolt", "HIT THE PADS", "Yellow chevrons on the straights give a free speed burst - then brake early for the 90-degree corners."]},
+		"tip": ["ico_bolt", "HIT THE PADS", "Yellow chevrons give a free speed burst. Then brake early for the corners."]},
 	"volcano": {"accent": Color(1.0, 0.35, 0.1), "pitch": "The final test: five hairpins in a row, the narrowest road and lava pools that drag you to a crawl.",
 		"tip": ["ico_flag", "RESPECT THE LAVA", "Each lava pool leaves one clean lane. Read ahead and pick it early."]},
 	"frost": {"accent": Color(0.6, 0.9, 1.0), "pitch": "Zig-zag switchbacks down an icy mountain. Ice patches on the corners send you sliding.",
@@ -101,7 +101,7 @@ func _fill() -> void:
 	%TrackName.text = str(_track.get("name", "RACE"))
 	%Tagline.text = _theme["pitch"]
 	for i in 5:
-		%Stars.add_child(UIKit.icon("ico_star" if i < int(_track.get("stars", 1)) else "ico_star_off", 44))
+		%Stars.add_child(UIKit.icon("ico_star" if i < int(_track.get("stars", 1)) else "ico_star_off", 60))
 	var competitive := GameSession.mode == "competitive"
 	FreeRaceData.ensure_loaded()
 	var fmode := "race" if competitive else FreeRaceData.mode
@@ -126,10 +126,10 @@ func _fill() -> void:
 			["LAPS" if fmode != "coin_rush" else "TIME", laps_txt], ["RACERS", racers_txt]]:
 		var p := UIKit.panel(&"Pill")
 		var col := UIKit.vbox(-4, BoxContainer.ALIGNMENT_CENTER)
-		col.add_child(UIKit.colored(c[0], 18, accent, HORIZONTAL_ALIGNMENT_CENTER))
-		col.add_child(UIKit.label(c[1], 34, &"", HORIZONTAL_ALIGNMENT_CENTER))
+		col.add_child(UIKit.colored(c[0], 24, accent, HORIZONTAL_ALIGNMENT_CENTER))
+		col.add_child(UIKit.label(c[1], 40, &"", HORIZONTAL_ALIGNMENT_CENTER))
 		p.add_child(col)
-		p.custom_minimum_size = Vector2(170, 0)
+		p.custom_minimum_size = Vector2(190, 0)
 		%Chips.add_child(p)
 	var best := GameSession.best_for(scene_path)
 	%Best.text = "BEST " + ("--:--.--" if best <= 0.0 else "%d:%05.2f" % [int(best / 60.0), fmod(best, 60.0)])
@@ -143,16 +143,16 @@ func _fill() -> void:
 	var art := PlayerData.loadout_art(lo)
 	%KartArt.texture = UIKit.tex(art)
 	%Rider.texture = UIKit.tex(art)
-	%List.add_child(UIKit.label(str(kart["name"]), 34, &"TitleLabel"))
+	%List.add_child(UIKit.label(str(kart["name"]), 38, &"ArcTrackName"))
 	for row in [["ico_palette", skin.get("name", "STOCK PAINT")],
 			["ico_rainbow", PlayerData.item(str(lo.get("trail", ""))).get("name", "NO TRAIL")],
 			["ico_glow", PlayerData.item(str(lo.get("glow", ""))).get("name", "NO GLOW")],
 			["ico_horn", PlayerData.item(str(lo.get("horn", "horn_classic"))).get("name", "CLASSIC")]]:
 		var r := UIKit.hbox(10)
-		r.add_child(UIKit.icon(row[0], 30))
-		r.add_child(UIKit.label(str(row[1]), 22))
+		r.add_child(UIKit.icon(row[0], 28))
+		r.add_child(UIKit.label(str(row[1]), 23))
 		%List.add_child(r)
-	var lv := UIKit.colored("LV %d  •  %s" % [PlayerData.level(), PlayerData.player_name], 20, UIKit.DIM)
+	var lv := UIKit.colored("LV %d  •  %s" % [PlayerData.level(), PlayerData.player_name], 22, UIKit.DIM)
 	%List.add_child(lv)
 
 	# tips: track tip first, then the general ones
@@ -320,18 +320,18 @@ func _fail() -> void:
 # ------------------------------------------------------------------ online: racers panel
 func _make_grid() -> void:
 	$MapPanel.visible = false
-	var panel := UIKit.panel(&"Well")
+	var panel := UIKit.panel()
 	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	panel.offset_left = -640.0
-	panel.offset_top = 230.0
+	panel.offset_top = 206.0
 	panel.offset_right = -80.0
-	panel.offset_bottom = 650.0
+	panel.offset_bottom = 612.0
 	add_child(panel)
 	var col := UIKit.vbox(10)
 	panel.add_child(col)
 	var head := UIKit.hbox(10)
-	head.add_child(UIKit.icon("ico_flag", 34))
-	var t := UIKit.label("RACERS", 30, &"TitleLabel")
+	head.add_child(UIKit.icon("ico_friends", 46))
+	var t := UIKit.label("RACERS", 38, &"ArcHead")
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
 	_grid_head = UIKit.colored("", 24, UIKit.GOLD, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -340,8 +340,8 @@ func _make_grid() -> void:
 	_grid = UIKit.vbox(8)
 	_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_grid)
-	_grid_note = UIKit.colored("", 20, UIKit.DIM, HORIZONTAL_ALIGNMENT_CENTER)
-	_grid_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_grid_note = UIKit.line("", 22)
+	_grid_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_grid_note)
 	_refresh_grid()
 
@@ -366,8 +366,7 @@ func _refresh_grid() -> void:
 		dot.custom_minimum_size = Vector2(14, 40)
 		dot.color = RemoteKart.TAG_COLORS[int(p.get("slot", 0)) % RemoteKart.TAG_COLORS.size()]
 		h.add_child(dot)
-		var nm := UIKit.label(String(p.get("name", "?")) + ("  (YOU)" if me else ""), 26)
-		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var nm := UIKit.line(String(p.get("name", "?")) + ("  (YOU)" if me else ""), 28, &"ArcInfo")
 		h.add_child(nm)
 		var st: Label
 		if away:
@@ -384,10 +383,10 @@ func _refresh_grid() -> void:
 	_grid_head.text = "%d/%d READY" % [ready, rows.size()]
 	if _phase == "waiting":
 		var secs := maxi(0, ceili(float(_net.load_deadline_ms - Time.get_ticks_msec()) / 1000.0))
-		_grid_note.text = "Everyone starts together. Waiting for slower devices (max %d s)." % secs if ready < rows.size() \
+		_grid_note.text = "Everyone starts together. Waiting up to %d s." % secs if ready < rows.size() \
 			else "ALL RACERS READY"
 	else:
-		_grid_note.text = "Everyone starts at the same moment, once all racers have loaded."
+		_grid_note.text = "Starts once all racers have loaded."
 
 func _wait_tick(_delta: float) -> void:
 	if _net == null or not is_instance_valid(_net):

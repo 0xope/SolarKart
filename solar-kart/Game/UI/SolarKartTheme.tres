@@ -13,10 +13,10 @@ variation_opentype = {
 }
 
 [sub_resource type="StyleBoxFlat" id="BtnDisabled"]
-content_margin_left = 26.0
-content_margin_top = 12.0
-content_margin_right = 26.0
-content_margin_bottom = 12.0
+content_margin_left = 28.0
+content_margin_top = 16.0
+content_margin_right = 28.0
+content_margin_bottom = 16.0
 bg_color = Color(0.043, 0.071, 0.141, 0.6)
 skew = Vector2(0.12, 0)
 border_width_left = 2
@@ -30,13 +30,29 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 corner_detail = 5
 
-[sub_resource type="StyleBoxEmpty" id="Empty"]
+[sub_resource type="StyleBoxFlat" id="FocusRing"]
+content_margin_left = 28.0
+content_margin_top = 16.0
+content_margin_right = 28.0
+content_margin_bottom = 16.0
+bg_color = Color(0.133, 0.898, 1, 0.08)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.133, 0.898, 1, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.133, 0.898, 1, 0.35)
+shadow_size = 10
 
 [sub_resource type="StyleBoxFlat" id="BtnHover"]
-content_margin_left = 26.0
-content_margin_top = 12.0
-content_margin_right = 26.0
-content_margin_bottom = 12.0
+content_margin_left = 28.0
+content_margin_top = 16.0
+content_margin_right = 28.0
+content_margin_bottom = 16.0
 bg_color = Color(0.075, 0.125, 0.239, 0.96)
 skew = Vector2(0.12, 0)
 border_width_left = 2
@@ -53,9 +69,9 @@ shadow_color = Color(0.133, 0.898, 1, 0.28)
 shadow_size = 12
 
 [sub_resource type="StyleBoxFlat" id="BtnPressed"]
-content_margin_left = 26.0
+content_margin_left = 28.0
 content_margin_top = 14.0
-content_margin_right = 26.0
+content_margin_right = 28.0
 content_margin_bottom = 10.0
 bg_color = Color(0.133, 0.898, 1, 0.22)
 skew = Vector2(0.12, 0)
@@ -71,10 +87,10 @@ corner_radius_bottom_left = 6
 corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="Btn"]
-content_margin_left = 26.0
-content_margin_top = 12.0
-content_margin_right = 26.0
-content_margin_bottom = 12.0
+content_margin_left = 28.0
+content_margin_top = 16.0
+content_margin_right = 28.0
+content_margin_bottom = 16.0
 bg_color = Color(0.043, 0.071, 0.141, 0.92)
 skew = Vector2(0.12, 0)
 border_width_left = 2
@@ -89,9 +105,9 @@ corner_radius_bottom_left = 6
 corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="CardBlue"]
-content_margin_left = 30.0
+content_margin_left = 32.0
 content_margin_top = 24.0
-content_margin_right = 30.0
+content_margin_right = 32.0
 content_margin_bottom = 24.0
 bg_color = Color(0.043, 0.071, 0.141, 0.92)
 border_width_left = 2
@@ -118,9 +134,9 @@ corner_radius_bottom_left = 6
 corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="PanelGold"]
-content_margin_left = 30.0
+content_margin_left = 32.0
 content_margin_top = 24.0
-content_margin_right = 30.0
+content_margin_right = 32.0
 content_margin_bottom = 24.0
 bg_color = Color(0.043, 0.071, 0.141, 0.97)
 border_width_left = 2
@@ -137,9 +153,9 @@ shadow_color = Color(0.133, 0.898, 1, 0.22)
 shadow_size = 22
 
 [sub_resource type="StyleBoxFlat" id="CardGrey"]
-content_margin_left = 30.0
+content_margin_left = 32.0
 content_margin_top = 24.0
-content_margin_right = 30.0
+content_margin_right = 32.0
 content_margin_bottom = 24.0
 bg_color = Color(0.043, 0.071, 0.141, 0.92)
 border_width_left = 2
@@ -166,9 +182,9 @@ corner_radius_bottom_left = 6
 corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="CardOrange"]
-content_margin_left = 30.0
+content_margin_left = 32.0
 content_margin_top = 24.0
-content_margin_right = 30.0
+content_margin_right = 32.0
 content_margin_bottom = 24.0
 bg_color = Color(0.043, 0.071, 0.141, 0.92)
 border_width_left = 2
@@ -195,9 +211,9 @@ corner_radius_bottom_left = 6
 corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="CardPurple"]
-content_margin_left = 30.0
+content_margin_left = 32.0
 content_margin_top = 24.0
-content_margin_right = 30.0
+content_margin_right = 32.0
 content_margin_bottom = 24.0
 bg_color = Color(0.043, 0.071, 0.141, 0.92)
 border_width_left = 2
@@ -224,9 +240,9 @@ corner_radius_bottom_left = 6
 corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="CardRed"]
-content_margin_left = 30.0
+content_margin_left = 32.0
 content_margin_top = 24.0
-content_margin_right = 30.0
+content_margin_right = 32.0
 content_margin_bottom = 24.0
 bg_color = Color(0.043, 0.071, 0.141, 0.92)
 border_width_left = 2
@@ -252,6 +268,8 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 corner_detail = 5
 
+[sub_resource type="StyleBoxEmpty" id="Empty"]
+
 [sub_resource type="FontVariation" id="FontHeavy"]
 base_font = ExtResource("f_title")
 variation_opentype = {
@@ -260,9 +278,9 @@ variation_opentype = {
 
 [sub_resource type="StyleBoxFlat" id="GoldDisabled"]
 content_margin_left = 32.0
-content_margin_top = 12.0
+content_margin_top = 16.0
 content_margin_right = 32.0
-content_margin_bottom = 12.0
+content_margin_bottom = 16.0
 bg_color = Color(0.133, 0.898, 1, 0.35)
 skew = Vector2(0.12, 0)
 border_width_left = 2
@@ -278,9 +296,9 @@ corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="GoldHover"]
 content_margin_left = 32.0
-content_margin_top = 12.0
+content_margin_top = 16.0
 content_margin_right = 32.0
-content_margin_bottom = 12.0
+content_margin_bottom = 16.0
 bg_color = Color(0.357, 0.937, 1, 1)
 skew = Vector2(0.12, 0)
 border_width_left = 2
@@ -316,9 +334,9 @@ corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="Gold"]
 content_margin_left = 32.0
-content_margin_top = 12.0
+content_margin_top = 16.0
 content_margin_right = 32.0
-content_margin_bottom = 12.0
+content_margin_bottom = 16.0
 bg_color = Color(0.133, 0.898, 1, 1)
 skew = Vector2(0.12, 0)
 border_width_left = 2
@@ -520,9 +538,9 @@ corner_radius_bottom_left = 8
 corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
-content_margin_left = 30.0
+content_margin_left = 32.0
 content_margin_top = 24.0
-content_margin_right = 30.0
+content_margin_right = 32.0
 content_margin_bottom = 24.0
 bg_color = Color(0.043, 0.071, 0.141, 0.9)
 border_width_left = 2
@@ -578,10 +596,10 @@ corner_radius_bottom_left = 6
 corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="RedHover"]
-content_margin_left = 26.0
-content_margin_top = 12.0
-content_margin_right = 26.0
-content_margin_bottom = 12.0
+content_margin_left = 28.0
+content_margin_top = 16.0
+content_margin_right = 28.0
+content_margin_bottom = 16.0
 bg_color = Color(1, 0.302, 0.427, 0.3)
 skew = Vector2(0.12, 0)
 border_width_left = 2
@@ -598,10 +616,10 @@ shadow_color = Color(1, 0.302, 0.427, 0.3)
 shadow_size = 12
 
 [sub_resource type="StyleBoxFlat" id="Red"]
-content_margin_left = 26.0
-content_margin_top = 12.0
-content_margin_right = 26.0
-content_margin_bottom = 12.0
+content_margin_left = 28.0
+content_margin_top = 16.0
+content_margin_right = 28.0
+content_margin_bottom = 16.0
 bg_color = Color(1, 0.302, 0.427, 0.16)
 skew = Vector2(0.12, 0)
 border_width_left = 2
@@ -650,9 +668,9 @@ corner_radius_bottom_left = 10
 corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="Tab"]
-content_margin_left = 22.0
+content_margin_left = 24.0
 content_margin_top = 10.0
-content_margin_right = 22.0
+content_margin_right = 24.0
 content_margin_bottom = 10.0
 bg_color = Color(0.043, 0.071, 0.141, 0.85)
 skew = Vector2(0.12, 0)
@@ -668,9 +686,9 @@ corner_radius_bottom_left = 6
 corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="TabHover"]
-content_margin_left = 22.0
+content_margin_left = 24.0
 content_margin_top = 10.0
-content_margin_right = 22.0
+content_margin_right = 24.0
 content_margin_bottom = 10.0
 bg_color = Color(0.075, 0.125, 0.239, 0.95)
 skew = Vector2(0.12, 0)
@@ -686,9 +704,9 @@ corner_radius_bottom_left = 6
 corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="TabPressed"]
-content_margin_left = 22.0
+content_margin_left = 24.0
 content_margin_top = 11.0
-content_margin_right = 22.0
+content_margin_right = 24.0
 content_margin_bottom = 9.0
 bg_color = Color(0.133, 0.898, 1, 0.2)
 skew = Vector2(0.12, 0)
@@ -765,7 +783,7 @@ Button/constants/h_separation = 16
 Button/constants/outline_size = 0
 Button/font_sizes/font_size = 32
 Button/styles/disabled = SubResource("BtnDisabled")
-Button/styles/focus = SubResource("Empty")
+Button/styles/focus = SubResource("FocusRing")
 Button/styles/hover = SubResource("BtnHover")
 Button/styles/hover_pressed = SubResource("BtnPressed")
 Button/styles/normal = SubResource("Btn")
@@ -821,7 +839,7 @@ GoldButton/constants/outline_size = 0
 GoldButton/font_sizes/font_size = 44
 GoldButton/fonts/font = SubResource("FontHeavy")
 GoldButton/styles/disabled = SubResource("GoldDisabled")
-GoldButton/styles/focus = SubResource("Empty")
+GoldButton/styles/focus = SubResource("FocusRing")
 GoldButton/styles/hover = SubResource("GoldHover")
 GoldButton/styles/hover_pressed = SubResource("GoldPressed")
 GoldButton/styles/normal = SubResource("Gold")
@@ -831,7 +849,7 @@ GoldLabel/colors/font_color = Color(1, 0.788, 0.235, 1)
 GreenButton/base_type = &"Button"
 GreenButton/colors/font_color = Color(0.239, 1, 0.659, 1)
 GreenButton/colors/font_hover_color = Color(1, 1, 1, 1)
-GreenButton/styles/focus = SubResource("Empty")
+GreenButton/styles/focus = SubResource("FocusRing")
 GreenButton/styles/hover = SubResource("GreenHover")
 GreenButton/styles/normal = SubResource("Green")
 GreenButton/styles/pressed = SubResource("Green")
@@ -874,7 +892,7 @@ ProgressBar/styles/fill = SubResource("ProgressFill")
 RedButton/base_type = &"Button"
 RedButton/colors/font_color = Color(1, 0.302, 0.427, 1)
 RedButton/colors/font_hover_color = Color(1, 1, 1, 1)
-RedButton/styles/focus = SubResource("Empty")
+RedButton/styles/focus = SubResource("FocusRing")
 RedButton/styles/hover = SubResource("RedHover")
 RedButton/styles/normal = SubResource("Red")
 RedButton/styles/pressed = SubResource("Red")
@@ -887,7 +905,7 @@ TabButton/colors/font_color = Color(0.541, 0.608, 0.753, 1)
 TabButton/colors/font_hover_color = Color(1, 1, 1, 1)
 TabButton/colors/font_pressed_color = Color(0.133, 0.898, 1, 1)
 TabButton/styles/disabled = SubResource("Tab")
-TabButton/styles/focus = SubResource("Empty")
+TabButton/styles/focus = SubResource("FocusRing")
 TabButton/styles/hover = SubResource("TabHover")
 TabButton/styles/normal = SubResource("Tab")
 TabButton/styles/pressed = SubResource("TabPressed")

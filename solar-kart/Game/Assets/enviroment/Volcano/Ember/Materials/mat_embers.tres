@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Environment/AirBits.gdshader" id="1_eppfa"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_eppfa")
+shader_parameter/tint_a = Color(1, 0.55, 0.1, 1)
+shader_parameter/tint_b = Color(1, 0.82, 0.3, 1)
+shader_parameter/fall = -1.1
+shader_parameter/drift = Vector2(0, 0)
+shader_parameter/gust = 0.0
+shader_parameter/density = 1.0
+shader_parameter/size = 0.8
+shader_parameter/twinkle = 0.75

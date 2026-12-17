@@ -1,609 +1,779 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://Game/UI/SolarKartTheme.tres" id="1"]
+[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="1"]
 [ext_resource type="Script" path="res://Game/Scripts/Menus/HowToPlayScreen.gd" id="2"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_back.png" id="3"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_flag.png" id="4"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_phone.png" id="5"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_monitor.png" id="6"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_gamepad.png" id="7"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/mode_bg.jpg" id="3"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeButton.gd" id="4"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/arrow_back.png" id="5"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/checker.png" id="6"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/wheel.png" id="7"]
 [ext_resource type="Texture2D" path="res://Game/UI/Pixel/track_tropical.png" id="8"]
 [ext_resource type="Texture2D" path="res://Game/UI/Pixel/kart_red_fury.png" id="9"]
 [ext_resource type="Texture2D" path="res://Game/UI/Pixel/art_phone.png" id="10"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_leftright.png" id="11"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_arrow_up.png" id="12"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/ico_bolt.png" id="13"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/leftright.png" id="11"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/arrow_up.png" id="12"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/bolt.png" id="13"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeFitLabel.gd" id="14"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/gamepad.png" id="15"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/phone.png" id="16"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/monitor.png" id="17"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/star_on.png" id="18"]
 
 
 [node name="HowToPlay" type="Control"]
+texture_filter = 2
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture_filter = 1
 theme = ExtResource("1")
 script = ExtResource("2")
 
-[node name="BackButton" type="Button" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 36.0
-offset_top = 28.0
-offset_right = 156.0
-offset_bottom = 124.0
-tooltip_text = "Back"
-icon = ExtResource("3")
-expand_icon = true
-icon_alignment = 1
-focus_mode = 0
-unique_name_in_owner = true
-
-[node name="TitleBanner" type="PanelContainer" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 176.0
-offset_top = 28.0
-offset_right = 900.0
-offset_bottom = 124.0
-
-[node name="Row" type="HBoxContainer" parent="TitleBanner"]
-layout_mode = 2
-theme_override_constants/separation = 18
-alignment = 1
-
-[node name="FlagL" type="TextureRect" parent="TitleBanner/Row"]
-layout_mode = 2
-custom_minimum_size = Vector2(52, 52)
-texture = ExtResource("4")
-expand_mode = 1
-stretch_mode = 5
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="Title" type="HBoxContainer" parent="TitleBanner/Row"]
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="A" type="Label" parent="TitleBanner/Row/Title"]
-layout_mode = 2
-text = "HOW TO "
-theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 60
-vertical_alignment = 1
-
-[node name="B" type="Label" parent="TitleBanner/Row/Title"]
-layout_mode = 2
-text = "PLAY"
-theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 60
-theme_override_colors/font_color = Color(1, 0.8, 0.15, 1)
-vertical_alignment = 1
-
-[node name="FlagR" type="TextureRect" parent="TitleBanner/Row"]
-layout_mode = 2
-custom_minimum_size = Vector2(52, 52)
-texture = ExtResource("4")
-expand_mode = 1
-stretch_mode = 5
-flip_h = true
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="Platforms" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 0.0
-offset_left = -760.0
-offset_top = 36.0
-offset_right = -36.0
-offset_bottom = 118.0
-theme_override_constants/separation = 12
-alignment = 2
-
-[node name="MobileTab" type="Button" parent="Platforms"]
-layout_mode = 2
-custom_minimum_size = Vector2(230, 82)
-text = "MOBILE"
-theme_type_variation = &"TabButton"
-theme_override_font_sizes/font_size = 24
-icon = ExtResource("5")
-expand_icon = true
-theme_override_constants/icon_max_width = 44
-focus_mode = 0
-unique_name_in_owner = true
-
-[node name="DesktopTab" type="Button" parent="Platforms"]
-layout_mode = 2
-custom_minimum_size = Vector2(230, 82)
-text = "DESKTOP"
-theme_type_variation = &"TabButton"
-theme_override_font_sizes/font_size = 24
-icon = ExtResource("6")
-expand_icon = true
-theme_override_constants/icon_max_width = 44
-focus_mode = 0
-unique_name_in_owner = true
-
-[node name="PadTab" type="Button" parent="Platforms"]
-layout_mode = 2
-custom_minimum_size = Vector2(230, 82)
-text = "GAMEPAD"
-theme_type_variation = &"TabButton"
-theme_override_font_sizes/font_size = 24
-icon = ExtResource("7")
-expand_icon = true
-theme_override_constants/icon_max_width = 44
-focus_mode = 0
-unique_name_in_owner = true
-
-[node name="Columns" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 36.0
-offset_top = 148.0
-offset_right = -36.0
-offset_bottom = -140.0
-theme_override_constants/separation = 22
-
-[node name="Driving" type="PanelContainer" parent="Columns"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Col" type="VBoxContainer" parent="Columns/Driving"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Title" type="Label" parent="Columns/Driving/Col"]
-layout_mode = 2
-text = "DRIVING CONTROLS"
-theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 38
-theme_override_colors/font_color = Color(1, 0.8, 0.15, 1)
-vertical_alignment = 1
-
-[node name="Sub" type="Label" parent="Columns/Driving/Col"]
-layout_mode = 2
-text = "Master the basics and stay in control!"
-theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 20
-vertical_alignment = 1
-
-[node name="Scene" type="PanelContainer" parent="Columns/Driving/Col"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_type_variation = &"Well"
-
-[node name="View" type="Control" parent="Columns/Driving/Col/Scene"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 210)
-clip_contents = true
-mouse_filter = 2
-
-[node name="Bg" type="TextureRect" parent="Columns/Driving/Col/Scene/View"]
+[node name="Backdrop" type="TextureRect" parent="."]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="BackButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -908.0
+offset_top = -522.0
+offset_right = -768.0
+offset_bottom = -426.0
+theme_type_variation = &"ArcBack"
+tooltip_text = "Back"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="BackButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 38.0
+offset_top = 18.0
+offset_right = 102.0
+offset_bottom = 78.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("5")
+
+[node name="CheckerL" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -488.0
+offset_top = -505.0
+offset_right = -336.0
+offset_bottom = -443.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="CheckerR" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 336.0
+offset_top = -505.0
+offset_right = 488.0
+offset_bottom = -443.0
+flip_h = true
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="TitleBanner" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -523.0
+offset_right = 360.0
+offset_bottom = -425.0
+mouse_filter = 2
+theme_type_variation = &"ArcBanner"
+
+[node name="Title" type="HBoxContainer" parent="TitleBanner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 22
+
+[node name="First" type="Label" parent="TitleBanner/Title"]
+layout_mode = 2
+theme_type_variation = &"ArcTitle"
+text = "HOW TO"
+vertical_alignment = 1
+
+[node name="Second" type="Label" parent="TitleBanner/Title"]
+layout_mode = 2
+theme_type_variation = &"ArcTitleGold"
+text = "PLAY"
+vertical_alignment = 1
+
+[node name="Driving" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -908.0
+offset_top = -406.0
+offset_right = -348.0
+offset_bottom = 390.0
+mouse_filter = 2
+
+[node name="Col" type="VBoxContainer" parent="Driving"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Head" type="HBoxContainer" parent="Driving/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Driving/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(50, 50)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("7")
+
+[node name="T" type="Label" parent="Driving/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcHead"
+theme_override_font_sizes/font_size = 42
+text = "DRIVING"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Sub" type="Label" parent="Driving/Col"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 22
+text = "Master the basics and stay in control!"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Scene" type="PanelContainer" parent="Driving/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"Well"
+
+[node name="View" type="Control" parent="Driving/Col/Scene"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 210)
+clip_contents = true
+mouse_filter = 2
+
+[node name="Bg" type="TextureRect" parent="Driving/Col/Scene/View"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 1
 texture = ExtResource("8")
 expand_mode = 1
 stretch_mode = 6
 mouse_filter = 2
 
-[node name="Kart" type="TextureRect" parent="Columns/Driving/Col/Scene/View"]
+[node name="Kart" type="TextureRect" parent="Driving/Col/Scene/View"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -150.0
+offset_left = -170.0
 offset_top = -186.0
-offset_right = 150.0
-offset_bottom = -14.0
+offset_right = 170.0
+offset_bottom = -6.0
+texture_filter = 1
 texture = ExtResource("9")
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
-unique_name_in_owner = true
 
-[node name="MobileTitle" type="Label" parent="Columns/Driving/Col"]
+[node name="MobileTitle" type="Label" parent="Driving/Col"]
 layout_mode = 2
-text = "MOBILE (TOUCH CONTROLS)"
 theme_type_variation = &"CyanLabel"
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 28
+text = "TOUCH CONTROLS"
+horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Touch" type="HBoxContainer" parent="Columns/Driving/Col"]
+[node name="Touch" type="HBoxContainer" parent="Driving/Col"]
 layout_mode = 2
-theme_override_constants/separation = 16
+mouse_filter = 2
+theme_override_constants/separation = 18
 
-[node name="Phone" type="TextureRect" parent="Columns/Driving/Col/Touch"]
+[node name="Phone" type="TextureRect" parent="Driving/Col/Touch"]
 layout_mode = 2
-custom_minimum_size = Vector2(230, 128)
+custom_minimum_size = Vector2(220, 140)
+size_flags_vertical = 4
 texture = ExtResource("10")
+texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="List" type="VBoxContainer" parent="Columns/Driving/Col/Touch"]
+[node name="List" type="VBoxContainer" parent="Driving/Col/Touch"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 6
-alignment = 1
+mouse_filter = 2
+theme_override_constants/separation = 8
 
-[node name="Steer" type="HBoxContainer" parent="Columns/Driving/Col/Touch/List"]
+[node name="Steer" type="HBoxContainer" parent="Driving/Col/Touch/List"]
 layout_mode = 2
-theme_override_constants/separation = 10
+mouse_filter = 2
+theme_override_constants/separation = 12
 
-[node name="Key" type="PanelContainer" parent="Columns/Driving/Col/Touch/List/Steer"]
+[node name="Key" type="PanelContainer" parent="Driving/Col/Touch/List/Steer"]
 layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
 theme_type_variation = &"KeyCap"
 
-[node name="Icon" type="TextureRect" parent="Columns/Driving/Col/Touch/List/Steer/Key"]
+[node name="Icon" type="TextureRect" parent="Driving/Col/Touch/List/Steer/Key"]
 layout_mode = 2
-custom_minimum_size = Vector2(32, 32)
+custom_minimum_size = Vector2(34, 34)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
 texture = ExtResource("11")
-expand_mode = 1
-stretch_mode = 5
-size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Driving/Col/Touch/List/Steer"]
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
-
-[node name="Text" type="VBoxContainer" parent="Columns/Driving/Col/Touch/List/Steer"]
-layout_mode = 2
 theme_override_constants/separation = -4
-alignment = 1
 
-[node name="T" type="Label" parent="Columns/Driving/Col/Touch/List/Steer/Text"]
+[node name="T" type="Label" parent="Driving/Col/Touch/List/Steer/Text"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 26
 text = "STEER"
-theme_override_font_sizes/font_size = 22
+horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="D" type="Label" parent="Columns/Driving/Col/Touch/List/Steer/Text"]
+[node name="D" type="Label" parent="Driving/Col/Touch/List/Steer/Text"]
 layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 20
 text = "Hold left / right"
-theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 17
+horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Gas" type="HBoxContainer" parent="Columns/Driving/Col/Touch/List"]
+[node name="Gas" type="HBoxContainer" parent="Driving/Col/Touch/List"]
 layout_mode = 2
-theme_override_constants/separation = 10
+mouse_filter = 2
+theme_override_constants/separation = 12
 
-[node name="Key" type="PanelContainer" parent="Columns/Driving/Col/Touch/List/Gas"]
+[node name="Key" type="PanelContainer" parent="Driving/Col/Touch/List/Gas"]
 layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
 theme_type_variation = &"KeyCap"
 
-[node name="Icon" type="TextureRect" parent="Columns/Driving/Col/Touch/List/Gas/Key"]
+[node name="Icon" type="TextureRect" parent="Driving/Col/Touch/List/Gas/Key"]
 layout_mode = 2
-custom_minimum_size = Vector2(32, 32)
+custom_minimum_size = Vector2(34, 34)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
 texture = ExtResource("12")
-expand_mode = 1
-stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Driving/Col/Touch/List/Gas"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -4
+
+[node name="T" type="Label" parent="Driving/Col/Touch/List/Gas/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "ACCELERATE"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="D" type="Label" parent="Driving/Col/Touch/List/Gas/Text"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 20
+text = "Hold to go faster"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Boost" type="HBoxContainer" parent="Driving/Col/Touch/List"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Key" type="PanelContainer" parent="Driving/Col/Touch/List/Boost"]
+layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-
-[node name="Text" type="VBoxContainer" parent="Columns/Driving/Col/Touch/List/Gas"]
-layout_mode = 2
-theme_override_constants/separation = -4
-alignment = 1
-
-[node name="T" type="Label" parent="Columns/Driving/Col/Touch/List/Gas/Text"]
-layout_mode = 2
-text = "ACCELERATE"
-theme_override_font_sizes/font_size = 22
-vertical_alignment = 1
-
-[node name="D" type="Label" parent="Columns/Driving/Col/Touch/List/Gas/Text"]
-layout_mode = 2
-text = "Hold to go faster"
-theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 17
-vertical_alignment = 1
-
-[node name="Boost" type="HBoxContainer" parent="Columns/Driving/Col/Touch/List"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Key" type="PanelContainer" parent="Columns/Driving/Col/Touch/List/Boost"]
-layout_mode = 2
 theme_type_variation = &"KeyCap"
 
-[node name="Icon" type="TextureRect" parent="Columns/Driving/Col/Touch/List/Boost/Key"]
+[node name="Icon" type="TextureRect" parent="Driving/Col/Touch/List/Boost/Key"]
 layout_mode = 2
-custom_minimum_size = Vector2(32, 32)
-texture = ExtResource("13")
+custom_minimum_size = Vector2(34, 34)
+size_flags_vertical = 4
+texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 mouse_filter = 2
+texture = ExtResource("13")
 
-[node name="Text" type="VBoxContainer" parent="Columns/Driving/Col/Touch/List/Boost"]
+[node name="Text" type="VBoxContainer" parent="Driving/Col/Touch/List/Boost"]
 layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
 theme_override_constants/separation = -4
-alignment = 1
 
-[node name="T" type="Label" parent="Columns/Driving/Col/Touch/List/Boost/Text"]
+[node name="T" type="Label" parent="Driving/Col/Touch/List/Boost/Text"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 26
 text = "NITRO"
-theme_override_font_sizes/font_size = 22
+horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="D" type="Label" parent="Columns/Driving/Col/Touch/List/Boost/Text"]
+[node name="D" type="Label" parent="Driving/Col/Touch/List/Boost/Text"]
 layout_mode = 2
-text = "Tap to boost"
 theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
+text = "Tap to boost"
+horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Tip" type="PanelContainer" parent="Columns/Driving/Col"]
+[node name="Tip" type="PanelContainer" parent="Driving/Col"]
 layout_mode = 2
-theme_type_variation = &"CardGold"
+mouse_filter = 2
+theme_type_variation = &"RowGold"
 
-[node name="Row" type="HBoxContainer" parent="Columns/Driving/Col/Tip"]
+[node name="Row" type="HBoxContainer" parent="Driving/Col/Tip"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="Badge" type="PanelContainer" parent="Columns/Driving/Col/Tip/Row"]
+[node name="Badge" type="PanelContainer" parent="Driving/Col/Tip/Row"]
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
 theme_type_variation = &"KeyCapGold"
 
-[node name="T" type="Label" parent="Columns/Driving/Col/Tip/Row/Badge"]
+[node name="T" type="Label" parent="Driving/Col/Tip/Row/Badge"]
 layout_mode = 2
-text = "TIP"
 theme_override_font_sizes/font_size = 26
-theme_override_colors/font_color = Color(0.05, 0.07, 0.22, 1)
+theme_override_colors/font_color = Color(0.0392, 0.0784, 0.188, 1)
+text = "TIP"
+horizontal_alignment = 0
 vertical_alignment = 1
-theme_override_constants/outline_size = 0
 
-[node name="Text" type="Label" parent="Columns/Driving/Col/Tip/Row"]
+[node name="Text" type="Label" parent="Driving/Col/Tip/Row"]
 layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
 size_flags_horizontal = 3
-text = "Hold DRIFT through a corner, then let go for a mini-turbo. Longer drift = bigger boost!"
 theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 22
+text = "Hold DRIFT in a corner, let go for a turbo!"
+horizontal_alignment = 0
 vertical_alignment = 1
-autowrap_mode = 3
+clip_text = true
+script = ExtResource("14")
+max_size = 22
 
-[node name="Controls" type="PanelContainer" parent="Columns"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Col" type="VBoxContainer" parent="Columns/Controls"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Title" type="Label" parent="Columns/Controls/Col"]
-layout_mode = 2
-text = "CONTROLS FOR ALL PLATFORMS"
-theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 34
-theme_override_colors/font_color = Color(1, 0.8, 0.15, 1)
-vertical_alignment = 1
-
-[node name="Sub" type="Label" parent="Columns/Controls/Col"]
-layout_mode = 2
-text = "Same game, different ways to play!"
-theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 20
-vertical_alignment = 1
-
-[node name="MobileSection" type="PanelContainer" parent="Columns/Controls/Col"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_type_variation = &"Row"
-unique_name_in_owner = true
-
-[node name="Col" type="VBoxContainer" parent="Columns/Controls/Col/MobileSection"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Head" type="HBoxContainer" parent="Columns/Controls/Col/MobileSection/Col"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Icon" type="TextureRect" parent="Columns/Controls/Col/MobileSection/Col/Head"]
-layout_mode = 2
-custom_minimum_size = Vector2(44, 44)
-texture = ExtResource("5")
-expand_mode = 1
-stretch_mode = 5
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="T" type="Label" parent="Columns/Controls/Col/MobileSection/Col/Head"]
-layout_mode = 2
-text = "MOBILE"
-theme_override_font_sizes/font_size = 28
-vertical_alignment = 1
-
-[node name="D" type="Label" parent="Columns/Controls/Col/MobileSection/Col/Head"]
-layout_mode = 2
-text = "Touch & play"
-theme_type_variation = &"CyanLabel"
-theme_override_font_sizes/font_size = 20
-vertical_alignment = 1
-
-[node name="Keys" type="HBoxContainer" parent="Columns/Controls/Col/MobileSection/Col"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="DesktopSection" type="PanelContainer" parent="Columns/Controls/Col"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_type_variation = &"Row"
-unique_name_in_owner = true
-
-[node name="Col" type="VBoxContainer" parent="Columns/Controls/Col/DesktopSection"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Head" type="HBoxContainer" parent="Columns/Controls/Col/DesktopSection/Col"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Icon" type="TextureRect" parent="Columns/Controls/Col/DesktopSection/Col/Head"]
-layout_mode = 2
-custom_minimum_size = Vector2(44, 44)
-texture = ExtResource("6")
-expand_mode = 1
-stretch_mode = 5
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="T" type="Label" parent="Columns/Controls/Col/DesktopSection/Col/Head"]
-layout_mode = 2
-text = "DESKTOP"
-theme_override_font_sizes/font_size = 28
-vertical_alignment = 1
-
-[node name="D" type="Label" parent="Columns/Controls/Col/DesktopSection/Col/Head"]
-layout_mode = 2
-text = "Keyboard"
-theme_type_variation = &"CyanLabel"
-theme_override_font_sizes/font_size = 20
-vertical_alignment = 1
-
-[node name="Keys" type="HBoxContainer" parent="Columns/Controls/Col/DesktopSection/Col"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="PadSection" type="PanelContainer" parent="Columns/Controls/Col"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_type_variation = &"Row"
-unique_name_in_owner = true
-
-[node name="Col" type="VBoxContainer" parent="Columns/Controls/Col/PadSection"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Head" type="HBoxContainer" parent="Columns/Controls/Col/PadSection/Col"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Icon" type="TextureRect" parent="Columns/Controls/Col/PadSection/Col/Head"]
-layout_mode = 2
-custom_minimum_size = Vector2(44, 44)
-texture = ExtResource("7")
-expand_mode = 1
-stretch_mode = 5
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="T" type="Label" parent="Columns/Controls/Col/PadSection/Col/Head"]
-layout_mode = 2
-text = "GAMEPAD"
-theme_override_font_sizes/font_size = 28
-vertical_alignment = 1
-
-[node name="D" type="Label" parent="Columns/Controls/Col/PadSection/Col/Head"]
-layout_mode = 2
-text = "Full control"
-theme_type_variation = &"CyanLabel"
-theme_override_font_sizes/font_size = 20
-vertical_alignment = 1
-
-[node name="Keys" type="HBoxContainer" parent="Columns/Controls/Col/PadSection/Col"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="Tips" type="PanelContainer" parent="Columns"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Col" type="VBoxContainer" parent="Columns/Tips"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Title" type="Label" parent="Columns/Tips/Col"]
-layout_mode = 2
-text = "PRO TIPS"
-theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 38
-theme_override_colors/font_color = Color(1, 0.8, 0.15, 1)
-vertical_alignment = 1
-
-[node name="Sub" type="Label" parent="Columns/Tips/Col"]
-layout_mode = 2
-text = "Small tips. Big advantages!"
-theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 20
-vertical_alignment = 1
-
-[node name="TipList" type="VBoxContainer" parent="Columns/Tips/Col"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 8
-unique_name_in_owner = true
-
-[node name="Banner" type="PanelContainer" parent="."]
+[node name="Controls" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 36.0
-offset_top = -124.0
-offset_right = -36.0
-offset_bottom = -20.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -332.0
+offset_top = -406.0
+offset_right = 308.0
+offset_bottom = 390.0
+mouse_filter = 2
+
+[node name="Col" type="VBoxContainer" parent="Controls"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Head" type="HBoxContainer" parent="Controls/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Controls/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(50, 50)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("15")
+
+[node name="T" type="Label" parent="Controls/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcHead"
+theme_override_font_sizes/font_size = 42
+text = "CONTROLS"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Platforms" type="HBoxContainer" parent="Controls/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="MobileTab" type="Button" parent="Controls/Col/Platforms"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+size_flags_horizontal = 3
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "MOBILE"
+script = ExtResource("4")
+icon = ExtResource("16")
+expand_icon = true
+theme_override_constants/icon_max_width = 32
+
+[node name="DesktopTab" type="Button" parent="Controls/Col/Platforms"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+size_flags_horizontal = 3
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "DESKTOP"
+script = ExtResource("4")
+icon = ExtResource("17")
+expand_icon = true
+theme_override_constants/icon_max_width = 32
+
+[node name="PadTab" type="Button" parent="Controls/Col/Platforms"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+size_flags_horizontal = 3
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "GAMEPAD"
+script = ExtResource("4")
+icon = ExtResource("15")
+expand_icon = true
+theme_override_constants/icon_max_width = 32
+
+[node name="MobileSection" type="PanelContainer" parent="Controls/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"Row"
+unique_name_in_owner = true
+
+[node name="Col" type="VBoxContainer" parent="Controls/Col/MobileSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Head" type="HBoxContainer" parent="Controls/Col/MobileSection/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Controls/Col/MobileSection/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("16")
+
+[node name="T" type="Label" parent="Controls/Col/MobileSection/Col/Head"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "MOBILE"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="D" type="Label" parent="Controls/Col/MobileSection/Col/Head"]
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 24
+text = "Touch & play"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Keys" type="HBoxContainer" parent="Controls/Col/MobileSection/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="DesktopSection" type="PanelContainer" parent="Controls/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"Row"
+unique_name_in_owner = true
+
+[node name="Col" type="VBoxContainer" parent="Controls/Col/DesktopSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Head" type="HBoxContainer" parent="Controls/Col/DesktopSection/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Controls/Col/DesktopSection/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("17")
+
+[node name="T" type="Label" parent="Controls/Col/DesktopSection/Col/Head"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "DESKTOP"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="D" type="Label" parent="Controls/Col/DesktopSection/Col/Head"]
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 24
+text = "Keyboard"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Keys" type="HBoxContainer" parent="Controls/Col/DesktopSection/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="PadSection" type="PanelContainer" parent="Controls/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"Row"
+unique_name_in_owner = true
+
+[node name="Col" type="VBoxContainer" parent="Controls/Col/PadSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Head" type="HBoxContainer" parent="Controls/Col/PadSection/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Controls/Col/PadSection/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("15")
+
+[node name="T" type="Label" parent="Controls/Col/PadSection/Col/Head"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "GAMEPAD"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="D" type="Label" parent="Controls/Col/PadSection/Col/Head"]
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 24
+text = "Full control"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Keys" type="HBoxContainer" parent="Controls/Col/PadSection/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Tips" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 324.0
+offset_top = -406.0
+offset_right = 924.0
+offset_bottom = 390.0
+mouse_filter = 2
+
+[node name="Col" type="VBoxContainer" parent="Tips"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Head" type="HBoxContainer" parent="Tips/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Tips/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(50, 50)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("18")
+
+[node name="T" type="Label" parent="Tips/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcHead"
+theme_override_font_sizes/font_size = 42
+text = "PRO TIPS"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Sub" type="Label" parent="Tips/Col"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 22
+text = "Small tips. Big advantages!"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="TipList" type="VBoxContainer" parent="Tips/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Banner" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -660.0
+offset_top = 406.0
+offset_right = 660.0
+offset_bottom = 472.0
+mouse_filter = 2
+theme_type_variation = &"ArcLeader"
 
 [node name="Row" type="HBoxContainer" parent="Banner"]
-layout_mode = 2
-theme_override_constants/separation = 36
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 30
 alignment = 1
 
 [node name="FlagL" type="TextureRect" parent="Banner/Row"]
 layout_mode = 2
-custom_minimum_size = Vector2(64, 64)
-texture = ExtResource("4")
+custom_minimum_size = Vector2(110, 40)
+size_flags_vertical = 4
+texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
-size_flags_vertical = 4
 mouse_filter = 2
+texture = ExtResource("6")
 
 [node name="Text" type="Label" parent="Banner/Row"]
 layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 42
 text = "RACE SMART.   DRIVE FAST.   EARN MORE."
-theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 56
-theme_override_colors/font_color = Color(1, 0.8, 0.15, 1)
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="FlagR" type="TextureRect" parent="Banner/Row"]
 layout_mode = 2
-custom_minimum_size = Vector2(64, 64)
-texture = ExtResource("4")
+custom_minimum_size = Vector2(110, 40)
+size_flags_vertical = 4
+flip_h = true
+texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
-flip_h = true
-size_flags_vertical = 4
 mouse_filter = 2
+texture = ExtResource("6")

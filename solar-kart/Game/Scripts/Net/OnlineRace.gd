@@ -196,21 +196,23 @@ func _show_lost_panel() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.55)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.theme = load("res://Game/UI/Arcade/ArcadeMenu.tres")
 	_layer.add_child(dim)
 	_lost_panel = dim
 	var card := UIKit.panel()
-	card.custom_minimum_size = Vector2(760, 0)
+	card.custom_minimum_size = Vector2(1000, 0)
 	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	card.grow_vertical = Control.GROW_DIRECTION_BOTH
 	dim.add_child(card)
 	var col := UIKit.vbox(16)
 	card.add_child(col)
-	col.add_child(UIKit.label("CONNECTION LOST", 48, &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
-	var b := UIKit.body("We lost the connection to the match server, so this race can't be counted. "
-		+ "The other players' race goes on without you.", 24)
-	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(b)
+	col.add_child(UIKit.label("CONNECTION LOST", 54, &"ArcDialogTitle", HORIZONTAL_ALIGNMENT_CENTER))
+	for text in ["We lost the connection to the match server, so this race can't be counted.",
+			"The other players' race goes on without you."]:
+		var b := UIKit.line(text, 26, &"ArcSub")
+		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(b)
 	var back := UIKit.button("BACK TO ONLINE MENU", &"GoldButton", "ico_back", 30)
 	back.custom_minimum_size = Vector2(0, 84)
 	back.pressed.connect(_back_to_menu)

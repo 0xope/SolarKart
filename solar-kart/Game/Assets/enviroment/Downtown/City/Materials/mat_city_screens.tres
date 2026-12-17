@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Downtown/Screens.gdshader" id="1_8ob3x"]
+[ext_resource type="Texture2D" path="res://Game/Assets/enviroment/Downtown/City/Textures/screens.png" id="2_vyy4u"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_8ob3x")
+shader_parameter/sheet = ExtResource("2_vyy4u")
+shader_parameter/hold = 6.0

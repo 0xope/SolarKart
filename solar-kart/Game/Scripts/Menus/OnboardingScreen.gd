@@ -4,11 +4,11 @@ extends Control
 ## First visit (web): 1) pick a racer name (required), 2) connect a wallet
 ## (optional - skip = free races only), 3) summary. Shown once by MenuFlow,
 ## over the title screen. Saved in PlayerData.onboarded.
-## Uses the game's own theme (SolarKartTheme / NeonUI) like every other menu window.
+## Uses the game's own theme (ArcadeMenu.tres) like every other menu window.
 
 signal finished
 
-const CARD_W := 900.0
+const CARD_W := 1060.0
 
 var _step := 1
 var _title: Label
@@ -38,7 +38,7 @@ func _ready() -> void:
 	var col := UIKit.vbox(18)
 	# header: title + cyan accent + step bar (same as the game's modal windows)
 	var head := UIKit.vbox(8, BoxContainer.ALIGNMENT_CENTER)
-	_title = UIKit.label("", 46, &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	_title = UIKit.label("", 50, &"ArcDialogTitle", HORIZONTAL_ALIGNMENT_CENTER)
 	head.add_child(_title)
 	var accent := ColorRect.new()
 	accent.color = NeonUI.CYAN
@@ -91,7 +91,7 @@ func _buttons(defs: Array) -> HBoxContainer:
 # ---- step 1: name (required)
 func _build_name() -> void:
 	_title.text = "WELCOME, RACER"
-	var intro := UIKit.body("Pick your racer name. Rivals see it on the grid and on the leaderboard.", 26)
+	var intro := UIKit.line("Pick your racer name. Rivals see it on the grid and on the leaderboard.", 26)
 	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_content.add_child(intro)
 	_content.add_child(UIKit.spacer(0, 6))
@@ -108,9 +108,7 @@ func _build_name() -> void:
 	_name_edit.text_submitted.connect(func(_t): _submit_name())
 	_content.add_child(_name_edit)
 	var meta := UIKit.hbox(8)
-	_name_hint = UIKit.colored("", 22, UIKit.DIM)
-	_name_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_name_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_name_hint = UIKit.line("", 22)
 	meta.add_child(_name_hint)
 	_name_count = UIKit.colored("", 22, UIKit.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
 	meta.add_child(_name_count)
@@ -149,7 +147,7 @@ func _submit_name() -> void:
 # ---- step 2: wallet (optional)
 func _build_wallet() -> void:
 	_title.text = "CONNECT WALLET"
-	var intro := UIKit.body("Optional. Skip it and race for free. Competitive races and SGA prizes need a wallet.", 24)
+	var intro := UIKit.line("Optional. Skip it and race for free. Competitive races and SGA prizes need a wallet.", 24)
 	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_content.add_child(intro)
 	_content.add_child(WalletPicker.new())

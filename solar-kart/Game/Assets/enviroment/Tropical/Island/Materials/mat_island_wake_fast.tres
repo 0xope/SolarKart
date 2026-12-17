@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Shaders/Tropical/Wake.gdshader" id="1_l74ae"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_l74ae")
+shader_parameter/speed = 15.0

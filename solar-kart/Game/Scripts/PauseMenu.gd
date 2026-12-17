@@ -26,13 +26,11 @@ func _ready() -> void:
 
 var _pad: PadNav
 
-## Neon Circuit look: shared theme on the panel, Resume as the primary (cyan) button.
+## Arcade look: shared theme on the panel, Resume as the primary (cyan) button.
 func _apply_neon_style() -> void:
 	var panel := %Panel as Control
-	if panel.theme == null and ResourceLoader.exists("res://Game/UI/SolarKartTheme.tres"):
-		panel.theme = load("res://Game/UI/SolarKartTheme.tres")
-	if panel is PanelContainer:
-		(panel as PanelContainer).add_theme_stylebox_override("panel", NeonUI.style(NeonUI.CYAN, Color(0.02, 0.03, 0.07, 0.94), 2, 0.0, 0.25, 16))
+	if panel.theme == null and ResourceLoader.exists("res://Game/UI/Arcade/ArcadeMenu.tres"):
+		panel.theme = load("res://Game/UI/Arcade/ArcadeMenu.tres")
 	(%ResumeButton as Button).theme_type_variation = &"GoldButton"
 
 ## Free Race (Race / Elimination): tell the player that quitting while behind counts.
@@ -41,7 +39,7 @@ func _add_quit_note() -> void:
 		var on := Label.new()
 		on.text = "ONLINE MATCH: THE RACE KEEPS GOING. LEAVING = NO PRIZE"
 		on.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		on.add_theme_font_size_override("font_size", 18)
+		on.add_theme_font_size_override("font_size", 24)
 		on.add_theme_color_override("font_color", NeonUI.ORANGE)
 		%Panel.get_node("VBox").add_child(on)
 		return
@@ -53,7 +51,7 @@ func _add_quit_note() -> void:
 	var note := Label.new()
 	note.text = "QUITTING WHILE BEHIND COUNTS AS A LOSS"
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note.add_theme_font_size_override("font_size", 18)
+	note.add_theme_font_size_override("font_size", 24)
 	note.add_theme_color_override("font_color", NeonUI.ORANGE)
 	%Panel.get_node("VBox").add_child(note)
 

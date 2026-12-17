@@ -11,12 +11,12 @@ const KEYS := {
 }
 
 const TIPS := [
-	["ico_bolt", "USE NITRO WISELY", "Save it for straights or to blast past on a corner exit."],
-	["ico_drift", "MASTER DRIFTING", "Blue, orange, purple sparks - each tier gives a longer mini-turbo."],
-	["ico_sga", "GRAB PICKUPS", "Grab pickups and nitro cells. In online matches every pickup is worth SGA."],
-	["ico_flag", "STAY ON TRACK", "Checkpoints make sure every lap counts. No shortcuts!"],
+	["ico_bolt", "USE NITRO WISELY", "Save it for straights and corner exits."],
+	["ico_drift", "MASTER DRIFTING", "Blue, orange, purple sparks: longer turbo."],
+	["ico_sga", "GRAB PICKUPS", "In online matches every pickup is worth SGA."],
+	["ico_flag", "STAY ON TRACK", "Checkpoints count every lap. No shortcuts!"],
 	["ico_cone", "AVOID OBSTACLES", "Cones, crates and barriers kill your speed."],
-	["ico_flag", "RACE ONLINE", "Test season: online matches have no entry fee and no prizes yet."],
+	["ico_flag", "RACE ONLINE", "Online matches: no entry fee, no prizes yet."],
 ]
 
 var _platform := "desktop"
@@ -61,7 +61,7 @@ func _select(p: String) -> void:
 		var tab := map[key][0] as Button
 		tab.theme_type_variation = &"GoldButton" if on else &"TabButton"
 		tab.add_theme_font_size_override("font_size", 24)
-		(map[key][1] as PanelContainer).theme_type_variation = &"RowGold" if on else &"Row"
+		(map[key][1] as PanelContainer).theme_type_variation = &"RowOn" if on else &"Row"
 	UIKit.punch(map[p][1], 1.03)
 
 func _fill_keys(section: Control, keys: Array) -> void:
@@ -71,14 +71,14 @@ func _fill_keys(section: Control, keys: Array) -> void:
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cap := UIKit.panel(&"KeyCap")
 		cap.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		cap.custom_minimum_size = Vector2(64, 58)
+		cap.custom_minimum_size = Vector2(62, 56)
 		var key_text: String = k[0]
 		if key_text.begins_with("ico_"):
 			cap.add_child(UIKit.icon(key_text, 36))
 		else:
 			cap.add_child(UIKit.label(key_text, 24 if key_text.length() <= 3 else 18, &"", HORIZONTAL_ALIGNMENT_CENTER))
 		cell.add_child(cap)
-		cell.add_child(UIKit.label(k[1], 16, &"BodyLabel", HORIZONTAL_ALIGNMENT_CENTER))
+		cell.add_child(UIKit.label(k[1], 18, &"BodyLabel", HORIZONTAL_ALIGNMENT_CENTER))
 		row.add_child(cell)
 
 func _tip(ic: String, title: String, text: String) -> Control:
@@ -86,11 +86,11 @@ func _tip(ic: String, title: String, text: String) -> Control:
 	r.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var badge := UIKit.panel(&"Pill")
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	badge.add_child(UIKit.icon(ic, 44))
+	badge.add_child(UIKit.icon(ic, 50))
 	r.add_child(badge)
 	var col := UIKit.vbox(0, BoxContainer.ALIGNMENT_CENTER)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_child(UIKit.label(title, 22, &"GoldLabel"))
-	col.add_child(UIKit.body(text, 17))
+	col.add_child(UIKit.label(title, 30, &"GoldLabel"))
+	col.add_child(UIKit.line(text, 22))
 	r.add_child(col)
 	return r

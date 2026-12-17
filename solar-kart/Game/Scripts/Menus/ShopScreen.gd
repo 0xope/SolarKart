@@ -86,7 +86,7 @@ func _refresh() -> void:
 	refresh_header()
 	for b in %Categories.get_children():
 		(b as Button).theme_type_variation = &"GoldButton" if String(b.name) == _cat else &"TabButton"
-		(b as Button).add_theme_font_size_override("font_size", 24)
+		(b as Button).add_theme_font_size_override("font_size", 28)
 	var items := PlayerData.items_in(_cat)
 	_page = clampi(_page, 0, _page_count() - 1)
 	UIKit.clear(%Grid)
@@ -101,29 +101,27 @@ func _refresh() -> void:
 	for p in pages:
 		var d := ColorRect.new()
 		d.custom_minimum_size = Vector2(22, 22)
-		d.color = UIKit.CYAN if p == _page else NeonUI.LINE
+		d.color = UIKit.CYAN if p == _page else Color("2a68ac")
 		%Dots.add_child(d)
 
 func _card(it: Dictionary) -> PanelContainer:
 	var id: String = it["id"]
 	var owned := PlayerData.is_owned(id)
-	var p := UIKit.panel(&"RowGold" if owned else &"")
+	var p := UIKit.panel(&"Card")
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var col := UIKit.vbox(6)
 	var top := UIKit.hbox(10)
-	var nm := UIKit.label(it["name"], 30)
-	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nm.clip_text = true
+	var nm := UIKit.line(it["name"], 32, &"ArcInfo")
 	top.add_child(nm)
 	if it["cat"] == "horns":
-		var play := UIKit.button("", &"", "ico_speaker", 22)
+		var play := UIKit.button("", &"ArcStep", "ico_speaker", 22)
 		play.custom_minimum_size = Vector2(56, 52)
 		play.tooltip_text = "Listen"
 		play.pressed.connect(play_horn.bind(id))
 		top.add_child(play)
 	elif _has_3d_preview(it):
-		var look := UIKit.button("", &"", "ico_eye", 22)
+		var look := UIKit.button("", &"ArcStep", "ico_eye", 22)
 		look.custom_minimum_size = Vector2(56, 52)
 		look.tooltip_text = "Preview in 3D"
 		look.pressed.connect(_preview.bind(it))
@@ -134,7 +132,7 @@ func _card(it: Dictionary) -> PanelContainer:
 	art_btn.flat = true
 	art_btn.focus_mode = Control.FOCUS_NONE
 	art_btn.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	art_btn.custom_minimum_size = Vector2(0, 120)
+	art_btn.custom_minimum_size = Vector2(0, 84)
 	var a := UIKit.art(it["art"], Vector2(0, 0))
 	a.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	art_btn.add_child(a)
@@ -149,7 +147,7 @@ func _card(it: Dictionary) -> PanelContainer:
 	elif it["cat"] == "karts":
 		col.add_child(UIKit.colored("NEW 3D KART  •  SAME STATS ONLINE", 18, UIKit.CYAN, HORIZONTAL_ALIGNMENT_CENTER))
 	var bottom := UIKit.hbox(12)
-	var price := UIKit.value_pill("ico_sga", "FREE" if int(it["price"]) == 0 else UIKit.fmt(PlayerData.price_of(id)) + " SGA", 30)
+	var price := UIKit.value_pill("ico_sga", "FREE" if int(it["price"]) == 0 else UIKit.fmt(PlayerData.price_of(id)) + " SGA", 26)
 	price.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(price)
 	var b: Button
@@ -160,7 +158,7 @@ func _card(it: Dictionary) -> PanelContainer:
 	else:
 		b = UIKit.button("BUY  >>", &"GoldButton", "", 32)
 		b.pressed.connect(_open_confirm.bind(it))
-	b.custom_minimum_size = Vector2(200, 70)
+	b.custom_minimum_size = Vector2(210, 60)
 	bottom.add_child(b)
 	col.add_child(bottom)
 	p.add_child(col)
@@ -190,11 +188,11 @@ func _open_confirm(it: Dictionary) -> void:
 	row.add_child(art_panel)
 	var info := UIKit.vbox(8, BoxContainer.ALIGNMENT_CENTER)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_child(UIKit.label(it["name"], 44, &"TitleLabel"))
+	info.add_child(UIKit.label(it["name"], 48, &"ArcTrackName"))
 	var rp := UIKit.rarity_pill(it["rarity"], 20)
 	rp.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	info.add_child(rp)
-	info.add_child(UIKit.body(it["desc"], 22))
+	info.add_child(UIKit.line(it["desc"], 22))
 	if it.has("items"):
 		for sub in it["items"]:
 			var r := UIKit.hbox(8)

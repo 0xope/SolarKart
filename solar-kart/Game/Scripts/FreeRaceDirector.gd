@@ -11,6 +11,7 @@ extends Node
 ##   - CHALLENGES (tracked live: crashes, drift time, nitro use, coins)
 ## Results go to FreeRaceData only - never to coins / XP / stats / leaderboard.
 
+const HUD_SKIN := preload("res://Game/UI/RaceHud/RaceHudSkin.gd")
 const SAMPLE_DT := 0.05          # ghost: 20 samples per second
 
 var mode := "race"
@@ -43,6 +44,10 @@ var _rush_left := 0.0
 # ui
 var _strip: Label
 var _strip_panel: PanelContainer
+var _flags: Array = []
+var _strip_mode: Label            # white: race mode
+var _strip_tail: Label            # medal to chase / ghost
+var _strip_sig := ""
 var _danger := false
 # live gap to the ghost
 var _gap_label: Label
@@ -284,6 +289,8 @@ func on_finish(place: int, total: int, race_time: float, coins: int, forced: boo
 	if _ghost != null:
 		_ghost.visible = false
 	_strip_panel.visible = false
+	for f in _flags:
+		(f as CanvasItem).visible = false
 	return res
 
 # ------------------------------------------------------------------ ghost
@@ -342,27 +349,26 @@ func _build_strip() -> void:
 	layer.layer = 2
 	add_child(layer)
 	_strip_panel = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.05, 0.16, 0.85)
-	sb.border_color = Color(0.35, 0.85, 1.0)
-	sb.set_border_width_all(3)
-	sb.set_content_margin_all(10)
-	sb.content_margin_left = 22
-	sb.content_margin_right = 22
-	_strip_panel.add_theme_stylebox_override("panel", sb)
+	_strip_panel.add_theme_stylebox_override("panel", HUD_SKIN.box("hud_panel", 30, Vector4(34, 11, 34, 11)))
+	_strip_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_strip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_strip_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_strip_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_strip_panel.position.y = 112
+	_strip_panel.position.y = 36
+	for i in 2:                               # checkered flags behind both ends
+		var flag := HUD_SKIN.picture("hud_flag", Vector2.ZERO, Vector2(84, 72))
+		flag.flip_h = i == 0
+		layer.add_child(flag)
+		_flags.append(flag)
 	layer.add_child(_strip_panel)
-	_strip = Label.new()
-	var ls := LabelSettings.new()
-	ls.font_size = 26
-	ls.outline_size = 6
-	ls.outline_color = Color(0.01, 0.02, 0.08)
-	_strip.label_settings = ls
-	_strip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_strip_panel.add_child(_strip)
+	get_viewport().size_changed.connect(_place_strip)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 30)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_strip_panel.add_child(row)
+	_strip_mode = _strip_label(row)
+	_strip = _strip_label(row)
+	_strip_tail = _strip_label(row)
 	# live gap to the ghost: big "+0.42" under the strip (red = behind, green = ahead)
 	_gap_label = Label.new()
 	var gs := LabelSettings.new()
@@ -376,19 +382,31 @@ func _build_strip() -> void:
 	_gap_label.visible = false
 	layer.add_child(_gap_label)
 
+func _strip_label(row: Control) -> Label:
+	var l := Label.new()
+	l.label_settings = NeonUI.label_settings(27, Color.WHITE, 6)
+	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(l)
+	return l
+
 func _update_strip() -> void:
 	if _strip_panel == null:
 		return
 	var st := int(_rm.get("state"))
 	_strip_panel.visible = st != 3
+	for f in _flags:
+		(f as CanvasItem).visible = _strip_panel.visible
 	if not _strip_panel.visible:
 		return
-	var txt := FreeRaceData.mode_name(mode)
-	var col := Color(0.6, 0.9, 1.0)
+	var txt := ""
+	var tail := ""
+	var col := NeonUI.CYAN
+	var tail_col := Color.WHITE
 	match mode:
 		"coin_rush":
 			var left := _rush_left if st != 0 else FreeRaceData.COIN_RUSH_TIME
-			txt += "    %d:%02d    %d COINS" % [int(left / 60.0), int(fmod(left, 60.0)), int(_rm.get("coins"))]
+			txt = "%d:%02d    %d COINS" % [int(left / 60.0), int(fmod(left, 60.0)), int(_rm.get("coins"))]
 			if left <= 10.0 and st != 0:
 				col = Color(1.0, 0.45, 0.35)
 		"elimination":
@@ -396,25 +414,41 @@ func _update_strip() -> void:
 			for r in _rm.call("racer_info"):
 				if int(r.get("elim", 0)) == 0:
 					alive += 1
-			txt += "    %d LEFT" % alive
+			txt = "%d LEFT" % alive
 			if _danger and st == 1:
-				txt += "    LAST PLACE - DANGER!"
+				tail = "LAST PLACE - DANGER!"
+				tail_col = Color(1.0, 0.45, 0.35)
 				col = Color(1.0, 0.45, 0.35)
 		_:
 			var best := float(FreeRaceData.best_lap.get(track, 0.0))
-			txt += "    BEST LAP " + FreeRaceData.fmt(best)
+			txt = "BEST LAP " + FreeRaceData.fmt(best)
 			var target := _next_medal_target(best)
 			if target >= 0:
-				txt += "    %s %s" % [FreeRaceData.MEDALS[target][0], FreeRaceData.fmt(FreeRaceData.medal_time(track, target))]
-				col = FreeRaceData.MEDALS[target][2]
+				tail = "%s %s" % [FreeRaceData.MEDALS[target][0], FreeRaceData.fmt(FreeRaceData.medal_time(track, target))]
+				tail_col = FreeRaceData.MEDALS[target][2]
 			if not _ghost_data.is_empty():
-				txt += "    GHOST"
+				tail += ("    " if tail != "" else "") + "GHOST"
 			elif not GameSettings.ghost and mode != "coin_rush":
-				txt += "    GHOST OFF"
+				tail += ("    " if tail != "" else "") + "GHOST OFF"
+	# only touch the labels when something changed: text layout is not free
+	var sig := txt + "|" + tail + "|" + str(col) + str(tail_col)
+	if sig == _strip_sig:
+		return
+	_strip_sig = sig
+	_strip_mode.text = FreeRaceData.mode_name(mode)
 	_strip.text = txt
 	_strip.label_settings.font_color = col
+	_strip_tail.text = tail
+	_strip_tail.visible = tail != ""
+	_strip_tail.label_settings.font_color = tail_col
+	_place_strip.call_deferred()
+
+func _place_strip() -> void:
 	_strip_panel.reset_size()
 	_strip_panel.position.x = (get_viewport().get_visible_rect().size.x - _strip_panel.size.x) * 0.5
+	if _flags.size() == 2:
+		_flags[0].position = _strip_panel.position + Vector2(-64, -6)
+		_flags[1].position = _strip_panel.position + Vector2(_strip_panel.size.x - 20, -6)
 
 ## The next medal to chase (-1 when DEV is already done).
 func _next_medal_target(best: float) -> int:
