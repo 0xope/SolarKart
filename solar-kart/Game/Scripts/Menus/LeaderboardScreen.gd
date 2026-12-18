@@ -94,10 +94,16 @@ func _on_board(data: Dictionary) -> void:
 	if me.is_empty():
 		%MyPos.text = "-"
 		%MyPoints.text = ""
-		if not PlayerData.wallet_connected and WebBridge.is_web():
-			%MyName.text = "CONNECT A WALLET + PLAY ONLINE TO GET RANKED"
+		if PlayerData.rank_problem != "":
+			%MyName.text = PlayerData.rank_problem          # last online match was not ranked: say why
+		elif PlayerData.last_rank_pts >= 0:
+			%MyName.text = "LAST RACE RANKED: SAVING, CHECK BACK SOON"  # server sent it a moment ago
+		elif not WebBridge.is_web():
+			%MyName.text = "SAMPLE BOARD: THE WEB GAME HAS THE REAL ONE"
+		elif PlayerData.wallet_connected:
+			%MyName.text = "FINISH AN ONLINE MATCH TO GET RANKED"
 		else:
-			%MyName.text = "PLAY AN ONLINE MATCH TO GET RANKED"
+			%MyName.text = "CONNECT A WALLET + PLAY ONLINE TO GET RANKED"
 	else:
 		var my_rank := PlayerData.rank_for_points(int(me.get("points", 0)), weekly)
 		%MyPos.text = str(me.get("position", "-"))

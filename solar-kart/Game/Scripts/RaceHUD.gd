@@ -42,12 +42,16 @@ func _ready() -> void:
 		finish_panel.visible = false
 	if countdown_label:
 		countdown_label.visible = false
+	# Full-screen overlays stay hidden while see-through: a hidden rect costs nothing,
+	# a see-through one still makes the graphics card touch every pixel.
 	if respawn_flash:
 		respawn_flash.modulate.a = 0.0
+		respawn_flash.visible = false
 	if oob_panel:
 		oob_panel.visible = false
 	if oob_vignette:
 		oob_vignette.modulate.a = 0.0
+		oob_vignette.visible = false
 
 	if restart_button:
 		restart_button.pressed.connect(_on_restart_pressed)
@@ -205,21 +209,26 @@ func _on_out_of_bounds_tick(remaining: float, is_active: bool) -> void:
 		else:
 			oob_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.15))
 		if oob_vignette:
+			oob_vignette.visible = true
 			oob_vignette.modulate.a = 0.45 + 0.25 * sin(Time.get_ticks_msec() * 0.015)
 	else:
 		oob_panel.visible = false
 		if oob_vignette:
 			oob_vignette.modulate.a = 0.0
+			oob_vignette.visible = false
 
 func _on_respawn_triggered() -> void:
 	if oob_panel:
 		oob_panel.visible = false
 	if oob_vignette:
 		oob_vignette.modulate.a = 0.0
+		oob_vignette.visible = false
 	if respawn_flash:
+		respawn_flash.visible = true
 		respawn_flash.modulate.a = 0.92
 		var tween := create_tween()
 		tween.tween_property(respawn_flash, "modulate:a", 0.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_callback(respawn_flash.hide)
 
 func _on_race_finished(final_time: float) -> void:
 	if finish_panel:

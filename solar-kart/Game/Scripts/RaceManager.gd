@@ -699,12 +699,18 @@ func set_server_result(order: Array, my_id: int) -> void:
 	_my_net_id = my_id
 	server_state = "official"
 	PlayerData.last_rank_pts = -1
+	PlayerData.rank_problem = ""
 	for row in order:
 		if row is Dictionary and int(row.get("id", -1)) == my_id:
 			player_place = int(row.get("place", player_place))
 			server_review = bool(row.get("review", false))
 			if bool(row.get("ranked", false)):
 				PlayerData.last_rank_pts = int(row.get("pts", 0))
+				var net := NetClient.shared(get_tree())
+				if net != null and not net.board_on:
+					PlayerData.rank_problem = "RANKED, BUT THE SERVER IS NOT SAVING RESULTS"
+			else:
+				PlayerData.rank_problem = not_ranked_reason()
 	total_racers = maxi(order.size(), 1)
 	placement_changed.emit(player_place, total_racers)
 
@@ -713,6 +719,29 @@ func on_connection_lost() -> void:
 	if server_state != "official":
 		server_state = "lost"
 
+## Why the server did not rank us, in a few words (the server tells us when we join).
+## "Connect a wallet" only when there really is no wallet: online needs one anyway.
+static func not_ranked_reason() -> String:
+	var net := NetClient.shared(Engine.get_main_loop() as SceneTree)
+	if net.room_code != "":
+		return "PRIVATE ROOM, NOT RANKED"
+	match net.auth:
+		"server_off":
+			return "NOT RANKED: RANKING IS OFF ON THE SERVER"
+		"bad":
+			return "NOT RANKED: SERVER COULD NOT CHECK YOUR WALLET"
+		"expired":
+			return "NOT RANKED: SIGN IN WITH YOUR WALLET AGAIN"
+		"no_token":
+			if not OS.has_feature("web"):
+				return "NOT RANKED: ONLY THE WEB GAME IS RANKED"
+			if PlayerData.wallet_connected:
+				return "NOT RANKED: RECONNECT YOUR WALLET"
+			return "CONNECT A WALLET TO BE RANKED"
+	if PlayerData.wallet_connected:
+		return "NOT RANKED: WALLET NOT CHECKED BY THE SERVER"
+	return "CONNECT A WALLET TO BE RANKED"
+
 ## Text for the finish screen while online.
 func online_status_text() -> String:
 	if server_state == "lost":
@@ -720,9 +749,9 @@ func online_status_text() -> String:
 	if server_state == "official":
 		if server_review:
 			return "OFFICIAL RESULT  -  YOUR RACE IS UNDER REVIEW"
-		if PlayerData.last_rank_pts >= 0:
+		if PlayerData.last_rank_pts >= 0 and PlayerData.rank_problem == "":
 			return "OFFICIAL RESULT  -  +%d LEADERBOARD PTS" % PlayerData.last_rank_pts
-		return "OFFICIAL RESULT  -  CONNECT A WALLET TO BE RANKED"
+		return "OFFICIAL RESULT  -  " + (PlayerData.rank_problem if PlayerData.rank_problem != "" else not_ranked_reason())
 	var left := float(server_eta_ms - Time.get_ticks_msec()) / 1000.0
 	if server_eta_ms > 0 and left > 0.0:
 		return "VERIFYING...  OFFICIAL RESULT IN %d s" % ceili(left)

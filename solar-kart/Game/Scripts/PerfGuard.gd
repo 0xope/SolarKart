@@ -67,6 +67,12 @@ func _update_overlay(delta: float) -> void:
 	var phys_ms := Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
 	var rcpu_ms := RenderingServer.viewport_get_measured_render_time_cpu(rid)
 	var gpu_ms := RenderingServer.viewport_get_measured_render_time_gpu(rid)
+	# With the pixel filter on, the world is drawn in PixelView's small picture: add it.
+	for v in get_tree().root.find_children("World", "SubViewport", true, false):
+		var vr: RID = (v as SubViewport).get_viewport_rid()
+		RenderingServer.viewport_set_measure_render_time(vr, true)
+		rcpu_ms += RenderingServer.viewport_get_measured_render_time_cpu(vr)
+		gpu_ms += RenderingServer.viewport_get_measured_render_time_gpu(vr)
 	var worst := maxf(maxf(cpu_ms + phys_ms, rcpu_ms), gpu_ms)
 	var verdict := "GPU (graphics card)" if worst == gpu_ms else ("RENDER CPU" if worst == rcpu_ms else "PROCESS (scripts + drawing)")
 	_overlay.text = "\n".join([
@@ -79,9 +85,9 @@ func _update_overlay(delta: float) -> void:
 			Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0)],
 		"NODES %d   PHYSICS STEPS/FRAME MAX %d" % [Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Engine.max_physics_steps_per_frame],
-		"QUALITY %s%s   3D SCALE %.2f   SCREEN %dx%d" % [["LOW", "MED", "HIGH"][GameSettings.level()],
+		"QUALITY %s%s   3D SCALE %.2f   PIXEL VIEW %s   SCREEN %dx%d" % [["LOW", "MED", "HIGH"][GameSettings.level()],
 			" (AUTO)" if GameSettings.quality == GameSettings.AUTO else "", get_tree().root.scaling_3d_scale,
-			get_tree().root.size.x, get_tree().root.size.y],
+			"ON" if get_tree().root.disable_3d else "OFF", get_tree().root.size.x, get_tree().root.size.y],
 		"%s  |  %s" % [RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name()],
 		gpu_info(),
 	])

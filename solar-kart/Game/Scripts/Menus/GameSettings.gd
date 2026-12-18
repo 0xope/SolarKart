@@ -5,6 +5,7 @@ extends RefCounted
 ## Static so the race scripts can read them without an autoload.
 
 const SAVE_PATH := "user://settings.cfg"
+const PixelView := preload("res://Game/Scripts/PixelView.gd")
 const QUALITY_SCALE := [0.6, 0.8, 1.0]   # LOW / MED / HIGH 3D render scale (no pixel filter)
 const AUTO := 3                           # quality = AUTO: PerfGuard picks LOW / MED / HIGH from the FPS
 # The pixel filter shrinks the picture to a 640x360 grid, so drawing the 3D
@@ -137,19 +138,28 @@ static func apply_scene(root: Node) -> void:
 	_apply_quality(root)
 	apply_scale()
 
-## Quality AUTO in the browser, already down to LOW because the game is slow:
-## skip the full-screen pixel-art pass (it reads the whole screen 5x per pixel,
-## measured at about a quarter of the frame on weak GPUs). The low-res 3D stays.
-static func _drop_pixel_post() -> bool:
-	return OS.has_feature("web") and quality == AUTO and level() == 0
+static func _set_pixel_view(rect: CanvasItem, on: bool) -> void:
+	var host := rect.get_parent()
+	var view := host.get_node_or_null("PixelView")
+	if on and view == null:
+		view = PixelView.new()
+		view.name = "PixelView"
+		view.set("source", rect)
+		host.add_child(view)
+	elif not on and view != null:
+		host.remove_child(view)
+		view.queue_free()
 
 static func _apply_pixel(n: Node) -> void:
 	if n is CanvasItem:
 		var mat := (n as CanvasItem).material
 		if mat is ShaderMaterial and (mat as ShaderMaterial).shader != null \
 				and (mat as ShaderMaterial).shader.resource_path.ends_with("Pixelate.gdshader"):
-			(n as CanvasItem).visible = pixel_filter and not _drop_pixel_post()
-			_scene_pixelated = true
+			# The filter now runs on a small picture of the world (PixelView.gd), not on a
+			# copy of the whole screen, so it is cheap enough to keep on every level.
+			(n as CanvasItem).visible = false
+			_set_pixel_view(n as CanvasItem, pixel_filter)
+			_scene_pixelated = pixel_filter
 	for c in n.get_children():
 		_apply_pixel(c)
 

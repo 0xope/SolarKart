@@ -54,6 +54,8 @@ var _ping_acc := 0.0
 var my_ready := false
 var room_code := ""                # private room code ("" = public room). Kept after leaving, for rematch.
 var room_no := 0
+var board_on := true                # false: the server ranks us but is not set up to save results
+var auth := ""                     # wallet sign-in as the server saw it: ok / no_token / server_off / bad / expired ("" = old server)
 var online := 0                    # players on the whole server
 var _want_room := ""
 var _want_create := false
@@ -325,6 +327,8 @@ func _handle(msg: Dictionary) -> void:
 			tracks_ok = _ints(msg.get("tracks", []))
 			room_code = String(msg.get("room", ""))
 			room_no = int(msg.get("room_no", 0))
+			auth = String(msg.get("auth", ""))
+			board_on = bool(msg.get("board", true))
 			_want_room = room_code
 			track_votes = {}
 			lap_votes = {}

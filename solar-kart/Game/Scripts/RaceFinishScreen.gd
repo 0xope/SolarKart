@@ -1,10 +1,10 @@
 class_name RaceFinishScreen
 extends CanvasLayer
 
-## Finish cinematic + race results, styled after the Solar Kart UI references
-## (navy panels, glowing cyan borders, chamfered corners, slanted checkered
-## banners, gold 1st-place bar, crowns, trophy card, ticker footer, gold
-## chevron buttons). Rendered through its OWN clean pixel pass (a low-res
+## Finish cinematic + race results. The results screen itself is an editable scene:
+## Game/Scenes/UI/RaceResults.tscn (standings on the left, "your result" card on the
+## right, status bar + buttons at the bottom). Move or restyle its nodes freely; this
+## script only fills in the %Unique nodes. Rendered through its OWN clean pixel pass (a low-res
 ## SubViewport scaled up with nearest filtering): pixel-art look, but the text
 ## stays sharp because it skips the world filter's dithering/outline noise.
 ## pixel_scale: 1 = perfectly crisp, 2 = pixel-art (default), 3 = chunky.
@@ -18,7 +18,8 @@ extends CanvasLayer
 const ArcadeShape := preload("res://Game/UI/Arcade/ArcadeShape.gd")
 const ARC_THEME := preload("res://Game/UI/Arcade/ArcadeMenu.tres")
 const TEX_CHECKER := preload("res://Game/UI/Arcade/icons/checker.png")
-const TEX_TROPHY := preload("res://Game/UI/Arcade/icons/trophy_big.png")
+const RESULTS_SCENE := preload("res://Game/Scenes/UI/RaceResults.tscn")
+const ICONS := "res://Game/UI/Arcade/icons/"
 const TEX_CROWNS := [preload("res://Game/UI/Arcade/icons/crown_gold.png"), preload("res://Game/UI/Arcade/icons/crown_silver.png"), preload("res://Game/UI/Arcade/icons/crown_bronze.png")]
 const NAVY := Color(0.035, 0.1, 0.25, 0.97)
 const NAVY_ROW := Color(0.04, 0.13, 0.28, 0.96)
@@ -33,30 +34,6 @@ const BOT_COLORS := NeonUI.RIVALS
 
 # ------------------------------------------------------------ drawn widgets
 
-static func draw_checker(ci: CanvasItem, origin: Vector2, cells_x: int, cells_y: int, cell: float, skew: float) -> void:
-	for y in cells_y:
-		for x in cells_x:
-			var col := Color.WHITE if (x + y) % 2 == 0 else INK
-			var o := origin + Vector2(x * cell - y * cell * skew, y * cell)
-			ci.draw_colored_polygon(PackedVector2Array([o, o + Vector2(cell, 0), o + Vector2(cell - cell * skew, cell), o + Vector2(-cell * skew, cell)]), col)
-
-## Pointed banner with checkered flags at both ends (same shape as the menu titles).
-class Banner extends Control:
-	var skew := 0.28
-	var border := NeonUI.CYAN
-	var flags := true
-
-	func _draw() -> void:
-		draw_style_box(RaceFinishScreen.arcade_box(NAVY, border, Color(border, 0.45), Vector2(size.y * 0.42, size.y * 0.5)), Rect2(Vector2.ZERO, size))
-		if flags:
-			var tex := TEX_CHECKER as Texture2D
-			var h := size.y * 0.36
-			var w := h * 2.6
-			draw_texture_rect(tex, Rect2(size.y * 0.62, (size.y - h) * 0.5, w, h), false)
-			draw_set_transform(Vector2(size.x - size.y * 0.62, 0), 0.0, Vector2(-1, 1))
-			draw_texture_rect(tex, Rect2(0, (size.y - h) * 0.5, w, h), false)
-			draw_set_transform(Vector2.ZERO)
-
 ## Cut-corner box with a neon edge, the shape every menu panel uses.
 static func arcade_box(bg: Color, border: Color, glow: Color, cut: Vector2, edge := 4.0) -> StyleBox:
 	var s: StyleBox = ArcadeShape.new()
@@ -70,50 +47,6 @@ static func arcade_box(bg: Color, border: Color, glow: Color, cut: Vector2, edge
 	for c in ["top_left", "top_right", "bottom_right", "bottom_left"]:
 		s.set(c, cut)
 	return s
-
-class Crown extends Control:
-	var col := Color(1.0, 0.8, 0.12)
-
-	func _draw() -> void:
-		var tex: Texture2D = TEX_CROWNS[0 if col == GOLD else (1 if col == SILVER else 2)]
-		var side := minf(size.x, size.y)
-		draw_texture_rect(tex, Rect2((size - Vector2(side, side)) * 0.5, Vector2(side, side)), false)
-
-class Avatar extends Control:
-	var col := Color.WHITE
-	var letter := "?"
-
-	func _draw() -> void:
-		var c := size * 0.5
-		var r := minf(size.x, size.y) * 0.5
-		draw_circle(c, r, NeonUI.CYAN)
-		draw_circle(c, r - 4.0, col.darkened(0.35))
-		draw_circle(c + Vector2(0, -r * 0.18), r * 0.42, col)
-		var font := ARC_THEME.get_font(&"font", &"ArcHead")
-		var fs := int(r * 0.9)
-		var tw := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string_outline(font, c + Vector2(-tw * 0.5, fs * 0.38), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0.02, 0.03, 0.1))
-		draw_string(font, c + Vector2(-tw * 0.5, fs * 0.38), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
-
-## Gold trophy between two checkered flags with a rotating sunburst.
-class Trophy extends Control:
-	var spin := 0.0
-
-	func _draw() -> void:
-		var c := size * 0.5
-		for i in 12:
-			var a := spin + TAU * float(i) / 12.0
-			var b := a + TAU / 24.0
-			draw_colored_polygon(PackedVector2Array([c, c + Vector2(cos(a), sin(a)) * size.x * 0.48, c + Vector2(cos(b), sin(b)) * size.x * 0.48]), Color(1.0, 0.85, 0.3, 0.16))
-		var flag := TEX_CHECKER as Texture2D
-		for side in [-1.0, 1.0]:
-			draw_set_transform(c + Vector2(float(side) * size.x * 0.3, 0), 0.0, Vector2(-float(side), 1))
-			draw_texture_rect(flag, Rect2(-64, -24, 128, 48), false)
-		draw_set_transform(Vector2.ZERO)
-		var cup := TEX_TROPHY as Texture2D
-		var h := size.y * 0.96
-		var w := h * cup.get_width() / float(cup.get_height())
-		draw_texture_rect(cup, Rect2(c - Vector2(w, h) * 0.5, Vector2(w, h)), false)
 
 ## Diagonal checkered band that sweeps across the screen.
 class Wipe extends Control:
@@ -143,19 +76,20 @@ var _wipe: Wipe
 var _finish_label: Label
 var _place_label: Label
 var _results: Control
-var _dim: ColorRect
-var _title: Banner
-var _sub: PanelContainer
+var _ui: Control                    # RaceResults.tscn
+var _title: Control
+var _sub: Control
 var _sub_label: Label
-var _table: PanelContainer
+var _table: Control
 var _rows: Array = []
-var _card: PanelContainer
-var _trophy: Trophy
-var _winner_name: Label
-var _winner_time: Label
-var _ticker: Banner
-var _ticker_label: Label
-var _ai_label: Label
+var _card: Control
+var _trophy: TextureRect
+var _status: Control
+var _status_label: Label
+var _info1: Label
+var _info2: Label
+var _stats: Array = []              # [{panel, icon, caption, value}]
+var _extra_stat := ""               # online: "+12 PTS" once the server is done
 var _confetti: CPUParticles2D
 var _orbit_cam: Camera3D
 var _orbit_angle := 0.0
@@ -254,25 +188,6 @@ func _color_for(e: Dictionary) -> Color:
 		return CYAN
 	return BOT_COLORS[int(e["id"]) % BOT_COLORS.size()]
 
-func _button(text: String, primary: bool, cb: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(0, 74)
-	b.add_theme_font_override("font", _font)
-	b.add_theme_font_size_override("font_size", 34)
-	var fg := INK if primary else Color.WHITE
-	b.add_theme_color_override("font_color", fg)
-	b.add_theme_color_override("font_hover_color", fg)
-	b.add_theme_color_override("font_pressed_color", fg)
-	var bg := CYAN if primary else NAVY
-	var edge := Color("8FF3FF") if primary else Color(0.13, 0.9, 1.0, 0.6)
-	b.add_theme_stylebox_override("normal", _panel_style(bg, edge, Color(edge.r, edge.g, edge.b, 0.45), 0.2, 4))
-	b.add_theme_stylebox_override("hover", _panel_style(bg.lightened(0.15), Color.WHITE, Color(1, 1, 1, 0.6), 0.2, 4))
-	b.add_theme_stylebox_override("pressed", _panel_style(bg.darkened(0.25), edge, Color(0, 0, 0, 0), 0.2, 4))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.pressed.connect(cb)
-	return b
-
 # ------------------------------------------------------------ build
 
 func _build() -> void:
@@ -303,131 +218,29 @@ func _build() -> void:
 	_results.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_results.visible = false
 	_root.add_child(_results)
-	_dim = ColorRect.new()
-	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_dim.color = Color(0.0, 0.02, 0.1, 0.35)
-	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	_results.add_child(_dim)
-
-	# Title banner: RACE (white) RESULTS (gold) between checkered flags.
-	_title = Banner.new()
-	_anchor(_title, 0.5, 0.0, -560, 26, 560, 136)
-	_results.add_child(_title)
-	var th := HBoxContainer.new()
-	th.alignment = BoxContainer.ALIGNMENT_CENTER
-	th.add_theme_constant_override("separation", 18)
-	th.set_anchors_preset(Control.PRESET_FULL_RECT)
-	th.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title.add_child(th)
-	th.add_child(_label("RACE", 76, Color.WHITE, 12))
-	th.add_child(_label("RESULTS", 76, GOLD, 12))
-
-	_sub = PanelContainer.new()
-	_sub.add_theme_stylebox_override("panel", _panel_style(NAVY, CYAN, CYAN_GLOW, 0.25, 4))
-	_anchor(_sub, 0.5, 0.0, -470, 150, 470, 214)
-	_results.add_child(_sub)
-	_sub_label = _label("", 34, Color.WHITE, 8)
-	_sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_sub_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_sub.add_child(_sub_label)
-
-	# Results table (left).
-	_table = PanelContainer.new()
-	var ts := _panel_style(NAVY, CYAN, CYAN_GLOW)
-	ts.content_margin_left = 32
-	ts.content_margin_right = 32
-	ts.content_margin_top = 20
-	_table.add_theme_stylebox_override("panel", ts)
-	_anchor(_table, 0.5, 0.0, -860, 240, 210, 860)
-	_results.add_child(_table)
-	var tv := VBoxContainer.new()
-	tv.add_theme_constant_override("separation", 10)
-	_table.add_child(tv)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 14)
-	tv.add_child(head)
-	for spec in [["#", 86], ["", 60], ["", 78], ["RACER", 0], ["TIME", 230], ["GAP", 150]]:
-		var h := _label(String(spec[0]), 28, CYAN, 6)
-		if int(spec[1]) > 0:
-			h.custom_minimum_size = Vector2(int(spec[1]), 0)
-		else:
-			h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		head.add_child(h)
-	for i in 6:
-		var row := PanelContainer.new()
-		row.visible = false
-		tv.add_child(row)
-		var hb := HBoxContainer.new()
-		hb.add_theme_constant_override("separation", 14)
-		row.add_child(hb)
-		var pos := _label("1", 44, Color.WHITE, 8)
-		pos.custom_minimum_size = Vector2(86, 0)
-		pos.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var crown := Crown.new()
-		crown.custom_minimum_size = Vector2(60, 44)
-		crown.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var avatar := Avatar.new()
-		avatar.custom_minimum_size = Vector2(66, 66)
-		avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var spacer := Control.new()
-		spacer.custom_minimum_size = Vector2(12, 0)
-		var nm := _label("", 38, Color.WHITE, 8)
-		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var tm := _label("", 36, Color.WHITE, 8)
-		tm.custom_minimum_size = Vector2(230, 0)
-		tm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var gap := _label("", 28, SILVER, 6)
-		gap.custom_minimum_size = Vector2(150, 0)
-		gap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		for c in [pos, crown, avatar, spacer, nm, tm, gap]:
-			hb.add_child(c)
-		_rows.append({"panel": row, "pos": pos, "crown": crown, "avatar": avatar, "name": nm, "time": tm, "gap": gap})
-
-	# Winner card (right) with trophy + buttons.
-	_card = PanelContainer.new()
-	_card.add_theme_stylebox_override("panel", _panel_style(NAVY, CYAN, CYAN_GLOW))
-	_anchor(_card, 0.5, 0.0, 250, 240, 860, 860)
-	_results.add_child(_card)
-	var cv := VBoxContainer.new()
-	cv.add_theme_constant_override("separation", 4)
-	_card.add_child(cv)
-	var ct := _label("WINNER", 44, Color.WHITE, 10)
-	ct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cv.add_child(ct)
-	_trophy = Trophy.new()
-	_trophy.custom_minimum_size = Vector2(0, 138)
-	cv.add_child(_trophy)
-	_winner_name = _label("", 48, GOLD, 10)
-	_winner_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cv.add_child(_winner_name)
-	_winner_time = _label("", 34, Color.WHITE, 8)
-	_winner_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cv.add_child(_winner_time)
-	# Free Race: adaptive AI level after this race (BotDirector). Ranked: "RANKED RACE".
-	_ai_label = _label("", 24, Color.WHITE, 6)
-	_ai_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cv.add_child(_ai_label)
-	var gap_c := Control.new()
-	gap_c.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cv.add_child(gap_c)
-	var again := _button("NEXT MATCH  >>" if GameSession.online else "RACE AGAIN  >>", true, _on_again)
-	again.name = "AgainButton"          # default pad focus
-	cv.add_child(again)
-	var menu := _button("MAIN MENU", false, _on_menu)
-	menu.name = "MenuButton"            # B on a pad jumps here
-	cv.add_child(menu)
-
-	# Footer ticker with run stats.
-	_ticker = Banner.new()
-	_ticker.skew = 0.4
-	_anchor(_ticker, 0.5, 1.0, -760, -196, 760, -116)
-	_results.add_child(_ticker)
-	_ticker_label = _label("", 32, GOLD, 8)
-	_ticker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_ticker_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_ticker_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_ticker.add_child(_ticker_label)
+	_ui = RESULTS_SCENE.instantiate()
+	_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_results.add_child(_ui)
+	_title = _ui.get_node("%TitleBanner")
+	_sub = _ui.get_node("%Headline")
+	_sub_label = _ui.get_node("%HeadlineText")
+	_table = _ui.get_node("%Standings")
+	_card = _ui.get_node("%YouCard")
+	_trophy = _ui.get_node("%Trophy")
+	_status = _ui.get_node("%StatusBar")
+	_status_label = _ui.get_node("%StatusText")
+	_info1 = _ui.get_node("%InfoLine1")
+	_info2 = _ui.get_node("%InfoLine2")
+	for row in _ui.get_node("%Rows").get_children():
+		var h := row.get_node("H")
+		_rows.append({"panel": row, "pos": h.get_node("Pos"), "crown": h.get_node("Crown"), "avatar": h.get_node("Avatar"),
+			"name": h.get_node("Name"), "time": h.get_node("Time"), "gap": h.get_node("Gap")})
+	for st in _ui.get_node("%Stats").get_children():
+		_stats.append({"panel": st, "icon": st.get_node("H/Icon"), "caption": st.get_node("H/Text/Caption"), "value": st.get_node("H/Text/Value")})
+	var again: Button = _ui.get_node("%AgainButton")
+	again.text = "NEXT MATCH" if GameSession.online else "RACE AGAIN"
+	again.pressed.connect(_on_again)
+	(_ui.get_node("%MenuButton") as Button).pressed.connect(_on_menu)
 
 	# --- Cinematic layers (on top of results)
 	_wipe = Wipe.new()
@@ -472,7 +285,8 @@ func _build() -> void:
 	g.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
 	g.colors = PackedColorArray([CYAN, NeonUI.MAGENTA, NeonUI.VIOLET, GOLD, Color.WHITE])
 	_confetti.color_initial_ramp = g
-	_root.add_child(_confetti)
+	_ui.add_child(_confetti)          # falls behind the panels and buttons, over the dimmed world
+	_ui.move_child(_confetti, 1)
 
 ## Lay the UI out in full-screen coordinates, render it at 1/pixel_scale.
 ## The results layer is a full-screen render target. Drawing it during the race
@@ -600,12 +414,18 @@ func _show_results() -> void:
 			GameSession.record_best(get_tree().current_scene.scene_file_path, float(e["time"]))
 	_fill(standings)
 	var place := int(_rm.get("player_place"))
-	_sub_label.text = "YOU FINISHED %s!" % _ordinal(place) if place == 1 else "YOU FINISHED %s  -  RACE AGAIN!" % _ordinal(place)
-	_sub_label.label_settings.font_color = GOLD if place == 1 else Color.WHITE
+	_set_text(_sub_label, "YOU FINISHED %s!" % _ordinal(place) if place == 1 else "YOU FINISHED %s  -  RACE AGAIN!" % _ordinal(place), GOLD if place == 1 else Color.WHITE)
+	_fill_hero(place, standings)
+	_extra_stat = ""
 	var best := float(_hud.get("_best_lap")) if _hud != null else INF
 	var top := float(_hud.get("_top_kmh")) if _hud != null else 0.0
-	var sga_txt := "     +%d SGA TO CLAIM" % PlayerData.last_coins if PlayerData.last_coins > 0 else ""
-	_ticker_label.text = "BEST LAP  %s%s     TOP SPEED  %d KM/H     +%d XP" % ["--:--.--" if best == INF else _fmt(best), sga_txt, int(top), PlayerData.last_xp]
+	var tiles: Array = [["stopwatch", "BEST LAP", "--:--.--" if best == INF else _fmt(best), Color.WHITE],
+		["gauge", "TOP SPEED", "%d KM/H" % int(top), Color.WHITE]]
+	if PlayerData.last_xp > 0:
+		tiles.append(["star_on", "XP", "+%d" % PlayerData.last_xp, GOLD])
+	if PlayerData.last_coins > 0:
+		tiles.append(["coin", "SGA TO CLAIM", "+%d" % PlayerData.last_coins, GOLD])
+	_set_stats(tiles)
 	if GameSession.mode != "competitive":
 		_apply_free_summary(place)
 	_update_ai_label()
@@ -614,9 +434,11 @@ func _show_results() -> void:
 	_fly_in(_sub, Vector2(0, -360), 0.08)
 	_fly_in(_table, Vector2(-1400, 0), 0.12)
 	_fly_in(_card, Vector2(1400, 0), 0.18)
-	_fly_in(_ticker, Vector2(0, 320), 0.3)
+	_fly_in(_status, Vector2(0, 320), 0.3)
+	for b in [_ui.get_node("%MenuButton"), _ui.get_node("%AgainButton")]:
+		_fly_in(b, Vector2(0, 320), 0.34)
 	for i in _rows.size():
-		var row: PanelContainer = _rows[i]["panel"]
+		var row: Control = _rows[i]["panel"]
 		row.modulate.a = 0.0
 		var rt := _tween()
 		rt.tween_interval(0.45 + 0.09 * float(i))
@@ -631,7 +453,48 @@ func _show_results() -> void:
 		_confetti.emitting = true
 		get_tree().create_timer(2.2, true, false, true).timeout.connect(func(): _confetti.emitting = false)
 
-## Free Race results: mode headline + footer with medal, records and challenges
+## Colour + text for a label of the results scene (theme colour override, so the node stays editable).
+func _set_text(l: Label, text: String, col = null) -> void:
+	l.text = text
+	if col is Color:
+		l.add_theme_color_override("font_color", col)
+	else:
+		l.remove_theme_color_override("font_color")
+
+## Right card: big place, trophy / medal, your time.
+func _fill_hero(place: int, standings: Array) -> void:
+	var pcol := GOLD if place == 1 else (SILVER if place == 2 else (BRONZE if place == 3 else CYAN))
+	_set_text(_ui.get_node("%Place"), _ordinal(place), pcol)
+	var n := maxi(standings.size(), int(_rm.get("total_racers")) if _rm.get("total_racers") != null else 0)
+	_set_text(_ui.get_node("%OfRacers"), "OF %d RACERS" % n if n > 1 else "SOLO RUN")
+	var icon := "trophy_big" if place == 1 else ("medal_silver" if place == 2 else ("medal_bronze" if place == 3 else "flag"))
+	_trophy.texture = load(ICONS + icon + ".png")
+	var my_t := 0.0
+	var done := false
+	for e in standings:
+		if e["is_player"]:
+			my_t = float(e.get("time", 0.0))
+			done = bool(e.get("finished", false))
+	_set_text(_ui.get_node("%MyTime"), "--:--.--" if my_t <= 0.0 else (_fmt(my_t) if done else "~" + _fmt(my_t)))
+
+## Up to 4 stat tiles: [icon, caption, value, colour]. Unused tiles are hidden.
+func _set_stats(tiles: Array) -> void:
+	if _extra_stat != "":
+		tiles = tiles.slice(0, 3) + [["trophy", "LEADERBOARD", _extra_stat, GOLD]]
+	for i in _stats.size():
+		var s: Dictionary = _stats[i]
+		(s["panel"] as Control).visible = i < tiles.size()
+		if i >= tiles.size():
+			continue
+		var tl: Array = tiles[i]
+		(s["icon"] as TextureRect).texture = load(ICONS + String(tl[0]) + ".png")
+		_set_text(s["caption"], String(tl[1]))
+		_set_text(s["value"], String(tl[2]), tl[3])
+	_last_tiles = tiles
+
+var _last_tiles: Array = []
+
+## Free Race results: mode headline + tiles with medal, records and challenges
 ## (Free Race gives no XP; it does pay coins).
 func _apply_free_summary(place: int) -> void:
 	var fr: Dictionary = FreeRaceData.last_result
@@ -640,35 +503,39 @@ func _apply_free_summary(place: int) -> void:
 	var m := str(fr.get("mode", "race"))
 	var medal := int(fr.get("medal", -1))
 	var medal_txt := "" if medal < 0 else str(FreeRaceData.MEDALS[medal][0])
+	var head := _sub_label.text
 	match m:
 		"coin_rush":
-			_sub_label.text = "COIN RUSH  -  %d PICKUPS!" % int(fr["coins"])
+			head = "COIN RUSH  -  %d PICKUPS!" % int(fr["coins"])
 		"time_trial":
-			_sub_label.text = "TIME TRIAL  -  BEST LAP %s" % FreeRaceData.fmt(float(fr["best_lap"]))
+			head = "TIME TRIAL  -  BEST LAP %s" % FreeRaceData.fmt(float(fr["best_lap"]))
 		"elimination":
 			if bool(fr.get("eliminated", false)):
-				_sub_label.text = "ELIMINATED  -  %s PLACE" % _ordinal(place)
+				head = "ELIMINATED  -  %s PLACE" % _ordinal(place)
 			elif place == 1:
-				_sub_label.text = "LAST ONE STANDING!"
+				head = "LAST ONE STANDING!"
 	if medal >= 0:
-		_sub_label.text += "   %s MEDAL" % medal_txt
-		_sub_label.label_settings.font_color = FreeRaceData.MEDALS[medal][2]
-	var parts: Array = []
-	if m == "coin_rush":
-		parts.append("PICKUPS  %d" % int(fr["coins"]))
-		parts.append("BEST  %d" % int(FreeRaceData.rush_best.get(str(fr.get("track", "")), fr["coins"])))
+		_set_text(_sub_label, head + "   %s MEDAL" % medal_txt, FreeRaceData.MEDALS[medal][2])
 	else:
-		parts.append("BEST LAP  %s" % FreeRaceData.fmt(float(fr["best_lap"])))
-	if bool(fr.get("new_record", false)) or bool(fr.get("new_best_lap", false)):
-		parts.append("NEW RECORD!")
-	parts.append("CHALLENGES  %d/%d" % [int(fr.get("challenges_done", 0)), FreeRaceData.CHALLENGES.size()])
-	_ticker_label.text = "     ".join(parts)
+		_set_text(_sub_label, head, _sub_label.get_theme_color("font_color"))
+	var record := bool(fr.get("new_record", false)) or bool(fr.get("new_best_lap", false))
+	var tiles: Array = []
+	if m == "coin_rush":
+		tiles.append(["coin", "PICKUPS", str(int(fr["coins"])), GOLD])
+		tiles.append(["trophy", "BEST", str(int(FreeRaceData.rush_best.get(str(fr.get("track", "")), fr["coins"]))), Color.WHITE])
+	else:
+		tiles.append(["stopwatch", "NEW RECORD!" if record else "BEST LAP", FreeRaceData.fmt(float(fr["best_lap"])), GOLD if record else Color.WHITE])
+		tiles.append(_last_tiles[1] if _last_tiles.size() > 1 else ["gauge", "TOP SPEED", "-", Color.WHITE])
+	if medal >= 0:
+		tiles.append(["medal_" + ["bronze", "silver", "gold", "dev"][clampi(medal, 0, 3)], "MEDAL", medal_txt, FreeRaceData.MEDALS[medal][2]])
+	tiles.append(["target_gold", "CHALLENGES", "%d/%d" % [int(fr.get("challenges_done", 0)), FreeRaceData.CHALLENGES.size()], Color.WHITE])
+	_set_stats(tiles)
 	# Sounds: medal jingle first, then the "new record" sting.
 	var delay := 0.9
 	if medal >= 0:
 		get_tree().create_timer(delay, true, false, true).timeout.connect(_play_result_sound.bind("play_medal", medal))
 		delay += 1.1
-	if bool(fr.get("new_record", false)) or bool(fr.get("new_best_lap", false)):
+	if record:
 		get_tree().create_timer(delay, true, false, true).timeout.connect(_play_result_sound.bind("play_record", -1))
 
 func _play_result_sound(method: String, arg: int) -> void:
@@ -680,20 +547,23 @@ func _play_result_sound(method: String, arg: int) -> void:
 	else:
 		audio.call(method)
 
+## Info lines on the card (AI level, challenge done) + the status bar (ranked / unranked).
 func _update_ai_label() -> void:
 	if GameSession.mode == "competitive":
-		_ai_label.text = _rm.online_status_text() if GameSession.online and _rm != null else "RANKED RACE"
-		_ai_label.label_settings.font_color = GOLD
+		var online := GameSession.online and _rm != null
+		_set_text(_status_label, _rm.online_status_text() if online else "RANKED RACE", GOLD)
+		_set_text(_info1, "ONLINE MATCH" if online else "RANKED RACE", CYAN)
+		_set_text(_info2, "RESULT CHECKED BY THE RACE SERVER" if online else "")
 		return
+	_set_text(_status_label, "FREE RACE  •  UNRANKED")
 	var ch: Dictionary = BotDirector.last_change
-	var line2 := "FREE RACE  -  UNRANKED"
 	var fresh: Array = FreeRaceData.last_result.get("new_challenges", [])
+	var done_txt := ""
 	if not fresh.is_empty():
-		line2 = ("CHALLENGE DONE: %s" % fresh[0]) if fresh.size() == 1 else ("%d CHALLENGES DONE!" % fresh.size())
-		line2 += "\nFREE RACE  -  UNRANKED"
+		done_txt = ("CHALLENGE DONE: %s" % fresh[0]) if fresh.size() == 1 else ("%d CHALLENGES DONE!" % fresh.size())
 	if ch.is_empty():
-		_ai_label.text = line2
-		_ai_label.label_settings.font_color = Color.WHITE if fresh.is_empty() else GOLD
+		_set_text(_info1, done_txt if done_txt != "" else "PRACTICE RACE", GOLD if done_txt != "" else Color.WHITE)
+		_set_text(_info2, "")
 		return
 	var tier_now := str(ch["tier_after"])
 	var d := float(ch["delta"])
@@ -708,14 +578,14 @@ func _update_ai_label() -> void:
 		line1 = "AI RIVALS  %s  -  EASING OFF" % tier_now
 	else:
 		line1 = "AI RIVALS  %s" % tier_now
-	_ai_label.text = line1 + "\n" + line2
-	_ai_label.label_settings.font_color = ch.get("color", Color.WHITE)
+	_set_text(_info1, line1, ch.get("color", Color.WHITE))
+	_set_text(_info2, done_txt, GOLD)
 	if tier_now != str(ch["tier_before"]):
 		var tw := _tween()
 		tw.tween_interval(1.0)
-		tw.tween_callback(func(): _ai_label.pivot_offset = _ai_label.size * 0.5)
-		tw.tween_property(_ai_label, "scale", Vector2(1.18, 1.18), 0.12)
-		tw.tween_property(_ai_label, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_callback(func(): _info1.pivot_offset = _info1.size * 0.5)
+		tw.tween_property(_info1, "scale", Vector2(1.18, 1.18), 0.12)
+		tw.tween_property(_info1, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _fly_in(c: Control, from_offset: Vector2, delay: float) -> void:
 	var target := c.position
@@ -724,9 +594,21 @@ func _fly_in(c: Control, from_offset: Vector2, delay: float) -> void:
 	tw.tween_interval(delay)
 	tw.tween_property(c, "position", target, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
+## Rows share the table's height: few racers = taller rows, 6 rows = compact.
+func _size_rows(count: int) -> void:
+	var box := _ui.get_node("%Rows") as VBoxContainer
+	var room := box.size.y
+	if room <= 0.0:
+		return
+	var sep := float(box.get_theme_constant("separation"))
+	var h := clampf((room - sep * float(count - 1)) / float(maxi(count, 1)), 60.0, 116.0)
+	for r in _rows:
+		(r["panel"] as Control).custom_minimum_size.y = h
+
 func _fill(standings: Array) -> void:
 	var winner_time := float(standings[0].get("time", 0.0)) if standings.size() > 0 else 0.0
 	var tt_laps := _time_trial_laps(_rows.size() - standings.size())
+	_size_rows(mini(_rows.size(), standings.size() + tt_laps.size()))
 	for i in _rows.size():
 		var r: Dictionary = _rows[i]
 		var panel: PanelContainer = r["panel"]
@@ -746,56 +628,31 @@ func _fill(standings: Array) -> void:
 		var finished := bool(e.get("finished", false))
 		var t := float(e.get("time", 0.0))
 		var col := _color_for(e)
-		(r["pos"] as Label).text = str(place)
-		(r["pos"] as Label).label_settings.font_color = GOLD if place == 1 else (SILVER if place == 2 else (BRONZE if place == 3 else Color.WHITE))
-		var crown: Crown = r["crown"]
-		crown.visible = true
+		_set_text(r["pos"], str(place), GOLD if place == 1 else (SILVER if place == 2 else (BRONZE if place == 3 else Color.WHITE)))
+		var crown: TextureRect = r["crown"]
 		crown.modulate.a = 1.0 if place <= 3 and not out else 0.0      # keeps the columns lined up
-		crown.col = GOLD if place == 1 else (SILVER if place == 2 else BRONZE)
-		crown.queue_redraw()
-		var av: Avatar = r["avatar"]
-		av.col = col
-		av.letter = String(e["name"]).substr(0, 1)
-		av.queue_redraw()
-		(r["name"] as Label).text = String(e["name"]) + ("  (YOU)" if is_player and String(e["name"]) != "YOU" else "")
+		crown.texture = TEX_CROWNS[clampi(place - 1, 0, 2)]
+		var av: Control = r["avatar"]
+		av.set("color", col)
+		av.set("letter", String(e["name"]).substr(0, 1))
+		_set_text(r["name"], String(e["name"]) + ("  (YOU)" if is_player and String(e["name"]) != "YOU" else ""), CYAN if is_player else NeonUI.TEXT)
 		var tl: Label = r["time"]
-		tl.text = "--:--.--" if t <= 0.0 else (_fmt(t) if finished else "~" + _fmt(t))
-		tl.label_settings.font_color = Color.WHITE if finished else Color(0.55, 0.62, 0.78)
+		_set_text(tl, "--:--.--" if t <= 0.0 else (_fmt(t) if finished else "~" + _fmt(t)), Color.WHITE if finished else Color(0.55, 0.62, 0.78))
 		var gl: Label = r["gap"]
-		gl.text = ("WINNER" if finished else "") if i == 0 else ("+%.2fs" % (t - winner_time) if t > 0.0 and winner_time > 0.0 else "")
-		gl.label_settings.font_color = GOLD if i == 0 else SILVER
+		_set_text(gl, ("WINNER" if finished else "") if i == 0 else ("+%.2fs" % (t - winner_time) if t >= winner_time and winner_time > 0.0 else ""), GOLD if i == 0 else SILVER)
 		if bool(e.get("dnf", false)):     # online: did not finish / left the match
-			tl.text = "LEFT" if bool(e.get("left", false)) else "DNF"
-			tl.label_settings.font_color = Color(1.0, 0.6, 0.55)
+			_set_text(tl, "LEFT" if bool(e.get("left", false)) else "DNF", Color(1.0, 0.6, 0.55))
 			gl.text = ""
 		if bool(e.get("review", false)):
-			gl.text = "REVIEW"
-			gl.label_settings.font_color = Color(1.0, 0.75, 0.3)
+			_set_text(gl, "REVIEW", Color(1.0, 0.75, 0.3))
 		if out:
-			tl.text = "OUT"
-			tl.label_settings.font_color = Color(1.0, 0.4, 0.38)
-			gl.text = "LAP %d" % maxi(1, int(e.get("elim_lap", 1)))
-			gl.label_settings.font_color = Color(1.0, 0.6, 0.55)
-		# 1st = gold bar, you = bright cyan bar, others = dark rows.
-		var style: StyleBox
-		if place == 1:
-			style = _panel_style(GOLD_DARK, GOLD, Color(1.0, 0.75, 0.1, 0.5), 0.0, 4)
-		elif is_player:
-			style = _panel_style(Color(0.13, 0.9, 1.0, 0.16), CYAN, CYAN_GLOW, 0.0, 4)
-		else:
-			style = _panel_style(NAVY_ROW, Color("255c9e"), Color(0, 0, 0, 0), 0.0, 3)
+			_set_text(tl, "OUT", Color(1.0, 0.4, 0.38))
+			_set_text(gl, "LAP %d" % maxi(1, int(e.get("elim_lap", 1))), Color(1.0, 0.6, 0.55))
+		# 1st = gold row, you = bright cyan row, others = dark rows (theme styles: ArcSlotMe / ArcSlotOn / ArcSlot).
+		panel.remove_theme_stylebox_override("panel")
+		panel.theme_type_variation = &"ArcSlotMe" if place == 1 else (&"ArcSlotOn" if is_player else &"ArcSlot")
 		if out:
-			style = _panel_style(Color(0.22, 0.05, 0.08, 0.95), Color(0.85, 0.25, 0.25), Color(0.8, 0.1, 0.1, 0.35), 0.0, 3)
-		style.content_margin_top = 6
-		style.content_margin_bottom = 6
-		panel.add_theme_stylebox_override("panel", style)
-		(r["name"] as Label).label_settings.font_color = CYAN if is_player else NeonUI.TEXT
-	if standings.size() > 0:
-		var w: Dictionary = standings[0]
-		_winner_name.text = "YOU!" if w["is_player"] else String(w["name"])
-		_winner_name.label_settings.font_color = _color_for(w)
-		var wt := float(w.get("time", 0.0))
-		_winner_time.text = "--:--.--" if wt <= 0.0 else _fmt(wt)
+			panel.add_theme_stylebox_override("panel", _panel_style(Color(0.22, 0.05, 0.08, 0.95), Color(0.85, 0.25, 0.25), Color(0.8, 0.1, 0.1, 0.35), 0.0, 3))
 
 ## Time Trial: [{n, t, best, gap}] for the last `max_rows` laps of the run (empty in other modes).
 func _time_trial_laps(max_rows: int) -> Array:
@@ -816,29 +673,16 @@ func _time_trial_laps(max_rows: int) -> Array:
 
 func _fill_lap_row(r: Dictionary, e: Dictionary) -> void:
 	var is_best := bool(e["best"])
-	(r["panel"] as PanelContainer).visible = true
+	var panel: PanelContainer = r["panel"]
+	panel.visible = true
 	(r["crown"] as Control).modulate.a = 0.0
 	(r["avatar"] as Control).modulate.a = 0.0
-	var pos: Label = r["pos"]
-	pos.text = "L%d" % int(e["n"])
-	pos.label_settings.font_color = GOLD if is_best else SILVER
-	var nm: Label = r["name"]
-	nm.text = "LAP %d%s" % [int(e["n"]), "   BEST" if is_best else ""]
-	nm.label_settings.font_color = GOLD if is_best else Color.WHITE
-	var tl: Label = r["time"]
-	tl.text = _fmt(float(e["t"]))
-	tl.label_settings.font_color = Color.WHITE
-	var gl: Label = r["gap"]
-	gl.text = "" if is_best else "+%.2fs" % float(e["gap"])
-	gl.label_settings.font_color = SILVER
-	var style: StyleBox
-	if is_best:
-		style = _panel_style(GOLD_DARK, GOLD, Color(1.0, 0.75, 0.1, 0.4), 0.0, 3)
-	else:
-		style = _panel_style(NAVY_ROW, Color("255c9e"), Color(0, 0, 0, 0), 0.0, 3)
-	style.content_margin_top = 6
-	style.content_margin_bottom = 6
-	(r["panel"] as PanelContainer).add_theme_stylebox_override("panel", style)
+	_set_text(r["pos"], "L%d" % int(e["n"]), GOLD if is_best else SILVER)
+	_set_text(r["name"], "LAP %d%s" % [int(e["n"]), "   BEST" if is_best else ""], GOLD if is_best else Color.WHITE)
+	_set_text(r["time"], _fmt(float(e["t"])), Color.WHITE)
+	_set_text(r["gap"], "" if is_best else "+%.2fs" % float(e["gap"]), SILVER)
+	panel.remove_theme_stylebox_override("panel")
+	panel.theme_type_variation = &"ArcSlotMe" if is_best else &"ArcSlot"
 
 func _process(delta: float) -> void:
 	if not _active:
@@ -846,8 +690,6 @@ func _process(delta: float) -> void:
 	var real_delta := delta / maxf(Engine.time_scale, 0.05)
 	_update_orbit(real_delta)
 	if _results.visible:
-		_trophy.spin += real_delta * 0.4
-		_trophy.queue_redraw()
 		_refresh -= real_delta
 		if _refresh <= 0.0 and _rm != null:
 			_refresh = 0.25
@@ -857,19 +699,17 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------ buttons / reset
 
-## Online: status line (verifying -> official) and my official place.
+## Online: status line (verifying -> official), my official place and leaderboard points.
 func _online_refresh() -> void:
 	_update_ai_label()
 	if String(_rm.get("server_state")) == "official":
 		var place := int(_rm.get("player_place"))
-		_sub_label.text = "YOU FINISHED %s!" % _ordinal(place)
-		_sub_label.label_settings.font_color = GOLD if place == 1 else Color.WHITE
-		# Leaderboard points (decided by the race server) next to SGA / XP, once official.
-		if not _ticker_label.text.contains("PTS"):
-			if PlayerData.last_rank_pts >= 0:
-				_ticker_label.text += "     +%d LEADERBOARD PTS" % PlayerData.last_rank_pts
-			else:
-				_ticker_label.text += "     NOT RANKED (CONNECT A WALLET)"
+		_set_text(_sub_label, "YOU FINISHED %s!" % _ordinal(place), GOLD if place == 1 else Color.WHITE)
+		_fill_hero(place, _rm.get_standings())
+		if _extra_stat == "":
+			# Leaderboard points (decided by the race server). Not ranked: the status bar says why.
+			_extra_stat = ("+%d PTS" % PlayerData.last_rank_pts) if PlayerData.last_rank_pts >= 0 and PlayerData.rank_problem == "" else "NOT RANKED"
+			_set_stats(_last_tiles)
 
 func _on_again() -> void:
 	if GameSession.online:

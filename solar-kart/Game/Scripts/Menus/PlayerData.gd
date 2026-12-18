@@ -142,6 +142,7 @@ static var wallet_name := ""       # e.g. "Phantom" (from the host page)
 static var wallet_network := ""    # "devnet" / "mainnet"
 static var sol_balance := 0.0
 static var sol_usd := 0.0
+static var rank_problem := ""      # why the last online match was not ranked ("" = it was, or none played)
 static var session_token := ""     # wallet sign-in (from the web page): sent to the race server so we are ranked
 static var last_rank_pts := -1     # leaderboard points from the last online match (-1 = not ranked)
 static var sga_earned := 0

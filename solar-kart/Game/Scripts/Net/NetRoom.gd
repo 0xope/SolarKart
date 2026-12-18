@@ -172,19 +172,24 @@ func admit(ws: WebSocketPeer, msg: Dictionary) -> void:
 	var key := "%08x%08x" % [_rng.randi(), _rng.randi()]
 	_players[pid] = {"id": pid, "ws": ws, "slot": slot, "name": nm, "rate": 0.0, "key": key,
 		"away": false, "away_ms": 0, "loaded": false,
-		"wallet": Auth.wallet_from_token(String(msg.get("auth", ""))),   # "" = guest (not ranked)
+		"wallet": "", "auth": "",                   # wallet sign-in, set just below ("" = guest, not ranked)
 		"pos": Vector3.ZERO, "yaw": 0.0, "spd": 0.0,
 		"ct": -1.0, "fresh": false,                 # sender's clock of the last state, new since last snapshot?
 		"vt": -1, "vl": 0,                          # vote: track index / laps (-1 / 0 = any)
 		"ready": false,
 		"last_ms": Time.get_ticks_msec()}
+	var sign_in := Auth.check(String(msg.get("auth", "")))
+	_players[pid]["wallet"] = sign_in["wallet"]
+	_players[pid]["auth"] = sign_in["why"]
 	_reset_run(_players[pid])
-	print(_tag() + "+ %s (id %d, slot %d%s) | %d in room" % [nm, pid, slot, ", wallet" if String(_players[pid]["wallet"]) != "" else "", _players.size()])
+	print(_tag() + "+ %s (id %d, slot %d%s) | %d in room" % [nm, pid, slot, ", wallet" if String(_players[pid]["wallet"]) != "" else ", " + String(sign_in["why"]), _players.size()])
 	var pick := _vote_result()
 	_send(_players[pid], {
 		"t": "welcome", "id": pid, "key": key, "slot": slot, "track": pick[0], "laps": pick[1],
 		"min": min_players, "players": _roster(), "tracks": _track_ok,
 		"lap_options": NetProto.LAP_OPTIONS, "room": code, "room_no": room_no,
+		"auth": sign_in["why"],                      # tells the game why it is (not) ranked
+		"board": OS.get_environment("RESULTS_URL") != "" and OS.get_environment("RESULTS_SECRET") != "",  # results saved?
 	})
 	_broadcast_lobby()
 
