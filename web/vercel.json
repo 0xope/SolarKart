@@ -28,7 +28,13 @@
       "maxDuration": 30
     },
     "api/shop.js": {
-      "maxDuration": 30
+      "maxDuration": 60
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/w/:path*",
+      "destination": "/index.html"
+    }
+  ]
 }

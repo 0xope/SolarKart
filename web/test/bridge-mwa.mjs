@@ -41,12 +41,13 @@ globalThis.fetch = async (url, opt = {}) => {
   if (u.pathname === '/api/balance') return reply({ sol: 1, sga: 5, network: 'devnet' });
   if (u.pathname === '/api/history') return reply({ claimed: 0, spent: 0, activity: [] });
   if (u.pathname === '/api/shop' && body.action === 'order') return reply({ tx: Buffer.from('unsigned-tx').toString('base64'), order: 'ORD', price: 1 });
+  if (u.pathname === '/api/shop' && body.action === 'submit') { submits++; assert.equal(Buffer.from(body.tx, 'base64').toString(), 'signed:unsigned-tx'); return reply({ ok: true, item: 'skin_x', price: 1, signature: 'SIG' }); }
   if (u.pathname === '/api/shop' && body.action === 'pay') return reply({ ok: true, item: 'skin_x', price: 1, signature: body.signature });
   return reply({ error: 'unknown' }, 404);
 };
 
 // fake Mobile Wallet Adapter (what vendor/mwa.js registers on Android)
-let appTrips = 0; let authorized = false;
+let appTrips = 0; let authorized = false; let submits = 0;
 const account = { address, chains: ['solana:devnet'] };
 const mwa = {
   name: 'Mobile Wallet Adapter', icon: '', chains: ['solana:devnet'], accounts: [],
@@ -58,6 +59,10 @@ const mwa = {
       const text = [`${i.domain} wants you to sign in with your Solana account:`, address, '', i.statement, '', `URI: ${i.uri}`, `Version: ${i.version}`, 'Chain ID: devnet', `Nonce: ${i.nonce}`, `Issued At: ${i.issuedAt}`].join('\n');
       const bytes = new TextEncoder().encode(text);
       return [{ account, signedMessage: bytes, signature: new Uint8Array(edSign(null, Buffer.from(bytes), user.privateKey)) }];
+    } },
+    'solana:signTransaction': { signTransaction: async ({ transaction, chain }) => {
+      appTrips++; assert.equal(chain, 'solana:devnet');
+      return [{ signedTransaction: new Uint8Array(Buffer.from('signed:' + Buffer.from(transaction).toString())) }];
     } },
     'solana:signAndSendTransaction': { signAndSendTransaction: async ({ transaction, chain }) => {
       appTrips++; assert.equal(Buffer.from(transaction).toString(), 'unsigned-tx'); assert.equal(chain, 'solana:devnet');
@@ -89,6 +94,7 @@ console.log('  ok one approval in the wallet app = connected + signed in, same t
 fromGame('shop_purchase', { item_id: 'skin_x' }); await wait(200);
 assert.ok(last('shop_result').data.ok, JSON.stringify(last('shop_result')));
 assert.equal(appTrips, 2, 'payment = one more approval');
+assert.equal(submits, 1, 'wallet signed, OUR server sent it (right network)');
 console.log('  ok shop payment: one approval, same tab');
 
 // another tab signs out -> this one follows

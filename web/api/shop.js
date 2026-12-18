@@ -1,6 +1,8 @@
 // POST /api/shop  (Authorization: Bearer <session token>)
 //   { action: "order", item }          -> { tx (base64, unsigned), order, price }
-//   { action: "pay", order, signature } -> { ok, item, price, signature }
+//   { action: "pay", order, signature } -> { ok, item, price, signature }   (wallet sent it)
+//   { action: "submit", order, tx }     -> { ok, item, price, signature }   (wallet only signed:
+//       base64 signed transaction; the server sends it on the game's network, then checks it)
 // Pays for a shop item / garage upgrade in SGA (the test coin on devnet). The player's wallet
 // signs and sends a plain payment to the treasury (with a memo naming the order); the server
 // then checks that payment on-chain. Players with no SOL get a small top-up from the treasury.
@@ -70,6 +72,17 @@ export default async function handler(req, res) {
       return json(res, 200, { tx: pay.unsignedTransaction(message).toString('base64'), order, price });
     }
 
+    if (body.action === 'submit') {
+      const o = readToken(String(body.order || ''), 'order');
+      if (!o || o.sub !== wallet) return json(res, 400, { error: 'PAYMENT EXPIRED. TRY AGAIN' });
+      const raw = String(body.tx || '');
+      if (!/^[A-Za-z0-9+/=]{100,2000}$/.test(raw)) return json(res, 400, { error: 'BAD PAYMENT' });
+      const signature = await pay.sendSignedPayment({ rpcUrl, txBytes: Buffer.from(raw, 'base64'), wallet });
+      await pay.checkPayment({ rpcUrl, signature, wallet, mintAddress: mint, treasuryTokenAccount: o.dst, rawAmount: o.raw, memo: o.memo });
+      await addHistory(wallet, 'buy', o.item, -Number(o.price || 0), signature);   // RECENT ACTIVITY (text = item id)
+      return json(res, 200, { ok: true, item: o.item, price: o.price, signature });
+    }
+
     if (body.action === 'pay') {
       const o = readToken(String(body.order || ''), 'order');
       if (!o || o.sub !== wallet) return json(res, 400, { error: 'PAYMENT EXPIRED. TRY AGAIN' });
@@ -83,6 +96,8 @@ export default async function handler(req, res) {
   } catch (e) {
     const why = String((e && e.message) || e).slice(0, 160);
     console.error('shop failed', why);
-    return json(res, 502, { error: 'PAYMENT FAILED: ' + why.toUpperCase() });
+    // Our own messages are already player-friendly; anything else gets a short prefix.
+    const friendly = /^[A-Z0-9 .,:'()!-]+$/.test(why) && why.length < 120;
+    return json(res, 502, { error: friendly ? why : 'PAYMENT FAILED: ' + why.toUpperCase() });
   }
 }

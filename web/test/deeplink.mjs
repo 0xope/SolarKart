@@ -1,15 +1,14 @@
-// Plays the wallet app's side of "connect and come back" (deeplink.js) with real
-// TweetNaCl crypto, and checks that the sign-in signature passes the server check.
+// Plays the wallet app's side of "connect and come back" (deeplink.js) with real TweetNaCl
+// crypto, including the ways real returns went wrong: an answer glued on with a second "?",
+// a double tap, an old answer arriving late, and an answer opened in another browser.
 import { generateKeyPairSync, sign as edSign, webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-// load the vendored file exactly as the browser does (a plain script that sets self.nacl)
 const self = { crypto: webcrypto };
 vm.runInNewContext(readFileSync(new URL('../vendor/nacl.min.js', import.meta.url), 'utf8'), { self, Uint8Array, Float64Array, Uint32Array, Int32Array, Math, Error });
 const nacl = self.nacl;
 
-// --- a tiny browser
 const store = new Map();
 let href = 'https://solarkart.example/';
 globalThis.window = { nacl };
@@ -18,101 +17,111 @@ globalThis.history = { replaceState: (_a, _b, u) => { href = new URL(u, href).to
 globalThis.location = {
   get href() { return href; }, set href(v) { href = v; },
   get origin() { return new URL(href).origin; }, get host() { return new URL(href).host; },
+  get pathname() { return new URL(href).pathname; },
 };
 const DL = await import('../deeplink.js');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const resetTaps = () => wait(4100);   // DL ignores a second trip within 4 s (double tap)
 
-// --- the wallet app
 const userKeys = generateKeyPairSync('ed25519');
-const userPub = userKeys.publicKey.export({ format: 'jwk' }).x;
-const userAddress = DL.b58encode(Buffer.from(userPub, 'base64url'));
+const userAddress = DL.b58encode(Buffer.from(userKeys.publicKey.export({ format: 'jwk' }).x, 'base64url'));
 const walletKp = nacl.box.keyPair();
 let walletShared = null;
-const SESSION = 'opaque-session-123';
-function walletAnswer(reqUrl, answer) {
+// The wallet answers. glue: "?" = a wallet that always adds "?" (broken), "&" = correct.
+function walletAnswer(reqUrl, answer, extra = {}, glue = 'auto') {
   const u = new URL(reqUrl);
-  const back = new URL(u.searchParams.get('redirect_link'));
+  const back = u.searchParams.get('redirect_link');
   const nonce = nacl.randomBytes(24);
   const data = nacl.box.after(new TextEncoder().encode(JSON.stringify(answer)), nonce, walletShared);
-  back.searchParams.set('nonce', DL.b58encode(nonce));
-  back.searchParams.set('data', DL.b58encode(data));
-  return back;
+  const q = new URLSearchParams({ ...extra, nonce: DL.b58encode(nonce), data: DL.b58encode(data) });
+  const sep = glue === 'auto' ? (back.includes('?') ? '&' : '?') : glue;
+  return back + sep + q.toString();
 }
 function walletRead(reqUrl) {
   const u = new URL(reqUrl);
   const p = nacl.box.open.after(DL.b58decode(u.searchParams.get('payload')), DL.b58decode(u.searchParams.get('nonce')), walletShared);
   return JSON.parse(new TextDecoder().decode(p));
 }
-
 let pass = 0;
-const ok = (c, what) => { assert.ok(c, what); pass++; };
+const ok = (c, what) => { assert.ok(c, what); pass++; console.log('  ok ' + what); };
+const SESSION = 'opaque-session-123';
 
-// base58 round trip, leading zeros too
 for (const b of [new Uint8Array([0, 0, 1, 2, 255]), nacl.randomBytes(32), new Uint8Array([0])]) {
-  ok(Buffer.from(DL.b58decode(DL.b58encode(b))).equals(Buffer.from(b)), 'base58 round trip');
+  assert.ok(Buffer.from(DL.b58decode(DL.b58encode(b))).equals(Buffer.from(b)));
 }
+ok(DL.b58encode(Buffer.from('Hello World!')) === '2NEpo7TZRRrLZSi2U', 'base58 matches the standard');
 
-// 1. connect
-DL.connect('phantom', 'devnet');
-const c = new URL(href);
-ok(c.origin === 'https://phantom.app' && c.pathname === '/ul/v1/connect', 'opens Phantom connect');
-ok(c.searchParams.get('redirect_link') === 'https://solarkart.example/?dl=connect', 'comes back to the site');
-ok(c.searchParams.get('cluster') === 'devnet' && c.searchParams.get('app_url') === 'https://solarkart.example', 'cluster + app_url');
+// 1. connect (Solflare, broken "?" glue)
+DL.connect('solflare', 'devnet');
+let c = new URL(href);
+ok(c.origin === 'https://solflare.com' && c.pathname === '/ul/v1/connect', 'opens Solflare connect');
+ok(/^https:\/\/solarkart\.example\/w\/connect\/solflare\/[1-9A-Za-z]+$/.test(c.searchParams.get('redirect_link')), 'return address is a path (no "?" to clash with)');
 walletShared = nacl.box.before(DL.b58decode(c.searchParams.get('dapp_encryption_public_key')), walletKp.secretKey);
-const back1 = walletAnswer(href, { public_key: userAddress, session: SESSION });
-back1.searchParams.set('phantom_encryption_public_key', DL.b58encode(walletKp.publicKey));
-href = back1.toString();
-const r1 = DL.readReturn();
-ok(r1.ok && r1.step === 'connect' && r1.address === userAddress, 'connect answer read: ' + JSON.stringify(r1));
+href = walletAnswer(href, { public_key: userAddress, session: SESSION }, { solflare_encryption_public_key: DL.b58encode(walletKp.publicKey) }, '?');
+let r = DL.readReturn();
+ok(r.ok && r.step === 'connect' && r.address === userAddress && r.wallet === 'solflare', 'Solflare answer read (even glued on with "?")');
 ok(href === 'https://solarkart.example/', 'answer removed from the address bar');
-ok(DL.hasSession('phantom', userAddress), 'session kept');
+ok(DL.hasSession('solflare', userAddress), 'session kept');
 
-// 2. sign-in message
+// 2. the same answer opened again (refresh / second tab): no crash, offers connect again
+href = walletAnswer('https://x/?redirect_link=' + encodeURIComponent('https://solarkart.example/w/connect/solflare/AAAAAAAA'), { public_key: userAddress, session: SESSION });
+r = DL.readReturn();
+ok(!r.ok && r.retry === 'connect' && r.wallet === 'solflare', 'unknown / used answer: "connect again" offered');
+
+// 3. double tap: second tap ignored, first answer still readable
+await resetTaps();
+DL.connect('phantom', 'devnet'); const first = href;
+DL.connect('phantom', 'devnet');
+ok(href === first, 'double tap ignored (one trip to the wallet)');
+walletShared = nacl.box.before(DL.b58decode(new URL(first).searchParams.get('dapp_encryption_public_key')), walletKp.secretKey);
+const lateAnswer = walletAnswer(first, { public_key: userAddress, session: SESSION }, { phantom_encryption_public_key: DL.b58encode(walletKp.publicKey) });
+// 4. ...and a NEW connect started before the old answer arrives: the old one still decrypts
+await resetTaps();
+DL.connect('phantom', 'devnet');
+href = lateAnswer;
+r = DL.readReturn();
+ok(r.ok && r.wallet === 'phantom', 'late answer read with ITS OWN key (no "could not read")');
+
+// 5. sign-in
+await resetTaps();
 const msg = `solarkart.example wants you to sign in with your Solana account:\n${userAddress}\n\nhi`;
 DL.signMessage(msg);
-const s = new URL(href);
-ok(s.pathname === '/ul/v1/signMessage', 'opens signMessage');
+ok(new URL(href).pathname === '/ul/v1/signMessage', 'opens signMessage');
 const req = walletRead(href);
-ok(req.session === SESSION && req.display === 'utf8', 'request carries the session');
-const signed = new TextDecoder().decode(DL.b58decode(req.message));
-ok(signed === msg, 'wallet sees the exact message');
-const sig = edSign(null, Buffer.from(signed), userKeys.privateKey);
-href = walletAnswer(href, { signature: DL.b58encode(sig) }).toString();
-const r2 = DL.readReturn();
-ok(r2.ok && r2.step === 'sign' && r2.pending.message === msg, 'signature back with the message');
+ok(req.session === SESSION && new TextDecoder().decode(DL.b58decode(req.message)) === msg, 'wallet gets the session + exact message');
+href = walletAnswer(href, { signature: DL.b58encode(edSign(null, Buffer.from(msg), userKeys.privateKey)) });
+r = DL.readReturn();
 const { verifySignature } = await import('../lib/signin.js');
-ok(verifySignature(userAddress, new TextEncoder().encode(msg), DL.b58decode(r2.signature)), 'server accepts the signature');
+ok(r.ok && r.step === 'sign' && r.pending.message === msg && verifySignature(userAddress, new TextEncoder().encode(msg), DL.b58decode(r.signature)), 'signature back + server accepts it');
 
-// 3. pay
+// 6. pay: the wallet only signs (signTransaction), the transaction comes back
+await resetTaps();
 const tx = nacl.randomBytes(200);
-DL.signAndSend(tx, { order: 'ORDER', item: 'skin_x', price: 1 });
-ok(new URL(href).pathname === '/ul/v1/signAndSendTransaction', 'opens signAndSendTransaction');
+DL.signTransaction(tx, { order: 'ORDER', item: 'skin_x', price: 1 });
+ok(new URL(href).pathname === '/ul/v1/signTransaction', 'payment asks the wallet to SIGN only');
 const preq = walletRead(href);
 ok(Buffer.from(DL.b58decode(preq.transaction)).equals(Buffer.from(tx)), 'wallet gets the exact transaction');
-href = walletAnswer(href, { signature: '5'.repeat(88) }).toString();
-const r3 = DL.readReturn();
-ok(r3.ok && r3.step === 'pay' && r3.pending.order === 'ORDER' && r3.pending.item === 'skin_x', 'payment answer + order back');
+href = walletAnswer(href, { transaction: DL.b58encode(tx) });
+r = DL.readReturn();
+ok(r.ok && r.step === 'pay' && r.transaction && r.pending.order === 'ORDER', 'signed transaction + order back');
 
-// 4. cancelled in the wallet
-DL.signAndSend(tx, { order: 'O2', item: 'y' });
-const cancel = new URL(new URL(href).searchParams.get('redirect_link'));
-cancel.searchParams.set('errorCode', '4001'); cancel.searchParams.set('errorMessage', 'User rejected the request.');
-href = cancel.toString();
-const r4 = DL.readReturn();
-ok(!r4.ok && r4.error === 'YOU CANCELLED IN THE WALLET' && r4.pending.item === 'y', 'cancel reported');
+// 7. cancelled in the wallet
+await resetTaps();
+DL.signTransaction(tx, { order: 'O2', item: 'y' });
+href = new URL(href).searchParams.get('redirect_link') + '?errorCode=4001&errorMessage=User%20rejected';
+r = DL.readReturn();
+ok(!r.ok && r.error === 'YOU CANCELLED IN THE WALLET' && r.pending.item === 'y', 'cancel reported');
 
-// 5. came back in another browser (nothing saved)
+// 8. answer opened in another browser app (nothing stored there)
+await resetTaps();
+DL.connect('phantom', 'devnet');
+const other = new URL(href).searchParams.get('redirect_link') + '?phantom_encryption_public_key=x&nonce=y&data=z';
 DL.clear();
-href = 'https://solarkart.example/?dl=connect&data=x&nonce=y';
-const r5 = DL.readReturn();
-ok(!r5.ok && /SAME BROWSER/.test(r5.error), 'other browser explained');
+href = other;
+r = DL.readReturn();
+ok(!r.ok && r.retry === 'connect' && r.wallet === 'phantom' && /DIFFERENT BROWSER/.test(r.error), 'other browser: explained + one-tap connect again');
 
-// 6. Solflare uses its own key name
-DL.connect('solflare', 'mainnet');
-const sc = new URL(href);
-ok(sc.origin === 'https://solflare.com' && sc.searchParams.get('cluster') === 'mainnet-beta', 'Solflare connect');
-walletShared = nacl.box.before(DL.b58decode(sc.searchParams.get('dapp_encryption_public_key')), walletKp.secretKey);
-const b6 = walletAnswer(href, { public_key: userAddress, session: 's2' });
-b6.searchParams.set('solflare_encryption_public_key', DL.b58encode(walletKp.publicKey));
-href = b6.toString();
-ok(DL.readReturn().ok, 'Solflare connect answer read');
+// 9. a normal page load is not a wallet return
+href = 'https://solarkart.example/?connect=phantom';
+ok(DL.readReturn() === null, 'normal page load ignored');
 console.log(`deeplink: ${pass} checks passed`);

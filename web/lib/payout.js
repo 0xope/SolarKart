@@ -192,6 +192,39 @@ async function waitConfirmed(rpcUrl, signature) {
   throw new Error('Not confirmed in time (check your wallet in a minute)');
 }
 
+/** A payment the player's wallet SIGNED (not sent): the server sends it on the game's own
+ *  network. This way it works whatever network the player's wallet app is set to (the
+ *  wallet sending it itself fails "Transaction simulation failed" when the wallet is on
+ *  mainnet and the game on devnet). Checks only that it is one plain transaction from this
+ *  player; what it pays is checked on-chain afterwards by checkPayment.
+ *  Returns the transaction signature (base58). */
+export async function sendSignedPayment({ rpcUrl, txBytes, wallet }) {
+  const tx = Buffer.from(txBytes);
+  if (tx.length < 1 + 64 + 3 + 32 || tx.length > 1232) throw new Error('BAD PAYMENT');
+  if (tx[0] !== 1) throw new Error('BAD PAYMENT');                   // exactly one signature
+  const sig = tx.subarray(1, 65);
+  const msg = tx.subarray(65);
+  let at = 3;                                                       // legacy message: header(3), then keys
+  if (msg[0] & 0x80) at = 4;                                        // v0 message: version byte first
+  const nKeys = msg[at];                                            // (< 128 keys: one-byte length)
+  if (!nKeys || nKeys > 127) throw new Error('BAD PAYMENT');
+  const payer = msg.subarray(at + 1, at + 33);
+  if (encodeBase58(payer) !== wallet) throw new Error('THAT PAYMENT IS FROM ANOTHER WALLET');
+  const pub = createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: Buffer.from(payer).toString('base64url') }, format: 'jwk' });
+  if (!edVerify(null, msg, pub, sig)) throw new Error('THE WALLET SIGNATURE IS NOT VALID');
+  let signature;
+  try {
+    signature = await rpc(rpcUrl, 'sendTransaction', [tx.toString('base64'), { encoding: 'base64', preflightCommitment: 'confirmed', maxRetries: 3 }]);
+  } catch (e) {
+    const m = String((e && e.message) || e);
+    if (/blockhash not found|block height exceeded/i.test(m)) throw new Error('THE PAYMENT TOOK TOO LONG TO APPROVE. TRY AGAIN');
+    if (/insufficient|0x1\b|custom program error: 0x1/i.test(m)) throw new Error('NOT ENOUGH SGA OR SOL FOR THIS PAYMENT');
+    throw new Error('THE NETWORK REFUSED THE PAYMENT: ' + m.slice(0, 90));
+  }
+  await waitConfirmed(rpcUrl, signature);
+  return signature;
+}
+
 /** Reads a sent payment from the chain and checks it paid what the order says. */
 export async function checkPayment({ rpcUrl, signature, wallet, mintAddress, treasuryTokenAccount, rawAmount, memo }) {
   const deadline = Date.now() + 25000;

@@ -11,7 +11,7 @@ const ORIGIN = 'https://solarkart.vercel.app';
 
 // ---- fake browser (survives "page reloads": each reload imports bridge.js again)
 const store = new Map();
-const loc = { href: ORIGIN + '/', origin: ORIGIN, host: 'solarkart.vercel.app' };
+const loc = { href: ORIGIN + '/', origin: ORIGIN, host: 'solarkart.vercel.app', get pathname() { return new URL(this.href).pathname; } };
 let fromPage = [];
 let gameWindow = null;
 const win = new EventTarget();
@@ -46,6 +46,7 @@ globalThis.fetch = async (url, opt = {}) => {
   if (u.pathname === '/api/balance') return reply({ sol: 1, sga: 5, network: 'devnet' });
   if (u.pathname === '/api/history') return reply({ claimed: 7, spent: 1, activity: [{ kind: 'claim', text: 'CLAIMED TO WALLET', amount: 7, ts: 1, sig: 'x' }] });
   if (u.pathname === '/api/shop' && body.action === 'order') return reply({ tx: Buffer.from('unsigned-tx').toString('base64'), order: 'ORD', price: 1 });
+  if (u.pathname === '/api/shop' && body.action === 'submit') { assert.equal(Buffer.from(body.tx, 'base64').toString(), 'signed-tx'); return reply({ ok: true, item: 'skin_x', price: 1, signature: 'SIG' }); }
   if (u.pathname === '/api/shop' && body.action === 'pay') return reply({ ok: true, item: 'skin_x', price: 1, signature: body.signature });
   return reply({ error: 'unknown' }, 404);
 };
@@ -92,9 +93,11 @@ console.log('  ok tap Phantom -> opens the Phantom app to approve (not its brows
 const c = phantomAnswers({ public_key: address, session: 'S' }, { phantom_encryption_public_key: b58(pkp.publicKey) });
 await loadPage(c.back);
 assert.equal(loc.href, ORIGIN + '/');
+assert.ok(c.back.includes('/w/connect/phantom/'));
 assert.equal(dom.wpop.hidden, false);
 assert.match(dom.wpopTitle.textContent, /PHANTOM CONNECTED/);
 assert.match(dom.wpopBtn.textContent, /SIGN IN/);
+await wait(4100);   // (one page instance in this test: let the double-tap guard expire)
 dom.wpopBtn.onclick();
 assert.ok(loc.href.startsWith('https://phantom.app/ul/v1/signMessage?'), loc.href);
 console.log('  ok back in the browser: one tap to sign in (free)');
@@ -115,19 +118,21 @@ console.log('  ok signed in: game shows PHANTOM connected, balances + history');
 // 4. buy in the shop: popup -> tap -> Phantom pays -> back -> item unlocked
 fromGame('shop_purchase', { item_id: 'skin_x' }); await wait(60);
 assert.match(dom.wpopBtn.textContent, /OPEN PHANTOM/);
+await wait(4100);
 dom.wpopBtn.onclick();
-const pay = phantomAnswers((p) => { assert.equal(Buffer.from(b58d(p.transaction)).toString(), 'unsigned-tx'); return { signature: '5'.repeat(88) }; });
-assert.equal(pay.path, '/ul/v1/signAndSendTransaction');
+const pay = phantomAnswers((p) => { assert.equal(Buffer.from(b58d(p.transaction)).toString(), 'unsigned-tx'); return { transaction: b58(Buffer.from('signed-tx')) }; });
+assert.equal(pay.path, '/ul/v1/signTransaction');
 await loadPage(pay.back);
 await wait(50);
 fromGame('wallet_refresh'); await wait(400);
 const sr = last('shop_result');
 assert.ok(sr && sr.data.ok && sr.data.item_id === 'skin_x', JSON.stringify(fromPage.map((m) => m.type)));
-assert.ok(calls.some(([p, b]) => p === '/api/shop' && b.action === 'pay' && b.order === 'ORD'));
-console.log('  ok shop: pay in Phantom, come back, item unlocked');
+assert.ok(calls.some(([p, b]) => p === '/api/shop' && b.action === 'submit' && b.order === 'ORD'));
+console.log('  ok shop: Phantom signs, our server sends it, item unlocked');
 
 // 5. cancel in Phantom
 fromGame('shop_purchase', { item_id: 'skin_y' }); await wait(60);
+await wait(4100);
 dom.wpopBtn.onclick();
 const back = new URL(new URL(loc.href).searchParams.get('redirect_link'));
 back.searchParams.set('errorCode', '4001'); back.searchParams.set('errorMessage', 'User rejected');

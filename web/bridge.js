@@ -111,6 +111,12 @@ function standardAdapter(std, kind) {
         const first = Array.isArray(out) ? out[0] : out;
         return first.signature;
       },
+      // Sign only; our server sends it on the game's network (see shopPurchase).
+      signTransaction: std.features['solana:signTransaction'] ? async (bytes, chain) => {
+        const out = await std.features['solana:signTransaction'].signTransaction({ account, transaction: bytes, chain });
+        const first = Array.isArray(out) ? out[0] : out;
+        return first.signedTransaction;   // Uint8Array
+      } : null,
       async signAndSendTransaction(bytes, chain) {
         const f = std.features['solana:signAndSendTransaction'];
         if (!f) throw new Error('THIS WALLET CANNOT PAY HERE. UPDATE IT OR USE PHANTOM');
@@ -333,24 +339,43 @@ async function shopPurchase(data) {
         title: `PAY WITH ${name}`,
         text: `${order.price} SGA. Approve in ${state.def.name} and you come right back to the game.`,
         button: `OPEN ${name}`,
-        onTap: () => DL.signAndSend(unsigned, { order: order.order, item, price: order.price }),
+        onTap: () => DL.signTransaction(unsigned, { order: order.order, item, price: order.price }),
         onClose: () => reply({ ok: false, error: 'PAYMENT CANCELLED' }),
       });
       return undefined;
     }
     send('shop_progress', { item_id: item, text: 'APPROVE THE PAYMENT IN YOUR WALLET' });
-    const sig = await adapter.signAndSendTransaction(unsigned, chain);
-    send('shop_progress', { item_id: item, text: 'CHECKING PAYMENT...' });
-    const paid = await api({ action: 'pay', order: order.order, signature: typeof sig === 'string' ? sig : base58(sig) });
+    let paid;
+    if (adapter.signTransaction) {
+      // The wallet only signs; our server sends it on the game's network. (When the wallet
+      // sends it itself, it uses ITS network: a wallet on mainnet fails a devnet payment
+      // with "Transaction simulation failed".)
+      const signed = await adapter.signTransaction(unsigned, chain);
+      send('shop_progress', { item_id: item, text: 'SENDING PAYMENT...' });
+      paid = await api({ action: 'submit', order: order.order, tx: bytesToBase64(signed) });
+    } else {
+      const sig = await adapter.signAndSendTransaction(unsigned, chain);
+      send('shop_progress', { item_id: item, text: 'CHECKING PAYMENT...' });
+      paid = await api({ action: 'pay', order: order.order, signature: typeof sig === 'string' ? sig : base58(sig) });
+    }
     state.sga = Math.max(0, state.sga - (Number(paid.price) || 0));   // show it now
     send('wallet_state', walletState());
     reply({ ok: true, price: paid.price, signature: paid.signature });
     settleBalance();
   } catch (e) {
-    const msg = String((e && e.message) || e);
-    reply({ ok: false, error: /reject|denied|cancel/i.test(msg) ? 'PAYMENT CANCELLED' : msg.toUpperCase().slice(0, 120) });
+    reply({ ok: false, error: payError(e) });
   }
   return undefined;
+}
+
+/** Player-friendly payment errors (raw wallet / RPC text is not for players). */
+function payError(e) {
+  const m = String((e && e.message) || e);
+  if (/reject|denied|cancel|declin/i.test(m)) return 'PAYMENT CANCELLED';
+  if (/simulation failed|-32002/i.test(m)) return 'YOUR WALLET COULD NOT CHECK THE PAYMENT. TRY AGAIN';
+  if (/insufficient|not enough/i.test(m)) return m.toUpperCase().includes('SOL') ? m.toUpperCase().slice(0, 120) : 'NOT ENOUGH SGA FOR THIS';
+  if (/fetch|network|failed to fetch/i.test(m) && !/REFUSED/.test(m)) return 'NO CONNECTION. TRY AGAIN';
+  return m.toUpperCase().slice(0, 120);
 }
 
 /** Real boards from api/leaderboard.js (filled by the race server's match results). */
@@ -450,9 +475,11 @@ async function connect(walletId) {
     if (def.mwa && isAndroid() && !mwaWallet()) await Promise.race([mwaReady, new Promise((r) => setTimeout(r, 3000))]);
     const adapter = await waitForAdapter(def, 600);
     if (!adapter) {
-      if (isMobile() && !anyWalletPresent() && DL.supportsDeeplink(def.id)) {
-        // Phone browser: the wallet app opens, the player approves, and it sends them back
-        // here (this page reloads with the answer: see handleWalletReturn).
+      if (isMobile() && !isAndroid() && !anyWalletPresent() && DL.supportsDeeplink(def.id)) {
+        // iPhone browser: the wallet app opens, the player approves, and it sends them back
+        // to this site (in a new tab: see handleWalletReturn). Android never gets here: it
+        // uses the Mobile Wallet Adapter, or the wallet's own browser below.
+        if (DL.busy()) return;
         send('wallet_progress', { stage: 'opening_app', text: `APPROVE IN ${def.name.toUpperCase()}, THEN YOU COME RIGHT BACK` });
         DL.connect(def.id, siteNetwork);
         return;
@@ -653,10 +680,20 @@ async function handleWalletReturn() {
   const ret = DL.readReturn();
   if (!ret) return;
   const def = WALLETS.find((w) => w.id === ret.wallet);
-  const name = def ? def.name : 'Wallet';
+  const name = (def ? def.name : 'Wallet').toUpperCase();
   if (!ret.ok) {
-    popup({ title: name.toUpperCase(), text: ret.error, tone: 'bad', autoHide: 5000 });
-    if (ret.step === 'pay' && ret.pending) sendWhenReady('shop_result', { item_id: ret.pending.item, ok: false, error: ret.error });
+    if (ret.retry === 'connect' && def && DL.supportsDeeplink(def.id)) {
+      // Recoverable: start again from THIS browser (one tap; the wallet then returns here).
+      popup({
+        title: `${name}: ONE MORE STEP`, text: ret.error, tone: 'info',
+        button: `CONNECT ${name}`,
+        onTap: () => DL.connect(def.id, siteNetwork),
+        onClose: () => sendWhenReady('wallet_error', { code: 'failed', wallet: def.id, error: 'CONNECTION NOT FINISHED' }),
+      });
+      return;
+    }
+    popup({ title: name, text: ret.error, tone: 'bad', autoHide: 5000 });
+    if (ret.step === 'pay' && ret.pending) sendWhenReady('shop_result', { item_id: ret.pending.item, ok: false, error: payError(ret.error) });
     else sendWhenReady('wallet_error', { code: 'failed', wallet: ret.wallet, error: ret.error });
     return;
   }
@@ -664,7 +701,7 @@ async function handleWalletReturn() {
     const saved = loadSession();
     if (saved && saved.address === ret.address && saved.wallet === def.id) {    // signed in before: done
       state.def = def; state.address = saved.address; state.token = saved.token;
-      popup({ title: `${name.toUpperCase()} CONNECTED`, text: 'You are signed in. Have fun!', tone: 'good', autoHide: 2500 });
+      popup({ title: `${name} CONNECTED`, text: 'You are signed in. Have fun!', tone: 'good', autoHide: 2500 });
       return;
     }
     // One more free step: sign the sign-in message (proves the wallet is yours).
@@ -682,9 +719,9 @@ async function handleWalletReturn() {
       return;
     }
     popup({
-      title: `${name.toUpperCase()} CONNECTED ✓`,
+      title: `${name} CONNECTED ✓`,
       text: 'Last step: sign in (free, no transaction). You come right back.',
-      button: `SIGN IN WITH ${name.toUpperCase()}`,
+      button: `SIGN IN WITH ${name}`,
       onTap: () => DL.signMessage(message),
       onClose: () => { DL.clear(); sendWhenReady('wallet_error', { code: 'failed', wallet: def.id, error: 'SIGN-IN CANCELLED' }); },
     });
@@ -702,7 +739,7 @@ async function handleWalletReturn() {
       if (!r.ok) throw new Error(d.error || 'SIGN-IN FAILED');
       state.def = def; state.address = ret.address; state.token = d.token;
       saveSession({ wallet: def.id, address: ret.address, token: d.token, expiresAt: d.expiresAt });
-      popup({ title: `${name.toUpperCase()} CONNECTED`, text: 'You are signed in. Have fun!', tone: 'good', autoHide: 2500 });
+      popup({ title: `${name} CONNECTED`, text: 'You are signed in. Have fun!', tone: 'good', autoHide: 2500 });
       if (gameReady) pushState(true);
     } catch (e) {
       popup({ title: 'SIGN-IN FAILED', text: errorText(e), tone: 'bad', autoHide: 5000 });
@@ -712,12 +749,15 @@ async function handleWalletReturn() {
   }
   if (ret.step === 'pay' && ret.pending) {
     const item = String(ret.pending.item || '');
-    popup({ title: 'CHECKING PAYMENT…', text: 'One moment.', tone: 'info' });
+    popup({ title: 'SENDING PAYMENT…', text: 'One moment.', tone: 'info' });
     try {
+      const body = ret.transaction
+        ? { action: 'submit', order: ret.pending.order, tx: bytesToBase64(DL.b58decode(ret.transaction)) }
+        : { action: 'pay', order: ret.pending.order, signature: ret.signature };
       const r = await fetch('/api/shop', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.token },
-        body: JSON.stringify({ action: 'pay', order: ret.pending.order, signature: ret.signature }),
+        body: JSON.stringify(body),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || d.error) throw new Error(d.error || `PAYMENT FAILED (${r.status})`);
@@ -726,7 +766,7 @@ async function handleWalletReturn() {
       sendWhenReady('shop_result', { item_id: item, ok: true, price: d.price, signature: d.signature });
       settleBalance();
     } catch (e) {
-      const msg = String((e && e.message) || e).toUpperCase().slice(0, 120);
+      const msg = payError(e);
       popup({ title: 'PAYMENT', text: msg, tone: 'bad', autoHide: 6000 });
       sendWhenReady('shop_result', { item_id: item, ok: false, error: msg });
     }

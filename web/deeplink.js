@@ -1,22 +1,29 @@
-// Phone wallets WITHOUT the in-app browser: "connect and come back".
+// Phone wallets WITHOUT the in-app browser, on iPhone: "connect and come back".
+// (Android uses the Mobile Wallet Adapter instead: no links, no new tabs. See bridge.js.)
 //
-// On a phone browser (Chrome, Safari...) there is no wallet extension. Instead of reopening
-// the whole site inside the wallet's own browser, we send the player to the wallet app with
-// a signed request; they tap Approve; the wallet sends them straight back to this site in
-// their normal browser, with the answer in the address (encrypted).
+// The player is sent to the wallet app with an encrypted request; they tap Approve; the
+// wallet opens this site again with the encrypted answer in the address. The wallet app
+// always opens that address in a NEW browser tab (Phantom documents this), so the answer
+// is read in that new tab: every key it needs is kept in this browser's storage, and the
+// other open tabs follow through bridge.js's storage listener.
 //
-// Protocol: Phantom / Solflare "deeplinks" (https://docs.phantom.com/phantom-deeplinks).
-//   connect -> {public_key, session}    signMessage -> {signature}
-//   signAndSendTransaction -> {signature}
-// Encryption: x25519 key exchange + xsalsa20-poly1305 (TweetNaCl box), keys in base58.
-// Needs window.nacl (vendor/nacl.min.js, loaded by index.html before this module).
+// Protocol: Phantom / Solflare "deeplinks" (docs.phantom.com/phantom-deeplinks,
+// docs.solflare.com/solflare/technical/deeplinks). Encryption: x25519 + xsalsa20-poly1305
+// (TweetNaCl box), keys and data in base58. Needs window.nacl (vendor/nacl.min.js).
+//
+// Robustness (each of these broke a real connect):
+//  - Every request has its own id in the return PATH: /w/<step>/<wallet>/<id>. Its keys are kept
+//    under that id, so a double tap or an old answer arriving late can't be read with the
+//    wrong key, and the path survives wallets that glue their answer on with a second "?".
+//  - If the answer lands in another browser app (no keys there), we say so and offer to
+//    start again from that browser, in one tap.
 
-const STORE = 'solarkart.deeplink.v1';
-const RETURN_PARAM = 'dl';
+const STORE = 'solarkart.deeplink.v2';
+const KEEP_MS = 30 * 60 * 1000;            // requests older than this are forgotten
 
 const DL_WALLETS = {
-  phantom:  { base: 'https://phantom.app/ul/v1',  keyParam: 'phantom_encryption_public_key' },
-  solflare: { base: 'https://solflare.com/ul/v1', keyParam: 'solflare_encryption_public_key' },
+  phantom:  { base: 'https://phantom.app/ul/v1',  keyParam: 'phantom_encryption_public_key', name: 'Phantom' },
+  solflare: { base: 'https://solflare.com/ul/v1', keyParam: 'solflare_encryption_public_key', name: 'Solflare' },
 };
 
 export const supportsDeeplink = (id) => !!DL_WALLETS[id] && !!window.nacl;
@@ -48,52 +55,83 @@ export function b58decode(str) {
 }
 
 // ------------------------------------------------------------------ saved state (this browser)
-// {wallet, dappPub, dappSec, shared?, session?, address?, pending?}
-export function load() {
-  try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (_) { return null; }
+// { session: {wallet, dappPub, dappSec, shared, session, address} | null,
+//   requests: { <id>: {step, wallet, ts, dappPub, dappSec, shared?, pending?} } }
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (s && typeof s === 'object' && s.requests) return s;
+  } catch (_) {}
+  return { session: null, requests: {} };
 }
-function save(s) { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (_) {} }
-export function clear() { try { localStorage.removeItem(STORE); } catch (_) {} }
+function save(s) {
+  const now = Date.now();
+  for (const [id, r] of Object.entries(s.requests)) if (!r || now - (r.ts || 0) > KEEP_MS) delete s.requests[id];
+  try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (_) {}
+}
+export function clear() {
+  try { localStorage.removeItem(STORE); localStorage.removeItem('solarkart.deeplink.v1'); } catch (_) {}
+}
 
 /** Signed requests (sign / pay) can be sent for this wallet + address from this browser. */
 export function hasSession(walletId, address) {
-  const s = load();
+  const s = load().session;
   return !!(s && s.wallet === walletId && s.session && s.shared && (!address || s.address === address));
 }
 
-const returnUrl = (step) => `${location.origin}/?${RETURN_PARAM}=${step}`;
+const newId = () => b58encode(window.nacl.randomBytes(9));
+const returnUrl = (step, wallet, id) => `${location.origin}/w/${step}/${wallet}/${id}`;
+
+// One trip to the wallet at a time: a second tap while the wallet app is opening is ignored.
+let leavingUntil = 0;
+export function busy() { return Date.now() < leavingUntil; }
+// Back on the page without an answer (player switched back from the wallet): taps work again.
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') leavingUntil = 0; });
+}
+function go(url) {
+  leavingUntil = Date.now() + 4000;
+  location.href = url;
+}
 
 // ------------------------------------------------------------------ requests (leave the page)
 /** Step 1: open the wallet app to approve the connection. Must run inside a tap. */
 export function connect(walletId, cluster) {
+  if (busy()) return;
   const w = DL_WALLETS[walletId];
   const kp = window.nacl.box.keyPair();
-  save({ wallet: walletId, dappPub: b58encode(kp.publicKey), dappSec: b58encode(kp.secretKey), ts: Date.now() });
+  const id = newId();
+  const s = load();
+  s.requests[id] = { step: 'connect', wallet: walletId, ts: Date.now(), dappPub: b58encode(kp.publicKey), dappSec: b58encode(kp.secretKey) };
+  save(s);
   const q = new URLSearchParams({
     app_url: location.origin,
     dapp_encryption_public_key: b58encode(kp.publicKey),
-    redirect_link: returnUrl('connect'),
+    redirect_link: returnUrl('connect', walletId, id),
     cluster: cluster === 'mainnet' ? 'mainnet-beta' : (cluster || 'devnet'),
   });
-  location.href = `${w.base}/connect?${q}`;
+  go(`${w.base}/connect?${q}`);
 }
 
 function request(method, step, payload, pending) {
+  if (busy()) return;
   const s = load();
-  const w = DL_WALLETS[s && s.wallet];
-  if (!w || !s.session || !s.shared) throw new Error('CONNECT YOUR WALLET AGAIN');
+  const ses = s.session;
+  const w = DL_WALLETS[ses && ses.wallet];
+  if (!w || !ses.session || !ses.shared) throw new Error('CONNECT YOUR WALLET AGAIN');
   const nonce = window.nacl.randomBytes(24);
-  const box = window.nacl.box.after(new TextEncoder().encode(JSON.stringify({ ...payload, session: s.session })),
-    nonce, b58decode(s.shared));
-  s.pending = { step, ...pending, ts: Date.now() };
+  const box = window.nacl.box.after(new TextEncoder().encode(JSON.stringify({ ...payload, session: ses.session })),
+    nonce, b58decode(ses.shared));
+  const id = newId();
+  s.requests[id] = { step, wallet: ses.wallet, ts: Date.now(), shared: ses.shared, pending: pending || {} };
   save(s);
   const q = new URLSearchParams({
-    dapp_encryption_public_key: s.dappPub,
+    dapp_encryption_public_key: ses.dappPub,
     nonce: b58encode(nonce),
-    redirect_link: returnUrl(step),
+    redirect_link: returnUrl(step, ses.wallet, id),
     payload: b58encode(box),
   });
-  location.href = `${w.base}/${method}?${q}`;
+  go(`${w.base}/${method}?${q}`);
 }
 
 /** Step 2: sign the (free) sign-in message. Must run inside a tap. */
@@ -102,53 +140,76 @@ export function signMessage(messageText, pending = {}) {
     { message: messageText, ...pending });
 }
 
-/** Pay: the wallet signs and sends this transaction. Must run inside a tap. */
-export function signAndSend(txBytes, pending = {}) {
-  request('signAndSendTransaction', 'pay', { transaction: b58encode(txBytes) }, pending);
+/** Pay: the wallet only SIGNS the transaction; the server sends it on the game's network
+ *  (works whatever network the wallet app is set to). Must run inside a tap. */
+export function signTransaction(txBytes, pending = {}) {
+  request('signTransaction', 'pay', { transaction: b58encode(txBytes) }, pending);
 }
 
 // ------------------------------------------------------------------ coming back
-/** Reads the wallet's answer from the address bar (and removes it from the address).
- *  Returns null when this page load is not a wallet return, else
- *  {step, ok, wallet, address?, signature?, pending?, error?}. */
+/** All query values, even when a wallet glued its answer on with a second "?". */
+function returnParams(href) {
+  const i = href.indexOf('?');
+  const out = {};
+  if (i < 0) return out;
+  for (const part of href.slice(i + 1).split('#')[0].split(/[?&]/)) {
+    if (!part) continue;
+    const eq = part.indexOf('=');
+    const k = decodeURIComponent((eq < 0 ? part : part.slice(0, eq)).replace(/\+/g, ' '));
+    const v = eq < 0 ? '' : decodeURIComponent(part.slice(eq + 1).replace(/\+/g, ' '));
+    if (!(k in out)) out[k] = v;
+  }
+  return out;
+}
+
+/** Reads the wallet's answer when this page load is a wallet return (/w/<step>/<wallet>/<id>), and
+ *  takes it out of the address bar. Returns null for a normal page load, else
+ *  {step, ok, wallet, address?, signature?, transaction?, pending?, error?, retry?}
+ *  retry = 'connect': offer "connect again" (from this browser) instead of a dead end. */
 export function readReturn() {
-  const url = new URL(location.href);
-  const step = url.searchParams.get(RETURN_PARAM);
-  if (!step) return null;
-  const p = Object.fromEntries(url.searchParams.entries());
-  for (const k of [...url.searchParams.keys()]) url.searchParams.delete(k);
-  history.replaceState(null, '', url.pathname + url.hash);
+  const m = new URL(location.href).pathname.match(/^\/w\/(connect|sign|pay)\/([a-z]{3,20})\/([1-9A-HJ-NP-Za-km-z]{4,40})\/?$/);
+  if (!m) return null;
+  const [, step, pathWallet, id] = m;
+  const p = returnParams(location.href);
+  history.replaceState(null, '', '/');
 
   const s = load();
-  const w = DL_WALLETS[s && s.wallet];
-  const out = { step, ok: false, wallet: s && s.wallet, pending: s && s.pending };
-  if (!s || !w) return { ...out, error: 'OPEN THE GAME IN THE SAME BROWSER YOU STARTED IN, THEN CONNECT AGAIN' };
+  const req = s.requests[id];
+  if (!req) {
+    // No keys for this answer in this browser: it was opened in another browser app, or it
+    // is an old answer that was already used.
+    return { step, ok: false, wallet: DL_WALLETS[pathWallet] ? pathWallet : '', retry: 'connect',
+      error: 'YOUR WALLET OPENED A DIFFERENT BROWSER. CONNECT AGAIN FROM HERE (ONE TAP)' };
+  }
+  delete s.requests[id];                       // each answer is read once
+  const w = DL_WALLETS[req.wallet];
+  const out = { step, ok: false, wallet: req.wallet, pending: req.pending };
   if (p.errorCode || p.errorMessage) {
-    const cancelled = String(p.errorCode) === '4001' || /reject|cancel|denied/i.test(p.errorMessage || '');
-    if (s.pending) { delete s.pending; save(s); }
+    save(s);
+    const cancelled = String(p.errorCode) === '4001' || /reject|cancel|denied|declin/i.test(p.errorMessage || '');
     return { ...out, error: cancelled ? 'YOU CANCELLED IN THE WALLET' : String(p.errorMessage || 'WALLET ERROR').toUpperCase().slice(0, 90) };
   }
   try {
     if (step === 'connect') {
-      const walletPub = p[w.keyParam];
+      const walletPub = p[w.keyParam] || p.phantom_encryption_public_key || p.solflare_encryption_public_key;
       if (!walletPub || !p.data || !p.nonce) throw new Error('NO ANSWER FROM THE WALLET');
-      const shared = window.nacl.box.before(b58decode(walletPub), b58decode(s.dappSec));
+      const shared = window.nacl.box.before(b58decode(walletPub), b58decode(req.dappSec));
       const d = open(p.data, p.nonce, shared);
       if (!d.public_key || !d.session) throw new Error('NO ACCOUNT');
-      s.shared = b58encode(shared); s.session = d.session; s.address = d.public_key;
-      delete s.pending;
+      s.session = { wallet: req.wallet, dappPub: req.dappPub, dappSec: req.dappSec, shared: b58encode(shared), session: d.session, address: d.public_key };
       save(s);
       return { ...out, ok: true, address: d.public_key };
     }
-    if (!s.shared) throw new Error('CONNECT YOUR WALLET AGAIN');
-    const d = open(p.data, p.nonce, b58decode(s.shared));
-    const pending = s.pending;
-    delete s.pending;
+    if (!p.data || !p.nonce) throw new Error('NO ANSWER FROM THE WALLET');
+    const d = open(p.data, p.nonce, b58decode(req.shared));
     save(s);
+    if (step === 'pay' && d.transaction) return { ...out, ok: true, address: s.session && s.session.address, transaction: d.transaction };
     if (!d.signature) throw new Error('NO SIGNATURE');
-    return { ...out, ok: true, address: s.address, signature: d.signature, pending };
+    return { ...out, ok: true, address: s.session && s.session.address, signature: d.signature };
   } catch (e) {
-    return { ...out, error: String((e && e.message) || e).toUpperCase().slice(0, 90) };
+    save(s);
+    const why = String((e && e.message) || e).toUpperCase().slice(0, 90);
+    return { ...out, retry: step === 'connect' ? 'connect' : '', error: why };
   }
 }
 
