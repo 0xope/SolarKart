@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Scripts/PauseMenu.gd" id="1"]
+[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="2"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/checker.png" id="3"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeButton.gd" id="4"]
+
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+visible = false
+script = ExtResource("1")
+
+[node name="Root" type="Control" parent="."]
+texture_filter = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.02, 0.06, 0.66)
+
+[node name="Panel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -340.0
+offset_right = 400.0
+offset_bottom = 340.0
+mouse_filter = 2
+theme_type_variation = &"CardGold"
+unique_name_in_owner = true
+
+[node name="VBox" type="VBoxContainer" parent="Root/Panel"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 20
+
+[node name="Checker" type="TextureRect" parent="Root/Panel/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("3")
+
+[node name="Title" type="Label" parent="Root/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"ArcTitleGold"
+theme_override_font_sizes/font_size = 92
+text = "PAUSED"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Root/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 104)
+texture_filter = 4
+theme_type_variation = &"GoldButton"
+theme_override_font_sizes/font_size = 50
+text = "RESUME  >>"
+script = ExtResource("4")
+
+[node name="RestartButton" type="Button" parent="Root/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 86)
+texture_filter = 4
+theme_override_font_sizes/font_size = 38
+text = "RESTART RACE"
+script = ExtResource("4")
+
+[node name="MenuButton" type="Button" parent="Root/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 86)
+texture_filter = 4
+theme_override_font_sizes/font_size = 38
+text = "MAIN MENU"
+script = ExtResource("4")
+
+[node name="Hint" type="Label" parent="Root/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 28
+text = "ESC TO RESUME"
+horizontal_alignment = 1
+vertical_alignment = 1

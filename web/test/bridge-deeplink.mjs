@@ -24,7 +24,7 @@ Object.assign(globalThis, {
   document: { getElementById: (id) => (id === 'game' ? { contentWindow: gameWindow } : (dom[id] ||= el())) },
   localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
 });
-Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile', platform: 'Linux', maxTouchPoints: 5 }, configurable: true });
+Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile Safari', platform: 'iPhone', maxTouchPoints: 5 }, configurable: true });
 
 // ---- fake server
 const user = generateKeyPairSync('ed25519');

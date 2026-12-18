@@ -1,18 +1,37 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Game/Scripts/PauseMenu.gd" id="1"]
-[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="2"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/checker.png" id="3"]
-[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeButton.gd" id="4"]
+[ext_resource type="Script" path="res://Game/Scripts/PauseMenu.gd" id="s_pause"]
+[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/checker.png" id="checker"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeButton.gd" id="s_btn"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeFitLabel.gd" id="s_fit"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/phone.png" id="i_phone"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/leftright.png" id="i_leftright"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/gauge.png" id="i_gauge"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/bolt.png" id="i_bolt"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/create.png" id="i_create"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/eye.png" id="i_eye"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/speaker.png" id="i_speaker"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/music.png" id="i_music"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/vibrate.png" id="i_vibrate"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/monitor.png" id="i_monitor"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/gamepad.png" id="i_gamepad"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/gear_cyan.png" id="i_gear_cyan"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/arrow_next.png" id="i_arrow_next"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/reset.png" id="i_reset"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/flag.png" id="i_flag"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/arrow_back.png" id="i_arrow_back"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/trail.png" id="i_trail"]
 
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
 layer = 10
 visible = false
-script = ExtResource("1")
+script = ExtResource("s_pause")
 
 [node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
 texture_filter = 2
 layout_mode = 3
 anchors_preset = 15
@@ -20,87 +39,1293 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("2")
+theme = ExtResource("theme")
 
 [node name="Dim" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.01, 0.02, 0.06, 0.66)
+color = Color(0.01, 0.02, 0.06, 0.8)
 
-[node name="Panel" type="PanelContainer" parent="Root"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -400.0
-offset_top = -340.0
-offset_right = 400.0
-offset_bottom = 340.0
-mouse_filter = 2
-theme_type_variation = &"CardGold"
+[node name="Header" type="VBoxContainer" parent="Root"]
 unique_name_in_owner = true
-
-[node name="VBox" type="VBoxContainer" parent="Root/Panel"]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 44.0
+offset_top = 18.0
+offset_right = -44.0
+offset_bottom = 206.0
+grow_horizontal = 2
 mouse_filter = 2
 alignment = 1
-theme_override_constants/separation = 20
+theme_override_constants/separation = 0
 
-[node name="Checker" type="TextureRect" parent="Root/Panel/VBox"]
+[node name="Checker" type="TextureRect" parent="Root/Header"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 34)
 texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("checker")
 expand_mode = 1
 stretch_mode = 5
-mouse_filter = 2
-texture = ExtResource("3")
 
-[node name="Title" type="Label" parent="Root/Panel/VBox"]
+[node name="Title" type="Label" parent="Root/Header"]
 layout_mode = 2
 theme_type_variation = &"ArcTitleGold"
-theme_override_font_sizes/font_size = 92
+theme_override_font_sizes/font_size = 96
 text = "PAUSED"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="Root/Panel/VBox"]
+[node name="RaceInfo" type="Label" parent="Root/Header"]
 unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(0, 104)
-texture_filter = 4
-theme_type_variation = &"GoldButton"
-theme_override_font_sizes/font_size = 50
-text = "RESUME  >>"
-script = ExtResource("4")
-
-[node name="RestartButton" type="Button" parent="Root/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(0, 86)
-texture_filter = 4
-theme_override_font_sizes/font_size = 38
-text = "RESTART RACE"
-script = ExtResource("4")
-
-[node name="MenuButton" type="Button" parent="Root/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(0, 86)
-texture_filter = 4
-theme_override_font_sizes/font_size = 38
-text = "MAIN MENU"
-script = ExtResource("4")
-
-[node name="Hint" type="Label" parent="Root/Panel/VBox"]
 layout_mode = 2
 theme_type_variation = &"CyanLabel"
-theme_override_font_sizes/font_size = 28
-text = "ESC TO RESUME"
+theme_override_font_sizes/font_size = 30
+text = "SUNSET CANYON   -   LAP 2/3   -   3RD OF 4"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Body" type="HBoxContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_top = 226.0
+offset_right = -44.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="Actions" type="PanelContainer" parent="Root/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_type_variation = &"CardGold"
+
+[node name="VBox" type="VBoxContainer" parent="Root/Body/Actions"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 22
+
+[node name="ResumeButton" type="Button" parent="Root/Body/Actions/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 118)
+texture_filter = 4
+theme_type_variation = &"GoldButton"
+theme_override_font_sizes/font_size = 52
+text = "RESUME"
+script = ExtResource("s_btn")
+picture = ExtResource("i_arrow_next")
+fit_size = 52
+
+[node name="RestartButton" type="Button" parent="Root/Body/Actions/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 92)
+texture_filter = 4
+theme_override_font_sizes/font_size = 36
+text = "RESTART RACE"
+script = ExtResource("s_btn")
+picture = ExtResource("i_reset")
+fit_size = 36
+
+[node name="MenuButton" type="Button" parent="Root/Body/Actions/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 92)
+texture_filter = 4
+theme_type_variation = &"RedButton"
+theme_override_font_sizes/font_size = 36
+text = "MAIN MENU"
+script = ExtResource("s_btn")
+picture = ExtResource("i_arrow_back")
+fit_size = 36
+
+[node name="Note" type="Label" parent="Root/Body/Actions/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "QUITTING WHILE BEHIND COUNTS AS A LOSS"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+theme_override_colors/font_color = Color(1, 0.6, 0.2, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 24
+
+[node name="Hint" type="Label" parent="Root/Body/Actions/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 24
+text = "ESC OR START TO RESUME"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 24
+
+[node name="Options" type="PanelContainer" parent="Root/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Card"
+
+[node name="VBox" type="VBoxContainer" parent="Root/Body/Options"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Tabs" type="HBoxContainer" parent="Root/Body/Options/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TabControls" type="Button" parent="Root/Body/Options/VBox/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 66)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 28
+text = "CONTROLS"
+script = ExtResource("s_btn")
+picture = ExtResource("i_gamepad")
+fit_size = 28
+size_flags_horizontal = 3
+
+[node name="TabAudio" type="Button" parent="Root/Body/Options/VBox/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 66)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 28
+text = "SOUND"
+script = ExtResource("s_btn")
+picture = ExtResource("i_speaker")
+fit_size = 28
+size_flags_horizontal = 3
+
+[node name="TabGame" type="Button" parent="Root/Body/Options/VBox/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 66)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 28
+text = "GAME"
+script = ExtResource("s_btn")
+picture = ExtResource("i_gear_cyan")
+fit_size = 28
+size_flags_horizontal = 3
+
+[node name="ControlsPage" type="VBoxContainer" parent="Root/Body/Options/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="TouchRow" type="PanelContainer" parent="Root/Body/Options/VBox/ControlsPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/TouchRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/ControlsPage/TouchRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_phone")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/TouchRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/ControlsPage/TouchRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "TOUCH BUTTONS"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/ControlsPage/TouchRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "On-screen racing buttons"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/TouchRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="TouchAuto" type="Button" parent="Root/Body/Options/VBox/ControlsPage/TouchRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(96, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "AUTO"
+script = ExtResource("s_btn")
+fit_size = 24
+
+[node name="TouchOn" type="Button" parent="Root/Body/Options/VBox/ControlsPage/TouchRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(96, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "ON"
+script = ExtResource("s_btn")
+fit_size = 24
+
+[node name="TouchOff" type="Button" parent="Root/Body/Options/VBox/ControlsPage/TouchRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(96, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "OFF"
+script = ExtResource("s_btn")
+fit_size = 24
+
+[node name="SteerRow" type="PanelContainer" parent="Root/Body/Options/VBox/ControlsPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/SteerRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/ControlsPage/SteerRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_leftright")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/SteerRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/ControlsPage/SteerRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "STEERING"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/ControlsPage/SteerRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Arrow buttons, or turn the phone like a wheel"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/SteerRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="SteerButtons" type="Button" parent="Root/Body/Options/VBox/ControlsPage/SteerRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(150, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "BUTTONS"
+script = ExtResource("s_btn")
+fit_size = 24
+
+[node name="SteerTilt" type="Button" parent="Root/Body/Options/VBox/ControlsPage/SteerRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(150, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "TILT"
+script = ExtResource("s_btn")
+fit_size = 24
+
+[node name="TiltRow" type="PanelContainer" parent="Root/Body/Options/VBox/ControlsPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/TiltRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/ControlsPage/TiltRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_trail")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/TiltRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/ControlsPage/TiltRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "TILT SENSITIVITY"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/ControlsPage/TiltRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Higher = less turning for full lock"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/TiltRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="TiltValue" type="Label" parent="Root/Body/Options/VBox/ControlsPage/TiltRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 28
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+custom_minimum_size = Vector2(92, 0)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 28
+
+[node name="TiltSlider" type="HSlider" parent="Root/Body/Options/VBox/ControlsPage/TiltRow/HBox/Slot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 44)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 50.0
+max_value = 150.0
+step = 10.0
+value = 100.0
+
+[node name="GasRow" type="PanelContainer" parent="Root/Body/Options/VBox/ControlsPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/GasRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/ControlsPage/GasRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_gauge")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/GasRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/ControlsPage/GasRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "AUTO GAS"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/ControlsPage/GasRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "The kart speeds up by itself. Brake to slow down"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/GasRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="AutoGas" type="CheckButton" parent="Root/Body/Options/VBox/ControlsPage/GasRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+
+[node name="SizeRow" type="PanelContainer" parent="Root/Body/Options/VBox/ControlsPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/SizeRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/ControlsPage/SizeRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_create")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/SizeRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/ControlsPage/SizeRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "BUTTON SIZE"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/ControlsPage/SizeRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Bigger or smaller touch buttons (live preview)"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/SizeRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="SizeValue" type="Label" parent="Root/Body/Options/VBox/ControlsPage/SizeRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 28
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+custom_minimum_size = Vector2(92, 0)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 28
+
+[node name="SizeSlider" type="HSlider" parent="Root/Body/Options/VBox/ControlsPage/SizeRow/HBox/Slot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 44)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 70.0
+max_value = 130.0
+step = 5.0
+value = 100.0
+
+[node name="OpacityRow" type="PanelContainer" parent="Root/Body/Options/VBox/ControlsPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/OpacityRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/ControlsPage/OpacityRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_eye")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/OpacityRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/ControlsPage/OpacityRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "BUTTON OPACITY"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/ControlsPage/OpacityRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "See more of the track behind the buttons"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/ControlsPage/OpacityRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="OpacityValue" type="Label" parent="Root/Body/Options/VBox/ControlsPage/OpacityRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 28
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+custom_minimum_size = Vector2(92, 0)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 28
+
+[node name="OpacitySlider" type="HSlider" parent="Root/Body/Options/VBox/ControlsPage/OpacityRow/HBox/Slot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 44)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 30.0
+max_value = 100.0
+step = 10.0
+value = 100.0
+
+[node name="Foot" type="HBoxContainer" parent="Root/Body/Options/VBox/ControlsPage"]
+layout_mode = 2
+alignment = 2
+
+[node name="NoTouch" type="Label" parent="Root/Body/Options/VBox/ControlsPage/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 22
+text = "TOUCH BUTTONS ARE OFF ON THIS DEVICE"
+horizontal_alignment = 0
+vertical_alignment = 1
+size_flags_horizontal = 3
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 22
+
+[node name="ResetButtons" type="Button" parent="Root/Body/Options/VBox/ControlsPage/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(260, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "RESET BUTTONS"
+script = ExtResource("s_btn")
+picture = ExtResource("i_reset")
+fit_size = 24
+
+[node name="AudioPage" type="VBoxContainer" parent="Root/Body/Options/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="MuteRow" type="PanelContainer" parent="Root/Body/Options/VBox/AudioPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/AudioPage/MuteRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/AudioPage/MuteRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_speaker")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/AudioPage/MuteRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/AudioPage/MuteRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "MUTE ALL"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/AudioPage/MuteRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Every sound and the music off"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/AudioPage/MuteRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="MuteAll" type="CheckButton" parent="Root/Body/Options/VBox/AudioPage/MuteRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+
+[node name="MasterRow" type="PanelContainer" parent="Root/Body/Options/VBox/AudioPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/AudioPage/MasterRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/AudioPage/MasterRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_speaker")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/AudioPage/MasterRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/AudioPage/MasterRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "MASTER VOLUME"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/AudioPage/MasterRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Everything you hear"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/AudioPage/MasterRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="MasterValue" type="Label" parent="Root/Body/Options/VBox/AudioPage/MasterRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 28
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+custom_minimum_size = Vector2(92, 0)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 28
+
+[node name="MasterSlider" type="HSlider" parent="Root/Body/Options/VBox/AudioPage/MasterRow/HBox/Slot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 44)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 0.0
+max_value = 100.0
+step = 5.0
+value = 100.0
+
+[node name="MusicRow" type="PanelContainer" parent="Root/Body/Options/VBox/AudioPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/AudioPage/MusicRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/AudioPage/MusicRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_music")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/AudioPage/MusicRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/AudioPage/MusicRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "MUSIC"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/AudioPage/MusicRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Race soundtrack"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/AudioPage/MusicRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="MusicValue" type="Label" parent="Root/Body/Options/VBox/AudioPage/MusicRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 28
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+custom_minimum_size = Vector2(92, 0)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 28
+
+[node name="MusicSlider" type="HSlider" parent="Root/Body/Options/VBox/AudioPage/MusicRow/HBox/Slot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 44)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 0.0
+max_value = 100.0
+step = 5.0
+value = 100.0
+
+[node name="SfxRow" type="PanelContainer" parent="Root/Body/Options/VBox/AudioPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/AudioPage/SfxRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/AudioPage/SfxRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_bolt")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/AudioPage/SfxRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/AudioPage/SfxRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "EFFECTS"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/AudioPage/SfxRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Engines, boosts, crashes"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/AudioPage/SfxRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="SfxValue" type="Label" parent="Root/Body/Options/VBox/AudioPage/SfxRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 28
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+custom_minimum_size = Vector2(92, 0)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 28
+
+[node name="SfxSlider" type="HSlider" parent="Root/Body/Options/VBox/AudioPage/SfxRow/HBox/Slot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 44)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 0.0
+max_value = 100.0
+step = 5.0
+value = 100.0
+
+[node name="GamePage" type="VBoxContainer" parent="Root/Body/Options/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="ShakeRow" type="PanelContainer" parent="Root/Body/Options/VBox/GamePage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/GamePage/ShakeRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/GamePage/ShakeRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_bolt")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/GamePage/ShakeRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/GamePage/ShakeRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "CAMERA SHAKE"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/GamePage/ShakeRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Bumps and boosts shake the view"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/GamePage/ShakeRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="CameraShake" type="CheckButton" parent="Root/Body/Options/VBox/GamePage/ShakeRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+
+[node name="RumbleRow" type="PanelContainer" parent="Root/Body/Options/VBox/GamePage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/GamePage/RumbleRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/GamePage/RumbleRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_vibrate")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/GamePage/RumbleRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/GamePage/RumbleRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "RUMBLE"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/GamePage/RumbleRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Controller and phone feedback"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/GamePage/RumbleRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="Rumble0" type="Button" parent="Root/Body/Options/VBox/GamePage/RumbleRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(88, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "OFF"
+script = ExtResource("s_btn")
+fit_size = 24
+
+[node name="Rumble1" type="Button" parent="Root/Body/Options/VBox/GamePage/RumbleRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(88, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "LOW"
+script = ExtResource("s_btn")
+fit_size = 24
+
+[node name="Rumble2" type="Button" parent="Root/Body/Options/VBox/GamePage/RumbleRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(88, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "MED"
+script = ExtResource("s_btn")
+fit_size = 24
+
+[node name="Rumble3" type="Button" parent="Root/Body/Options/VBox/GamePage/RumbleRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(88, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "HIGH"
+script = ExtResource("s_btn")
+fit_size = 24
+
+[node name="QualityRow" type="PanelContainer" parent="Root/Body/Options/VBox/GamePage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/GamePage/QualityRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/GamePage/QualityRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_monitor")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/GamePage/QualityRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/GamePage/QualityRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "QUALITY"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/GamePage/QualityRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "AUTO keeps the game smooth"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/GamePage/QualityRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="Quality0" type="Button" parent="Root/Body/Options/VBox/GamePage/QualityRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(88, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "LOW"
+script = ExtResource("s_btn")
+fit_size = 24
+
+[node name="Quality1" type="Button" parent="Root/Body/Options/VBox/GamePage/QualityRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(88, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "MED"
+script = ExtResource("s_btn")
+fit_size = 24
+
+[node name="Quality2" type="Button" parent="Root/Body/Options/VBox/GamePage/QualityRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(88, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "HIGH"
+script = ExtResource("s_btn")
+fit_size = 24
+
+[node name="Quality3" type="Button" parent="Root/Body/Options/VBox/GamePage/QualityRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(88, 56)
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "AUTO"
+script = ExtResource("s_btn")
+fit_size = 24
+
+[node name="GhostRow" type="PanelContainer" parent="Root/Body/Options/VBox/GamePage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Row"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Body/Options/VBox/GamePage/GhostRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Root/Body/Options/VBox/GamePage/GhostRow/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("i_eye")
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Root/Body/Options/VBox/GamePage/GhostRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="Root/Body/Options/VBox/GamePage/GhostRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "GHOST"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 30
+
+[node name="Desc" type="Label" parent="Root/Body/Options/VBox/GamePage/GhostRow/HBox/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Free Race: your best run + live time gap"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.71, 0.85, 1)
+clip_text = true
+script = ExtResource("s_fit")
+max_size = 20
+
+[node name="Slot" type="HBoxContainer" parent="Root/Body/Options/VBox/GamePage/GhostRow/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="Ghost" type="CheckButton" parent="Root/Body/Options/VBox/GamePage/GhostRow/HBox/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0

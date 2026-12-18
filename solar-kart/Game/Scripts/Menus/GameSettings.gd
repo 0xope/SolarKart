@@ -44,6 +44,9 @@ static var touch_controls := 0      # 0 auto, 1 always on, 2 off
 static var ghost := true            # Free Race: show your best-run ghost + live gap
 static var auto_gas := true         # touch: the kart accelerates by itself (brake to slow down)
 static var tilt_steer := false      # touch: steer by turning the phone (TiltInput)
+static var tilt_sens := 1.0         # tilt: 0.5 (turn further) .. 1.5 (twitchy)
+static var touch_scale := 1.0       # touch buttons size: 0.7 .. 1.3
+static var touch_opacity := 1.0     # touch buttons: 0.3 (see-through) .. 1.0
 
 static func ensure_loaded() -> void:
 	if _loaded:
@@ -68,6 +71,9 @@ static func ensure_loaded() -> void:
 		ghost = bool(cfg.get_value("gameplay", "ghost", ghost))
 		auto_gas = bool(cfg.get_value("gameplay", "auto_gas", auto_gas))
 		tilt_steer = bool(cfg.get_value("gameplay", "tilt_steer", tilt_steer))
+		tilt_sens = clampf(float(cfg.get_value("gameplay", "tilt_sens", tilt_sens)), 0.5, 1.5)
+		touch_scale = clampf(float(cfg.get_value("gameplay", "touch_scale", touch_scale)), 0.7, 1.3)
+		touch_opacity = clampf(float(cfg.get_value("gameplay", "touch_opacity", touch_opacity)), 0.3, 1.0)
 	apply_global()
 
 static func save() -> void:
@@ -88,6 +94,9 @@ static func save() -> void:
 	cfg.set_value("gameplay", "ghost", ghost)
 	cfg.set_value("gameplay", "auto_gas", auto_gas)
 	cfg.set_value("gameplay", "tilt_steer", tilt_steer)
+	cfg.set_value("gameplay", "tilt_sens", tilt_sens)
+	cfg.set_value("gameplay", "touch_scale", touch_scale)
+	cfg.set_value("gameplay", "touch_opacity", touch_opacity)
 	cfg.save(SAVE_PATH)
 
 static func reset_defaults() -> void:
@@ -107,6 +116,7 @@ static func reset_defaults() -> void:
 	ghost = true
 	auto_gas = true
 	tilt_steer = false
+	reset_touch_layout()
 	apply_global()
 	save()
 
@@ -283,6 +293,12 @@ static func _is_player_part(n: Node) -> bool:
 			return true
 		p = p.get_parent()
 	return false
+
+## Button size / see-through / tilt sensitivity back to normal (pause menu RESET BUTTONS).
+static func reset_touch_layout() -> void:
+	tilt_sens = 1.0
+	touch_scale = 1.0
+	touch_opacity = 1.0
 
 static func show_touch_controls() -> bool:
 	match touch_controls:

@@ -10,8 +10,11 @@
 // Page -> game   JSON string {source: "solar-kart-web", type, data}
 //
 // Phone browsers have no wallet extensions. There:
-//   Phantom / Solflare: "connect and come back" (deeplink.js). The wallet app opens, the player
-//     approves, and the wallet sends them back to this site in their own browser, connected.
+//   Android, Phantom / Solflare: Solana Mobile Wallet Adapter (vendor/mwa.js). The wallet app
+//     opens on top of the browser; the player approves once (connect + sign-in together) and
+//     the wallet closes, back to the SAME tab. No reload, no extra tab.
+//   iPhone, Phantom / Solflare: "connect and come back" (deeplink.js). The wallet answers in a
+//     NEW tab (Phantom always does that); every open tab picks the sign-in up (storage event).
 //   Other wallets: this site reopens inside that wallet's app (its in-app browser).
 import * as DL from './deeplink.js';
 
@@ -21,11 +24,11 @@ const SESSION_KEY = 'solarkart.session.v1';
 const enc = encodeURIComponent;
 
 const WALLETS = [
-  { id: 'phantom', name: 'Phantom', match: /phantom/i,
+  { id: 'phantom', name: 'Phantom', match: /phantom/i, mwa: true,
     install: 'https://phantom.com/download',
     browse: (u) => `https://phantom.app/ul/browse/${enc(u)}?ref=${enc(location.origin)}`,
     injected: () => window.phantom?.solana?.isPhantom ? window.phantom.solana : null },
-  { id: 'solflare', name: 'Solflare', match: /solflare/i,
+  { id: 'solflare', name: 'Solflare', match: /solflare/i, mwa: true,
     install: 'https://solflare.com/download',
     browse: (u) => `https://solflare.com/ul/v1/browse/${enc(u)}?ref=${enc(location.origin)}`,
     injected: () => window.solflare?.isSolflare ? window.solflare : null },
@@ -60,13 +63,41 @@ const isSolanaStandard = (w) =>
   !!w?.features?.['standard:connect'] && !!w?.features?.['solana:signMessage'] &&
   (w.chains || []).some((c) => String(c).startsWith('solana:'));
 
+// Android browsers: Solana Mobile Wallet Adapter registers itself as this standard wallet.
+const MWA_NAME = 'Mobile Wallet Adapter';
+const mwaWallet = () => standardWallets.find((w) => w.name === MWA_NAME && isSolanaStandard(w)) || null;
+const isAndroid = () => /android/i.test(navigator.userAgent);
+
 // ------------------------------------------------------------------ one wrapper for both wallet kinds
+/** The wallet's own adapter (extension / in-app browser), or on Android the Mobile Wallet
+ *  Adapter for wallets that support it. */
 function adapterFor(def) {
-  const std = standardWallets.find((w) => def.match.test(w.name || '') && isSolanaStandard(w));
-  if (std) {
+  const own = ownAdapterFor(def);
+  if (own) return own;
+  const m = def.mwa ? mwaWallet() : null;
+  return m ? standardAdapter(m, 'mwa') : null;
+}
+
+/** Only the wallet's own adapter: an extension, or being inside the wallet's app. */
+function ownAdapterFor(def) {
+  const std = standardWallets.find((w) => w.name !== MWA_NAME && def.match.test(w.name || '') && isSolanaStandard(w));
+  if (std) return standardAdapter(std, 'standard');
+  return injectedAdapter(def);
+}
+
+function standardAdapter(std, kind) {
+  {
     let account = null;
     return {
-      kind: 'standard',
+      kind,
+      // Connect + sign-in in ONE approval (Mobile Wallet Adapter: one trip to the wallet app).
+      signIn: kind === 'mwa' && std.features['solana:signIn'] ? async (input) => {
+        const out = await std.features['solana:signIn'].signIn(input);
+        const first = Array.isArray(out) ? out[0] : out;
+        if (!first || !first.account) throw new Error('NO_ACCOUNT');
+        account = first.account;
+        return { address: first.account.address, message: first.signedMessage, signature: first.signature };
+      } : null,
       icon: typeof std.icon === 'string' ? std.icon : '',
       async connect(silent) {
         const r = await std.features['standard:connect'].connect(silent ? { silent: true } : undefined);
@@ -96,6 +127,9 @@ function adapterFor(def) {
       },
     };
   }
+}
+
+function injectedAdapter(def) {
   const p = def.injected();
   if (p) {
     return {
@@ -137,7 +171,8 @@ const isMobile = () =>
   /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const anyWalletPresent = () => WALLETS.some((d) => adapterFor(d));
+// (a wallet extension or the wallet's in-app browser; the Android adapter doesn't count)
+const anyWalletPresent = () => WALLETS.some((d) => ownAdapterFor(d));
 
 function loadSession() {
   try {
@@ -381,12 +416,38 @@ async function signIn(adapter, address) {
   return d;
 }
 
+/** Connect + sign-in in a single wallet approval ("Sign In With Solana"). The wallet writes
+ *  the message from these fields; api/login checks the same things as for signIn(). */
+async function signInOnce(adapter) {
+  const n = await fetch('/api/nonce').then((r) => r.ok ? r.json() : Promise.reject(new Error('SERVER NOT READY')));
+  const out = await adapter.signIn({
+    domain: location.host,
+    statement: 'Sign in to Solar Kart. This is free and does not send a transaction.',
+    uri: location.origin,
+    version: '1',
+    nonce: n.nonce,
+    issuedAt: n.issuedAt,
+  });
+  send('wallet_progress', { stage: 'verifying', text: 'CHECKING YOUR SIGNATURE…' });
+  const message = new TextDecoder().decode(out.message);
+  const r = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ address: out.address, message, signature: bytesToBase64(out.signature) }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'SIGN-IN FAILED');
+  return { address: out.address, token: d.token, expiresAt: d.expiresAt };
+}
+
 async function connect(walletId) {
   const def = WALLETS.find((w) => w.id === walletId);
   if (!def) return send('wallet_error', { code: 'unknown', error: 'UNKNOWN WALLET' });
   if (busy) return;
   busy = true;
   try {
+    // Android: a tap in the first second may come before the wallet adapter has loaded.
+    if (def.mwa && isAndroid() && !mwaWallet()) await Promise.race([mwaReady, new Promise((r) => setTimeout(r, 3000))]);
     const adapter = await waitForAdapter(def, 600);
     if (!adapter) {
       if (isMobile() && !anyWalletPresent() && DL.supportsDeeplink(def.id)) {
@@ -409,14 +470,26 @@ async function connect(walletId) {
         error: isMobile() ? `${def.name.toUpperCase()} IS NOT AVAILABLE IN THIS APP` : `${def.name.toUpperCase()} IS NOT INSTALLED`,
       });
     }
-    send('wallet_progress', { stage: 'connecting', text: `APPROVE THE CONNECTION IN ${def.name.toUpperCase()}` });
-    const address = await adapter.connect(false);
+    let address, token, expiresAt;
     const saved = loadSession();
-    let token, expiresAt;
-    if (saved && saved.address === address) {
-      ({ token, expiresAt } = saved);
+    if (adapter.kind === 'mwa') {
+      // Android: the wallet app opens over the browser, one approval (connect + free sign-in),
+      // then it closes and the player is back in this same tab.
+      send('wallet_progress', { stage: 'connecting', text: 'APPROVE IN YOUR WALLET APP - YOU COME RIGHT BACK HERE' });
+      try { address = saved && saved.wallet === def.id ? await adapter.connect(true) : ''; } catch (_) { address = ''; }
+      if (address && saved.address === address) {
+        ({ token, expiresAt } = saved);
+      } else {
+        ({ address, token, expiresAt } = await signInOnce(adapter));
+      }
     } else {
-      ({ token, expiresAt } = await signIn(adapter, address));
+      send('wallet_progress', { stage: 'connecting', text: `APPROVE THE CONNECTION IN ${def.name.toUpperCase()}` });
+      address = await adapter.connect(false);
+      if (saved && saved.address === address) {
+        ({ token, expiresAt } = saved);
+      } else {
+        ({ token, expiresAt } = await signIn(adapter, address));
+      }
     }
     state.adapter = adapter; state.def = def; state.address = address; state.token = token;
     saveSession({ wallet: def.id, address, token, expiresAt });
@@ -468,6 +541,12 @@ async function ensureWallet() {
   if (state.adapter) return state.adapter;
   if (!state.def || !state.address) throw new Error('CONNECT YOUR WALLET FIRST');
   const adapter = await waitForAdapter(state.def, 1500);
+  if (adapter && adapter.kind === 'mwa') {
+    try {
+      const silent = await adapter.connect(true);          // cached approval: no app switch
+      if (silent === state.address) { state.adapter = adapter; return adapter; }
+    } catch (_) { /* falls through to a normal connect */ }
+  }
   if (!adapter) {
     if (isMobile() && DL.supportsDeeplink(state.def.id)) throw new Error('DISCONNECT, THEN CONNECT AGAIN TO PAY FROM THIS BROWSER');
     throw new Error(`${state.def.name.toUpperCase()} IS NOT AVAILABLE HERE`);
@@ -493,7 +572,7 @@ function walletList() {
   const wallets = WALLETS.map((d) => {
     const a = adapterFor(d);
     let action = 'install';
-    if (a) action = 'connect';
+    if (a) action = a.kind === 'mwa' ? 'open_app' : 'connect';
     else if (mobile && !inWalletApp) action = 'open_app';
     return { id: d.id, name: d.name, action, icon: a?.icon || '', install: d.install };
   });
@@ -540,7 +619,34 @@ function sendWhenReady(type, data) {
 // The site's network (devnet / mainnet), for the wallet's connect screen. Read once at start:
 // the connect link must open inside the player's tap, so it can't wait for the server then.
 let siteNetwork = 'devnet';
-fetch('/api/nonce').then((r) => r.ok ? r.json() : null).then((d) => { if (d && d.network) siteNetwork = d.network; }).catch(() => {});
+
+// Android browsers: load + register the Mobile Wallet Adapter (only there: 210 KB).
+const siteReady = fetch('/api/nonce').then((r) => (r.ok ? r.json() : null)).then((d) => (d && d.network) || 'devnet').catch(() => 'devnet');
+siteReady.then((n) => { siteNetwork = n; });
+let mwaReady = Promise.resolve();
+if (isAndroid() && !anyWalletPresent()) {
+  mwaReady = Promise.all([import('/vendor/mwa.js'), siteReady]).then(([m, net]) => {
+    m.register({
+      name: 'Solar Kart', uri: location.origin, icon: 'game/index.icon.png',
+      chains: [net === 'mainnet' ? 'solana:mainnet' : `solana:${net}`],
+    });
+  }).catch((e) => console.warn('Mobile Wallet Adapter unavailable', e));
+}
+
+// Signing in or out in another tab of this site (an iPhone wallet answers in a new tab):
+// every open tab follows, so whichever tab the player looks at shows the right state.
+window.addEventListener('storage', (e) => {
+  if (e.key !== SESSION_KEY) return;
+  const s = loadSession();
+  if (s && s.address !== state.address) {
+    restore();
+    pushState(true);
+    popup({ title: `${(state.def?.name || 'WALLET').toUpperCase()} CONNECTED`, text: 'Signed in from another tab. You can close the other Solar Kart tab.', tone: 'good', autoHide: 3500 });
+  } else if (!s && state.token) {
+    state.adapter = null; state.def = null; state.address = ''; state.token = ''; state.history = null;
+    pushState(false);
+  }
+});
 
 /** The page just reloaded because a wallet app sent the player back. Finish that step. */
 async function handleWalletReturn() {
