@@ -143,7 +143,12 @@ export function signMessage(messageText, pending = {}) {
 /** Pay: the wallet only SIGNS the transaction; the server sends it on the game's network
  *  (works whatever network the wallet app is set to). Must run inside a tap. */
 export function signTransaction(txBytes, pending = {}) {
-  request('signTransaction', 'pay', { transaction: b58encode(txBytes) }, pending);
+  request('signTransaction', 'pay', { transaction: b58encode(txBytes) }, { ...pending, mode: 'sign' });
+}
+
+/** Pay, second way: the wallet signs AND sends it (used when a wallet can't do the first). */
+export function signAndSend(txBytes, pending = {}) {
+  request('signAndSendTransaction', 'pay', { transaction: b58encode(txBytes) }, { ...pending, mode: 'send' });
 }
 
 // ------------------------------------------------------------------ coming back

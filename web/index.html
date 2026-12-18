@@ -45,20 +45,29 @@
     /* wallet popup (bridge.js): wallet steps that need a tap, and "connected" notes */
     #wpop {
       position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
-      background: rgba(5, 7, 15, .55); padding: 16px; font-family: system-ui, sans-serif;
+      background: rgba(5, 7, 15, .55); font-family: system-ui, sans-serif; box-sizing: border-box;
+      /* always centred inside the visible, safe part of the screen (notch, home bar) */
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+               max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     }
     #wpop[hidden] { display: none; }
     #wpop .card {
-      position: relative; width: min(420px, 100%); box-sizing: border-box; padding: 22px 22px 20px;
+      position: relative; width: min(440px, 100%); box-sizing: border-box; padding: 22px 22px 20px;
+      max-height: 100%; overflow-y: auto; overscroll-behavior: contain; margin: auto;
+      display: flex; flex-direction: column; align-items: stretch; text-align: center;
       background: linear-gradient(180deg, #14204A, #0B1230); border: 3px solid #22E5FF; border-radius: 14px;
       box-shadow: 0 0 0 3px #05070F, 0 12px 40px rgba(0, 0, 0, .6); text-align: center; color: #fff;
     }
     #wpop[data-tone="good"] .card { border-color: #3BF07A; }
     #wpop[data-tone="bad"] .card { border-color: #FF4D6A; }
-    #wpopTitle { font: italic 900 20px/1.2 system-ui, sans-serif; letter-spacing: 1.5px; margin: 0 26px 8px; }
-    #wpopText { font-size: 15px; line-height: 1.4; color: #C9D6F2; }
+    /* Long words (addresses, codes) break instead of pushing the card off-centre. */
+    #wpopTitle, #wpopText { overflow-wrap: anywhere; word-break: break-word; hyphens: auto; text-align: center; }
+    #wpopTitle { font: italic 900 20px/1.2 system-ui, sans-serif; letter-spacing: 1.5px; margin: 0 40px 8px; }
+    #wpopText { font-size: 15px; line-height: 1.45; color: #C9D6F2; max-width: 100%; }
+    #wpopText:empty { display: none; }
     #wpopBtn {
-      margin-top: 16px; width: 100%; min-height: 54px; border: 0; border-radius: 10px; cursor: pointer;
+      margin-top: 16px; width: 100%; min-height: 54px; border: 0; border-radius: 10px; cursor: pointer; flex: none;
+      padding: 10px 14px; white-space: normal; overflow-wrap: anywhere;
       background: linear-gradient(180deg, #FFE066, #FFB020); color: #14204A;
       font: italic 900 18px/1 system-ui, sans-serif; letter-spacing: 1px; box-shadow: 0 4px 0 #B86E00;
     }

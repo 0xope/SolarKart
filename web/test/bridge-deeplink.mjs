@@ -141,5 +141,26 @@ fromGame('wallet_refresh'); await wait(400);
 assert.equal(last('shop_result').data.ok, false);
 assert.match(dom.wpopText.textContent, /CANCELLED/);
 console.log('  ok cancel in Phantom: told, nothing bought');
+
+// 6. a wallet that can't "sign only": one tap to pay the other way, then it works
+fromGame('shop_purchase', { item_id: 'skin_z' }); await wait(60);
+await wait(4100);
+dom.wpopBtn.onclick();
+const broken = new URL(new URL(loc.href).searchParams.get('redirect_link'));
+broken.searchParams.set('errorCode', '-32603'); broken.searchParams.set('errorMessage', 'Invariant Violation: userKeyString not found ' + address);
+await loadPage(broken.toString());
+assert.match(dom.wpopTitle.textContent, /ONE MORE STEP/);
+assert.doesNotMatch(dom.wpopText.textContent, /INVARIANT|USERKEY/i);
+dom.wpopBtn.onclick(); await wait(120);            // CONTINUE -> new order -> "OPEN PHANTOM"
+assert.match(dom.wpopBtn.textContent, /OPEN PHANTOM/);
+await wait(4100);
+dom.wpopBtn.onclick();
+const send2 = phantomAnswers(() => ({ signature: '5'.repeat(88) }));
+assert.equal(send2.path, '/ul/v1/signAndSendTransaction');
+await loadPage(send2.back);
+fromGame('wallet_refresh'); await wait(400);
+assert.ok(last('shop_result').data.ok, JSON.stringify(last('shop_result')));
+assert.ok(!fromPage.some((m) => /INVARIANT|USERKEY/i.test(JSON.stringify(m.data))), 'raw wallet error never shown');
+console.log('  ok wallet can\'t sign-only: one tap, it sends the payment itself, item unlocked');
 console.log('bridge deeplink test passed');
 process.exit(0);

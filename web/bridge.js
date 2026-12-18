@@ -307,9 +307,15 @@ const base58 = DL.b58encode;
 
 /** Pay for a shop item / garage upgrade in SGA (api/shop.js). The wallet signs and sends a
  *  plain payment to the treasury; the server checks it on-chain. */
-async function shopPurchase(data) {
+/** Two ways to pay, tried in this order:
+ *   'sign': the wallet only signs; our server sends it on the game's network (works whatever
+ *           network the wallet app is set to)
+ *   'send': the wallet signs and sends it itself (for wallets that can't do 'sign')
+ *  In-page wallets fall back from 'sign' to 'send' by themselves; phone links offer it in
+ *  one tap (handleWalletReturn). */
+async function shopPurchase(data, mode = 'sign') {
   const item = String(data.item_id || '');
-  const reply = (d) => send('shop_result', { item_id: item, ...d });
+  const reply = (d) => sendWhenReady('shop_result', { item_id: item, ...d });
   if (!state.token) return reply({ ok: false, error: 'CONNECT YOUR WALLET FIRST' });
   const api = async (body) => {
     const r = await fetch('/api/shop', {
@@ -339,18 +345,27 @@ async function shopPurchase(data) {
         title: `PAY WITH ${name}`,
         text: `${order.price} SGA. Approve in ${state.def.name} and you come right back to the game.`,
         button: `OPEN ${name}`,
-        onTap: () => DL.signTransaction(unsigned, { order: order.order, item, price: order.price }),
+        onTap: () => (mode === 'send' ? DL.signAndSend : DL.signTransaction)(unsigned, { order: order.order, item, price: order.price }),
         onClose: () => reply({ ok: false, error: 'PAYMENT CANCELLED' }),
       });
       return undefined;
     }
     send('shop_progress', { item_id: item, text: 'APPROVE THE PAYMENT IN YOUR WALLET' });
     let paid;
-    if (adapter.signTransaction) {
+    let signed = null;
+    if (adapter.signTransaction && mode === 'sign') {
       // The wallet only signs; our server sends it on the game's network. (When the wallet
       // sends it itself, it uses ITS network: a wallet on mainnet fails a devnet payment
       // with "Transaction simulation failed".)
-      const signed = await adapter.signTransaction(unsigned, chain);
+      try {
+        signed = await adapter.signTransaction(unsigned, chain);
+      } catch (e) {
+        if (isCancel(e) || !adapter.signAndSendTransaction) throw e;
+        console.warn('Solar Kart: the wallet could not sign only, it will send the payment itself.', e);
+        send('shop_progress', { item_id: item, text: 'ONE MORE TIME: APPROVE IN YOUR WALLET' });
+      }
+    }
+    if (signed) {
       send('shop_progress', { item_id: item, text: 'SENDING PAYMENT...' });
       paid = await api({ action: 'submit', order: order.order, tx: bytesToBase64(signed) });
     } else {
@@ -368,15 +383,33 @@ async function shopPurchase(data) {
   return undefined;
 }
 
-/** Player-friendly payment errors (raw wallet / RPC text is not for players). */
+const isCancel = (e) => e?.code === 4001 || /reject|denied|cancel|declin/i.test(String((e && e.message) || e));
+
+/** Short, player-friendly payment errors. Raw wallet / network text (stack-like messages,
+ *  internal names, long keys) never reaches the player; it goes to the console instead. */
 function payError(e) {
   const m = String((e && e.message) || e);
-  if (/reject|denied|cancel|declin/i.test(m)) return 'PAYMENT CANCELLED';
-  if (/simulation failed|-32002/i.test(m)) return 'YOUR WALLET COULD NOT CHECK THE PAYMENT. TRY AGAIN';
-  if (/insufficient|not enough/i.test(m)) return m.toUpperCase().includes('SOL') ? m.toUpperCase().slice(0, 120) : 'NOT ENOUGH SGA FOR THIS';
-  if (/fetch|network|failed to fetch/i.test(m) && !/REFUSED/.test(m)) return 'NO CONNECTION. TRY AGAIN';
-  return m.toUpperCase().slice(0, 120);
+  if (isCancel(e)) return 'PAYMENT CANCELLED';
+  // A wallet looking for an account it doesn't have: it is set to another account.
+  const key = (m.match(/[1-9A-HJ-NP-Za-km-z]{32,44}/) || [])[0];
+  if (/not found|unknown account|no account|invariant/i.test(m)) {
+    console.warn('Solar Kart: wallet error', m);
+    if (key && state.address && key === state.address) return `SWITCH YOUR WALLET APP TO ${short(state.address)}, THEN TRY AGAIN`;
+    return 'YOUR WALLET COULD NOT SIGN THIS. TRY AGAIN';
+  }
+  if (/simulation failed|-32002/i.test(m)) {
+    console.warn('Solar Kart: wallet error', m);
+    // The wallet checked the payment on another network than the game's.
+    return siteNetwork !== 'mainnet' ? `SET YOUR WALLET APP TO ${siteNetwork.toUpperCase()} (TEST NETWORK), THEN TRY AGAIN` : 'YOUR WALLET COULD NOT CHECK THE PAYMENT. TRY AGAIN';
+  }
+  if (/insufficient|not enough/i.test(m)) return /SOL\b/.test(m.toUpperCase()) ? 'NOT ENOUGH SOL FOR THE NETWORK FEE' : 'NOT ENOUGH SGA FOR THIS';
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return 'NO CONNECTION. TRY AGAIN';
+  // Our own server messages are already short and clear (capitals, no internals).
+  if (/^[A-Z0-9 .,:'()!?-]{3,100}$/.test(m)) return m;
+  console.warn('Solar Kart: payment error', m);
+  return 'PAYMENT FAILED. TRY AGAIN';
 }
+const short = (a) => (a && a.length > 10 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a || '');
 
 /** Real boards from api/leaderboard.js (filled by the race server's match results). */
 async function leaderboard(data) {
@@ -614,7 +647,7 @@ const pop = {
   text: document.getElementById('wpopText'), btn: document.getElementById('wpopBtn'),
   close: document.getElementById('wpopClose'), timer: 0, onClose: null,
 };
-function popup({ title, text, button = '', onTap = null, onClose = null, autoHide = 0, tone = 'info' }) {
+function popup({ title, text, button = '', onTap = null, onClose = null, autoHide = 0, tone = 'info', keepOpen = false }) {
   if (!pop.root) { if (onTap) onTap(); return; }
   clearTimeout(pop.timer);
   pop.title.textContent = title;
@@ -622,7 +655,12 @@ function popup({ title, text, button = '', onTap = null, onClose = null, autoHid
   pop.root.dataset.tone = tone;
   pop.btn.hidden = !button;
   pop.btn.textContent = button;
-  pop.btn.onclick = onTap ? () => { pop.btn.disabled = true; pop.btn.textContent = 'OPENING…'; onTap(); setTimeout(() => hidePopup(false), 1500); } : null;
+  pop.btn.onclick = onTap ? () => {
+    pop.btn.disabled = true;
+    pop.btn.textContent = keepOpen ? 'ONE MOMENT…' : 'OPENING…';
+    onTap();
+    if (!keepOpen) setTimeout(() => hidePopup(false), 1500);
+  } : null;
   pop.btn.disabled = false;
   pop.onClose = onClose;
   pop.close.onclick = () => hidePopup(true);
@@ -692,9 +730,29 @@ async function handleWalletReturn() {
       });
       return;
     }
+    if (ret.step === 'pay' && ret.pending) {
+      const item = String(ret.pending.item || '');
+      const err = { message: ret.error };
+      if (ret.pending.mode === 'sign' && !isCancel(err) && def) {
+        // This wallet couldn't "sign only": offer the other way (the wallet sends it itself).
+        console.warn('Solar Kart: wallet error', ret.error);
+        popup({
+          title: 'ONE MORE STEP', tone: 'info',
+          text: `${def.name} needs to send this payment itself. Tap below and approve once more.`,
+          button: 'CONTINUE',
+          onTap: () => shopPurchase({ item_id: item }, 'send'),
+          onClose: () => sendWhenReady('shop_result', { item_id: item, ok: false, error: 'PAYMENT CANCELLED' }),
+          keepOpen: true,
+        });
+        return;
+      }
+      const msg = payError(err);
+      popup({ title: 'PAYMENT', text: msg, tone: 'bad', autoHide: 5000 });
+      sendWhenReady('shop_result', { item_id: item, ok: false, error: msg });
+      return;
+    }
     popup({ title: name, text: ret.error, tone: 'bad', autoHide: 5000 });
-    if (ret.step === 'pay' && ret.pending) sendWhenReady('shop_result', { item_id: ret.pending.item, ok: false, error: payError(ret.error) });
-    else sendWhenReady('wallet_error', { code: 'failed', wallet: ret.wallet, error: ret.error });
+    sendWhenReady('wallet_error', { code: 'failed', wallet: ret.wallet, error: ret.error });
     return;
   }
   if (ret.step === 'connect') {

@@ -47,7 +47,7 @@ globalThis.fetch = async (url, opt = {}) => {
 };
 
 // fake Mobile Wallet Adapter (what vendor/mwa.js registers on Android)
-let appTrips = 0; let authorized = false; let submits = 0;
+let appTrips = 0; let authorized = false; let submits = 0; let signOnlyBroken = false; let sends = 0;
 const account = { address, chains: ['solana:devnet'] };
 const mwa = {
   name: 'Mobile Wallet Adapter', icon: '', chains: ['solana:devnet'], accounts: [],
@@ -62,10 +62,11 @@ const mwa = {
     } },
     'solana:signTransaction': { signTransaction: async ({ transaction, chain }) => {
       appTrips++; assert.equal(chain, 'solana:devnet');
+      if (signOnlyBroken) throw new Error('Invariant Violation: userKeyString not found ' + address);
       return [{ signedTransaction: new Uint8Array(Buffer.from('signed:' + Buffer.from(transaction).toString())) }];
     } },
     'solana:signAndSendTransaction': { signAndSendTransaction: async ({ transaction, chain }) => {
-      appTrips++; assert.equal(Buffer.from(transaction).toString(), 'unsigned-tx'); assert.equal(chain, 'solana:devnet');
+      appTrips++; sends++; assert.equal(Buffer.from(transaction).toString(), 'unsigned-tx'); assert.equal(chain, 'solana:devnet');
       return [{ signature: new Uint8Array(64).fill(7) }];
     } },
   },
@@ -96,6 +97,16 @@ assert.ok(last('shop_result').data.ok, JSON.stringify(last('shop_result')));
 assert.equal(appTrips, 2, 'payment = one more approval');
 assert.equal(submits, 1, 'wallet signed, OUR server sent it (right network)');
 console.log('  ok shop payment: one approval, same tab');
+
+// a wallet that can't "sign only" (the Invariant Violation): falls back to sending it itself
+signOnlyBroken = true; const before = fromPage.length;
+fromGame('shop_purchase', { item_id: 'skin_x' }); await wait(200);
+const r2 = last('shop_result').data;
+assert.ok(r2.ok, JSON.stringify(r2));
+assert.equal(sends, 1, 'second way used');
+assert.ok(!fromPage.slice(before).some((m) => /INVARIANT|USERKEY/i.test(JSON.stringify(m.data))), 'raw wallet error never shown');
+console.log('  ok wallet can\'t sign-only -> pays the other way automatically, no raw error shown');
+signOnlyBroken = false;
 
 // another tab signs out -> this one follows
 store.delete('solarkart.session.v1');

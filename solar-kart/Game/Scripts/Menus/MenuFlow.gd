@@ -156,17 +156,24 @@ func show_toast(text: String, icon := "") -> void:
 	var font := _toast_label.get_theme_font("font")
 	var room := get_viewport().get_visible_rect().size.x - 2.0 * 44.0 - 160.0     # screen margins, icon, padding
 	var fs := 30
-	while fs > 18 and font.get_string_size(_toast_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+	while fs > 16 and font.get_string_size(_toast_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 1
 	_toast_label.add_theme_font_size_override("font_size", fs)
+	# Still too long at the smallest size: keep one line, end it with "…" (never wraps,
+	# never leaves the screen).
+	var too_long := font.get_string_size(_toast_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room
+	_toast_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if too_long else TextServer.OVERRUN_NO_TRIMMING
+	_toast_label.clip_text = too_long
+	_toast_label.custom_minimum_size.x = room if too_long else 0.0
 	if _toast_tw != null and _toast_tw.is_valid():
 		_toast_tw.kill()
 	if is_nan(_toast_y):
 		_toast_y = _toast.position.y
-	_toast.reset_size()
 	_toast.visible = true
 	_toast.modulate.a = 0.0
+	_center_toast()
 	await get_tree().process_frame
+	_center_toast()            # (after the label has its final size)
 	_toast.pivot_offset = _toast.size * 0.5
 	var y0 := _toast_y
 	_toast.position.y = y0 - 24.0
@@ -180,6 +187,14 @@ func show_toast(text: String, icon := "") -> void:
 	tw.chain().tween_callback(func():
 		_toast.hide()
 		_toast.position.y = y0)
+
+## The toast is anchored to the screen centre; reset_size() alone grows it to the RIGHT
+## only (long messages ended up off-centre). Size it to its content, then centre it.
+func _center_toast() -> void:
+	_toast.reset_size()
+	var w := _toast.get_combined_minimum_size().x
+	_toast.offset_left = -w * 0.5
+	_toast.offset_right = w * 0.5
 
 func _start_race(scene_path: String) -> void:
 	if _busy:
