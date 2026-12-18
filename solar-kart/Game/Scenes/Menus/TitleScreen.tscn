@@ -1,36 +1,38 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://502mvofg5dr5"]
 
-[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="1"]
-[ext_resource type="Script" path="res://Game/Scripts/Menus/TitleScreen.gd" id="2"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/slashes.png" id="3"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/avatar.png" id="4"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/coin.png" id="5"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/plus.png" id="6"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/logo_hd.png" id="7"]
-[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeButton.gd" id="8"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/flag.png" id="9"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/chevrons.png" id="10"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/trophy.png" id="11"]
+[ext_resource type="Theme" uid="uid://bbbo3paiivl51" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="1"]
+[ext_resource type="Script" uid="uid://cp8ow0qd1ssy6" path="res://Game/Scripts/Menus/TitleScreen.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://dmqu3cqcod0qd" path="res://Game/UI/Arcade/icons/slashes.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://4nbg82vjxqfd" path="res://Game/UI/Arcade/icons/avatar.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://m1v3wky25rf5" path="res://Game/UI/Arcade/icons/coin.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://furvsvh8daq" path="res://Game/UI/Arcade/logo_hd.png" id="7"]
+[ext_resource type="Script" uid="uid://ciyc1yfh7qdii" path="res://Game/UI/Arcade/ArcadeButton.gd" id="8"]
+[ext_resource type="Texture2D" uid="uid://c8ixgsewqcqe3" path="res://Game/UI/Arcade/icons/flag.png" id="9"]
+[ext_resource type="Texture2D" uid="uid://ca86crfullg0n" path="res://Game/UI/Arcade/icons/chevrons.png" id="10"]
+[ext_resource type="Texture2D" uid="uid://dxlqcxusg4mg1" path="res://Game/UI/Arcade/icons/trophy.png" id="11"]
 [ext_resource type="PackedScene" path="res://Game/UI/Arcade/ArcadeNavButton.tscn" id="12"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/garage.png" id="13"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/bag.png" id="14"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/wallet.png" id="15"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/book.png" id="16"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/gear.png" id="17"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/checker.png" id="18"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/exit.png" id="19"]
-
-
-[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeShape.gd" id="addshape"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/plus_navy.png" id="addplus"]
+[ext_resource type="Texture2D" uid="uid://dtgf0ey8s7db8" path="res://Game/UI/Arcade/icons/garage.png" id="13"]
+[ext_resource type="Texture2D" uid="uid://d2fcstbxvffgm" path="res://Game/UI/Arcade/icons/bag.png" id="14"]
+[ext_resource type="Texture2D" uid="uid://unyw3sdralol" path="res://Game/UI/Arcade/icons/wallet.png" id="15"]
+[ext_resource type="Texture2D" uid="uid://cu87mbw55tn5b" path="res://Game/UI/Arcade/icons/book.png" id="16"]
+[ext_resource type="Texture2D" uid="uid://c0okh084jhfjs" path="res://Game/UI/Arcade/icons/gear.png" id="17"]
+[ext_resource type="Texture2D" uid="uid://c1ufb0i5hqgpi" path="res://Game/UI/Arcade/icons/checker.png" id="18"]
+[ext_resource type="Texture2D" uid="uid://cg5ke5gncgy0t" path="res://Game/UI/Arcade/icons/exit.png" id="19"]
+[ext_resource type="Texture2D" uid="uid://buwceaptjkckg" path="res://Game/UI/Arcade/icons/plus_navy.png" id="addplus"]
+[ext_resource type="Script" uid="uid://b1u8meq8c5d6u" path="res://Game/UI/Arcade/ArcadeShape.gd" id="addshape"]
 
 [sub_resource type="StyleBox" id="AddN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = -1.0
+content_margin_top = -1.0
+content_margin_right = -1.0
+content_margin_bottom = -1.0
 script = ExtResource("addshape")
 fill_top = Color(1, 0.851, 0.231, 1)
 fill_bottom = Color(1, 0.624, 0.0392, 1)
 edge_top = Color(1, 0.953, 0.651, 1)
 edge_bottom = Color(1, 0.725, 0.18, 1)
-edge_width = 3.0
 glow_color = Color(1, 0.75, 0.2, 0.45)
 glow_size = 8.0
 gloss = 0.22
@@ -39,28 +41,18 @@ top_right = Vector2(4, 4)
 bottom_right = Vector2(14, 18)
 bottom_left = Vector2(4, 4)
 
-[sub_resource type="StyleBox" id="AddH"]
-script = ExtResource("addshape")
-fill_top = Color(1, 0.902, 0.4, 1)
-fill_bottom = Color(1, 0.69, 0.122, 1)
-edge_top = Color(1, 0.984, 0.863, 1)
-edge_bottom = Color(1, 0.824, 0.29, 1)
-edge_width = 3.0
-glow_color = Color(1, 0.8, 0.3, 0.7)
-glow_size = 14.0
-gloss = 0.22
-top_left = Vector2(14, 18)
-top_right = Vector2(4, 4)
-bottom_right = Vector2(14, 18)
-bottom_left = Vector2(4, 4)
-
 [sub_resource type="StyleBox" id="AddP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = -1.0
+content_margin_top = -1.0
+content_margin_right = -1.0
+content_margin_bottom = -1.0
 script = ExtResource("addshape")
 fill_top = Color(0.92, 0.66, 0.1, 1)
 fill_bottom = Color(0.85, 0.5, 0.02, 1)
 edge_top = Color(1, 0.85, 0.4, 1)
 edge_bottom = Color(0.9, 0.6, 0.1, 1)
-edge_width = 3.0
 glow_color = Color(1, 0.7, 0.2, 0.35)
 glow_size = 6.0
 gloss = 0.22
@@ -69,7 +61,27 @@ top_right = Vector2(4, 4)
 bottom_right = Vector2(14, 18)
 bottom_left = Vector2(4, 4)
 
-[node name="Title" type="Control"]
+[sub_resource type="StyleBox" id="AddH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = -1.0
+content_margin_top = -1.0
+content_margin_right = -1.0
+content_margin_bottom = -1.0
+script = ExtResource("addshape")
+fill_top = Color(1, 0.902, 0.4, 1)
+fill_bottom = Color(1, 0.69, 0.122, 1)
+edge_top = Color(1, 0.984, 0.863, 1)
+edge_bottom = Color(1, 0.824, 0.29, 1)
+glow_color = Color(1, 0.8, 0.3, 0.7)
+glow_size = 14.0
+gloss = 0.22
+top_left = Vector2(14, 18)
+top_right = Vector2(4, 4)
+bottom_right = Vector2(14, 18)
+bottom_left = Vector2(4, 4)
+
+[node name="Title" type="Control" unique_id=1429908182]
 texture_filter = 2
 layout_mode = 3
 anchors_preset = 15
@@ -80,140 +92,104 @@ grow_vertical = 2
 theme = ExtResource("1")
 script = ExtResource("2")
 
-[node name="TopBar" type="Control" parent="."]
+[node name="TopBar" type="Control" parent="." unique_id=608720020]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 0.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
 offset_bottom = 160.0
 mouse_filter = 2
 
-[node name="PlayerProfile" type="Panel" parent="TopBar"]
+[node name="PlayerProfile" type="Panel" parent="TopBar" unique_id=1744742673]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 44.0
 offset_top = 20.0
 offset_right = 506.0
 offset_bottom = 146.0
 theme_type_variation = &"ArcProfile"
 
-[node name="Slashes" type="TextureRect" parent="TopBar/PlayerProfile"]
+[node name="Slashes" type="TextureRect" parent="TopBar/PlayerProfile" unique_id=1497511070]
+modulate = Color(0.1, 0.5, 1, 0.75)
+texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
-anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 0.0
 offset_left = -96.0
 offset_top = 14.0
 offset_right = -30.0
 offset_bottom = 50.0
-modulate = Color(0.1, 0.5, 1, 0.75)
-texture_filter = 4
-expand_mode = 1
-stretch_mode = 5
 mouse_filter = 2
 texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Avatar" type="TextureRect" parent="TopBar/PlayerProfile"]
+[node name="Avatar" type="TextureRect" parent="TopBar/PlayerProfile" unique_id=708157071]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 32.0
 offset_top = 14.0
 offset_right = 144.0
 offset_bottom = 117.0
-texture_filter = 4
-expand_mode = 1
-stretch_mode = 5
 mouse_filter = 2
 texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="PlayerName" type="Label" parent="TopBar/PlayerProfile"]
+[node name="PlayerName" type="Label" parent="TopBar/PlayerProfile" unique_id=1913214818]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 162.0
 offset_top = 16.0
 offset_right = 434.0
 offset_bottom = 68.0
 theme_type_variation = &"ArcName"
 text = "RACER"
-horizontal_alignment = 0
 vertical_alignment = 1
-unique_name_in_owner = true
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="Level" type="Label" parent="TopBar/PlayerProfile"]
+[node name="Level" type="Label" parent="TopBar/PlayerProfile" unique_id=1956116719]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 162.0
 offset_top = 68.0
 offset_right = 216.0
 offset_bottom = 106.0
 theme_type_variation = &"ArcInfo"
 text = "LV.1"
-horizontal_alignment = 0
 vertical_alignment = 1
-unique_name_in_owner = true
 
-[node name="Dot" type="Label" parent="TopBar/PlayerProfile"]
+[node name="Dot" type="Label" parent="TopBar/PlayerProfile" unique_id=876247099]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 220.0
 offset_top = 68.0
 offset_right = 244.0
 offset_bottom = 106.0
 theme_type_variation = &"ArcInfo"
+theme_override_colors/font_color = Color(1, 0.824, 0.102, 1)
 text = "•"
 horizontal_alignment = 1
 vertical_alignment = 1
-unique_name_in_owner = true
-theme_override_colors/font_color = Color(1, 0.824, 0.102, 1)
 
-[node name="Rank" type="Label" parent="TopBar/PlayerProfile"]
+[node name="Rank" type="Label" parent="TopBar/PlayerProfile" unique_id=1586185100]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 248.0
 offset_top = 68.0
 offset_right = 434.0
 offset_bottom = 106.0
 theme_type_variation = &"ArcInfo"
-text = "RACER"
-horizontal_alignment = 0
-vertical_alignment = 1
-unique_name_in_owner = true
 theme_override_colors/font_color = Color(0.098, 0.941, 1, 1)
+text = "RACER"
+vertical_alignment = 1
 
-[node name="ProfileButton" type="Button" parent="TopBar/PlayerProfile"]
+[node name="ProfileButton" type="Button" parent="TopBar/PlayerProfile" unique_id=858263713]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -221,58 +197,47 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"ArcGhost"
 tooltip_text = "Profile"
+theme_type_variation = &"ArcGhost"
 
-[node name="CurrencyPanel" type="Panel" parent="TopBar"]
+[node name="CurrencyPanel" type="Panel" parent="TopBar" unique_id=1246710170]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
-anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 0.0
 offset_left = -421.0
 offset_top = 40.0
 offset_right = -44.0
 offset_bottom = 126.0
 theme_type_variation = &"ArcCurrency"
 
-[node name="SgaIcon" type="TextureRect" parent="TopBar/CurrencyPanel"]
+[node name="SgaIcon" type="TextureRect" parent="TopBar/CurrencyPanel" unique_id=1410228617]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 34.0
 offset_top = 11.0
 offset_right = 98.0
 offset_bottom = 75.0
-texture_filter = 4
-expand_mode = 1
-stretch_mode = 5
 mouse_filter = 2
 texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Balance" type="Label" parent="TopBar/CurrencyPanel"]
+[node name="Balance" type="Label" parent="TopBar/CurrencyPanel" unique_id=1192930105]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 106.0
-offset_top = 0.0
 offset_right = 255.0
 offset_bottom = 84.0
 theme_type_variation = &"ArcBalance"
 text = "0"
 horizontal_alignment = 2
 vertical_alignment = 1
-unique_name_in_owner = true
 clip_text = true
 
-[node name="AddFunds" type="Button" parent="TopBar/CurrencyPanel"]
+[node name="AddFunds" type="Button" parent="TopBar/CurrencyPanel" unique_id=1185042703]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
@@ -283,13 +248,13 @@ offset_top = 13.0
 offset_right = -40.0
 offset_bottom = 73.0
 tooltip_text = "Add SGA"
-theme_override_styles/focus = SubResource("AddH")
-theme_override_styles/hover = SubResource("AddH")
-theme_override_styles/pressed = SubResource("AddP")
-theme_override_styles/hover_pressed = SubResource("AddP")
 theme_override_styles/normal = SubResource("AddN")
+theme_override_styles/pressed = SubResource("AddP")
+theme_override_styles/hover = SubResource("AddH")
+theme_override_styles/hover_pressed = SubResource("AddP")
+theme_override_styles/focus = SubResource("AddH")
 
-[node name="Plus" type="TextureRect" parent="TopBar/CurrencyPanel/AddFunds"]
+[node name="Plus" type="TextureRect" parent="TopBar/CurrencyPanel/AddFunds" unique_id=1878077376]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
@@ -306,24 +271,22 @@ texture = ExtResource("addplus")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="GameLogo" type="TextureRect" parent="."]
+[node name="GameLogo" type="TextureRect" parent="." unique_id=723269440]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
-anchor_top = 0.0
 anchor_right = 0.5
-anchor_bottom = 0.0
 offset_left = -410.0
 offset_top = 20.0
 offset_right = 410.0
 offset_bottom = 324.0
-texture_filter = 4
-expand_mode = 1
-stretch_mode = 5
 mouse_filter = 2
 texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="PlayButton" type="Button" parent="."]
+[node name="PlayButton" type="Button" parent="." unique_id=1496638657]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
@@ -339,44 +302,37 @@ theme_type_variation = &"ArcPlay"
 text = "PLAY"
 script = ExtResource("8")
 
-[node name="Flag" type="TextureRect" parent="PlayButton"]
+[node name="Flag" type="TextureRect" parent="PlayButton" unique_id=1892190254]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 72.0
 offset_top = 22.0
 offset_right = 200.0
 offset_bottom = 122.0
-texture_filter = 4
-expand_mode = 1
-stretch_mode = 5
 mouse_filter = 2
 texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Chevrons" type="TextureRect" parent="PlayButton"]
+[node name="Chevrons" type="TextureRect" parent="PlayButton" unique_id=564892231]
+modulate = Color(0.72, 0.4, 0.02, 1)
+texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
-anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 0.0
 offset_left = -156.0
 offset_top = 40.0
 offset_right = -74.0
 offset_bottom = 104.0
-modulate = Color(0.72, 0.4, 0.02, 1)
-texture_filter = 4
-expand_mode = 1
-stretch_mode = 5
 mouse_filter = 2
 texture = ExtResource("10")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="NavigationButtons" type="Control" parent="."]
+[node name="NavigationButtons" type="Control" parent="." unique_id=1877539965]
 layout_mode = 1
-anchors_preset = -1
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
@@ -387,59 +343,39 @@ offset_right = 595.0
 offset_bottom = -88.0
 mouse_filter = 2
 
-[node name="LeaderboardButton" parent="NavigationButtons" instance=ExtResource("12")]
+[node name="LeaderboardButton" parent="NavigationButtons" unique_id=1830158103 instance=ExtResource("12")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 588.0
 offset_bottom = 84.0
 text = "LEADERBOARD"
 picture = ExtResource("11")
 
-[node name="GarageButton" parent="NavigationButtons" instance=ExtResource("12")]
+[node name="GarageButton" parent="NavigationButtons" unique_id=1778224787 instance=ExtResource("12")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 602.0
-offset_top = 0.0
 offset_right = 1190.0
 offset_bottom = 84.0
 text = "GARAGE"
 picture = ExtResource("13")
 
-[node name="ShopButton" parent="NavigationButtons" instance=ExtResource("12")]
+[node name="ShopButton" parent="NavigationButtons" unique_id=1314862565 instance=ExtResource("12")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 0.0
 offset_top = 94.0
 offset_right = 588.0
 offset_bottom = 178.0
 text = "SHOP"
 picture = ExtResource("14")
 
-[node name="WalletButton" parent="NavigationButtons" instance=ExtResource("12")]
+[node name="WalletButton" parent="NavigationButtons" unique_id=65434050 instance=ExtResource("12")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 602.0
 offset_top = 94.0
 offset_right = 1190.0
@@ -447,29 +383,20 @@ offset_bottom = 178.0
 text = "WALLET"
 picture = ExtResource("15")
 
-[node name="HowToPlayButton" parent="NavigationButtons" instance=ExtResource("12")]
+[node name="HowToPlayButton" parent="NavigationButtons" unique_id=730514615 instance=ExtResource("12")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 0.0
 offset_top = 188.0
 offset_right = 588.0
 offset_bottom = 272.0
 text = "HOW TO PLAY"
 picture = ExtResource("16")
 
-[node name="SettingsButton" parent="NavigationButtons" instance=ExtResource("12")]
+[node name="SettingsButton" parent="NavigationButtons" unique_id=386856142 instance=ExtResource("12")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 602.0
 offset_top = 188.0
 offset_right = 1190.0
@@ -477,77 +404,61 @@ offset_bottom = 272.0
 text = "SETTINGS"
 picture = ExtResource("17")
 
-[node name="BottomSection" type="Control" parent="."]
+[node name="BottomSection" type="Control" parent="." unique_id=1380665235]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 0.0
 offset_top = -76.0
-offset_right = 0.0
 offset_bottom = -24.0
 mouse_filter = 2
 
-[node name="TaglinePanel" type="Panel" parent="BottomSection"]
+[node name="TaglinePanel" type="Panel" parent="BottomSection" unique_id=1679933463]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
-anchor_top = 0.0
 anchor_right = 0.5
-anchor_bottom = 0.0
 offset_left = -452.0
-offset_top = 0.0
 offset_right = 452.0
 offset_bottom = 52.0
 mouse_filter = 2
 theme_type_variation = &"ArcTagline"
 
-[node name="CheckerL" type="TextureRect" parent="BottomSection/TaglinePanel"]
+[node name="CheckerL" type="TextureRect" parent="BottomSection/TaglinePanel" unique_id=794304680]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 44.0
 offset_top = 10.0
 offset_right = 132.0
 offset_bottom = 43.0
-texture_filter = 4
-expand_mode = 1
-stretch_mode = 5
 mouse_filter = 2
 texture = ExtResource("18")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="CheckerR" type="TextureRect" parent="BottomSection/TaglinePanel"]
+[node name="CheckerR" type="TextureRect" parent="BottomSection/TaglinePanel" unique_id=1230758707]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
-anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 0.0
 offset_left = -132.0
 offset_top = 10.0
 offset_right = -44.0
 offset_bottom = 43.0
-flip_h = true
-texture_filter = 4
-expand_mode = 1
-stretch_mode = 5
 mouse_filter = 2
 texture = ExtResource("18")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
 
-[node name="Tagline" type="Label" parent="BottomSection/TaglinePanel"]
+[node name="Tagline" type="Label" parent="BottomSection/TaglinePanel" unique_id=1951950301]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 134.0
-offset_top = 0.0
 offset_right = -134.0
 offset_bottom = -2.0
 theme_type_variation = &"ArcTaglineText"
@@ -555,36 +466,29 @@ text = "Race. Improve. Climb the Leaderboard."
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ExitButton" type="Button" parent="BottomSection"]
+[node name="ExitButton" type="Button" parent="BottomSection" unique_id=1021922583]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
-anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 0.0
 offset_left = -276.0
-offset_top = 0.0
 offset_right = -44.0
 offset_bottom = 52.0
 theme_type_variation = &"ArcExit"
 text = "EXIT GAME"
 script = ExtResource("8")
 
-[node name="Icon" type="TextureRect" parent="BottomSection/ExitButton"]
+[node name="Icon" type="TextureRect" parent="BottomSection/ExitButton" unique_id=1857796796]
+modulate = Color(1, 1, 1, 0.9)
+texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 28.0
 offset_top = 11.0
 offset_right = 54.0
 offset_bottom = 41.0
-modulate = Color(1, 1, 1, 0.9)
-texture_filter = 4
-expand_mode = 1
-stretch_mode = 5
 mouse_filter = 2
 texture = ExtResource("19")
+expand_mode = 1
+stretch_mode = 5

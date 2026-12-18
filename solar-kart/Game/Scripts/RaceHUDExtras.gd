@@ -406,7 +406,7 @@ func _build_ui() -> void:
 	var nitro_lbl := _label("NITRO", 22, Color.WHITE, 6)
 	nitro_lbl.position = Vector2(54, 182)
 	_gauge.add_child(nitro_lbl)
-	_nitro_hint = _label("HOLD SPACE", 21, MUTED, 6)
+	_nitro_hint = _label(nitro_hint(), 21, MUTED, 6)
 	_nitro_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_nitro_hint.position = Vector2(120, 183)
 	_nitro_hint.size = Vector2(198, 24)
@@ -542,6 +542,14 @@ func _on_lap(lap: int, total: int) -> void:
 		_show_banner("FINAL LAP!", MAGENTA)
 	else:
 		_show_banner("LAP %d/%d" % [lap, total], CYAN)
+
+## How to fire nitro on this device: touch button, controller or keyboard.
+static func nitro_hint() -> String:
+	if GameSettings.show_touch_controls():
+		return "HOLD NITRO"
+	if not Input.get_connected_joypads().is_empty():
+		return "HOLD  A"
+	return "HOLD SPACE"
 
 func _on_result(place: int, _total: int, _time_s: float) -> void:
 	_ww_active = false
@@ -726,7 +734,7 @@ func _update_gauge(delta: float) -> void:
 					_nitro_hint.text = "BOOST!"
 					_nitro_hint.label_settings.font_color = Color.WHITE
 				"ready":
-					_nitro_hint.text = "HOLD SPACE"
+					_nitro_hint.text = nitro_hint()
 					_nitro_hint.label_settings.font_color = Color.WHITE
 				_:
 					_nitro_hint.text = "CHARGING"

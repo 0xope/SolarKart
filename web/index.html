@@ -2,26 +2,153 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#05070F">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-fullscreen">
   <title>Solar Kart</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #05070F; overflow: hidden; }
-    #game { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+    html, body {
+      margin: 0; height: 100%; background: #05070F; overflow: hidden;
+      /* phones: no page scrolling, pull-to-refresh, double-tap zoom, text selection or long-press menus */
+      overscroll-behavior: none; touch-action: none;
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* The game box: inside the phone's safe area (notch, rounded corners, home bar).
+       Its size and rotation are set by fit() below. */
+    #game {
+      position: fixed; left: 50%; top: 50%; border: 0; display: block;
+      transform-origin: 50% 50%; background: #05070F; touch-action: none;
+    }
     #loading {
       position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
       color: #22E5FF; font: italic 800 22px/1.4 system-ui, sans-serif; letter-spacing: 2px;
       pointer-events: none; transition: opacity .4s;
     }
+    /* "turn your phone" hint: shown briefly when the game is turned sideways for you */
+    #rotate {
+      position: fixed; inset: 0; display: flex; flex-direction: column; gap: 14px;
+      align-items: center; justify-content: center; text-align: center;
+      background: rgba(5, 7, 15, .82); color: #fff; z-index: 5;
+      font: italic 800 18px/1.4 system-ui, sans-serif; letter-spacing: 1.5px;
+      opacity: 0; pointer-events: none; transition: opacity .35s;
+    }
+    #rotate.show { opacity: 1; }
+    #rotate .phone {
+      width: 46px; height: 78px; border: 4px solid #22E5FF; border-radius: 10px;
+      animation: turn 1.6s ease-in-out infinite;
+    }
+    #rotate small { color: #9FB4DA; font-weight: 600; font-style: normal; letter-spacing: .5px; }
+    @keyframes turn { 0%, 20% { transform: rotate(0deg); } 60%, 100% { transform: rotate(90deg); } }
+    #probe {
+      position: fixed; visibility: hidden; pointer-events: none;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
   </style>
 </head>
 <body>
   <div id="loading">LOADING SOLAR KART…</div>
+  <div id="rotate"><div class="phone"></div>TURN YOUR PHONE SIDEWAYS<small>Solar Kart plays in landscape</small></div>
+  <div id="probe"></div>
   <!-- The Godot Web export lives in /game. The game talks to this page with postMessage;
        this page does all wallet work (see bridge.js). -->
   <iframe id="game" src="/game/index.html" title="Solar Kart"
-          allow="fullscreen; autoplay; gamepad; clipboard-write"
+          allow="fullscreen; autoplay; gamepad; clipboard-write; screen-wake-lock"
           onload="document.getElementById('loading').style.opacity = 0"></iframe>
+  <script>
+  // ---- Phones: always landscape, inside the safe area -------------------------------
+  // Solar Kart is a landscape game. If the phone is held upright and the browser can't
+  // (or won't) rotate - wallet apps' built-in browsers are often locked upright - the
+  // game box is turned 90 degrees so the player simply turns the phone sideways.
+  // Taps still land in the right place: the browser maps them through the rotation.
+  (function () {
+    const game = document.getElementById('game');
+    const hint = document.getElementById('rotate');
+    const probe = document.getElementById('probe');
+    const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+    const phone = touch && Math.min(screen.width, screen.height) < 900;
+    let hintTimer = 0, lastTurned = null;
+
+    function insets() {
+      const s = getComputedStyle(probe);
+      return { t: parseFloat(s.paddingTop) || 0, r: parseFloat(s.paddingRight) || 0,
+               b: parseFloat(s.paddingBottom) || 0, l: parseFloat(s.paddingLeft) || 0 };
+    }
+
+    function fit() {
+      const vv = window.visualViewport;
+      const W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight;
+      const i = insets();
+      const turned = phone && H > W;            // upright phone: play sideways
+      let w, h;
+      if (turned) {
+        // after the turn, the screen's height is the game's width
+        w = H - i.t - i.b; h = W - i.l - i.r;
+        game.style.transform = 'translate(-50%, -50%) rotate(90deg)';
+      } else {
+        w = W - i.l - i.r; h = H - i.t - i.b;
+        game.style.transform = 'translate(-50%, -50%)';
+      }
+      game.style.width = Math.round(w) + 'px';
+      game.style.height = Math.round(h) + 'px';
+      // keep the box centred inside the safe area (insets can differ left / right)
+      game.style.marginLeft = ((i.l - i.r) / 2) + 'px';
+      game.style.marginTop = ((i.t - i.b) / 2) + 'px';
+      if (turned !== lastTurned) {
+        lastTurned = turned;
+        if (turned) {                            // tell them once per turn, then get out of the way
+          hint.classList.add('show');
+          clearTimeout(hintTimer);
+          hintTimer = setTimeout(() => hint.classList.remove('show'), 2600);
+        } else {
+          hint.classList.remove('show');
+        }
+      }
+    }
+    addEventListener('resize', fit);
+    addEventListener('orientationchange', () => setTimeout(fit, 250));
+    if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+    fit();
+
+    // ---- Android: first tap goes fullscreen (hides the address bar) + landscape lock.
+    // Browsers only allow this from a tap; taps happen inside the game frame (same site),
+    // so we listen there. iPhone Safari and wallet browsers simply ignore it.
+    let asked = false;
+    function goFullscreen() {
+      if (asked || !phone) return;
+      asked = true;
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req || document.fullscreenElement) return;
+      Promise.resolve(req.call(el, { navigationUI: 'hide' }))
+        .then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'))
+        .catch(() => {})
+        .finally(() => setTimeout(fit, 300));
+    }
+    game.addEventListener('load', () => {
+      try {
+        const w = game.contentWindow;
+        w.addEventListener('pointerup', goFullscreen, { passive: true });
+        w.addEventListener('touchend', goFullscreen, { passive: true });
+        // no long-press menu / selection inside the game frame either
+        w.document.documentElement.style.webkitTouchCallout = 'none';
+        w.document.documentElement.style.webkitUserSelect = 'none';
+        w.addEventListener('contextmenu', (e) => e.preventDefault());
+      } catch (e) { /* not same-origin (local file test): skip */ }
+      fit();
+    });
+
+    // keep the screen awake while playing (screen dims mid-race otherwise)
+    async function wake() {
+      try { if ('wakeLock' in navigator && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); }
+      catch (e) {}
+    }
+    document.addEventListener('visibilitychange', wake);
+    wake();
+  })();
+  </script>
   <script type="module" src="/bridge.js"></script>
 </body>
 </html>

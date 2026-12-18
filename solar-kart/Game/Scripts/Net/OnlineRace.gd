@@ -247,13 +247,19 @@ func _build_overlay() -> void:
 
 # --- performance --------------------------------------------------------------
 
-## Online races must never "spiral": a slow frame makes Godot run extra physics
-## steps to catch up, which makes the next frame slower still (that is how a
-## window drops to 2 FPS). Cap the catch-up. With --lowgfx (test windows), also
-## render 3D at a lower resolution and drop shadows / glow / AA.
+## Physics catch-up in online races. It used to be capped at 2 steps a frame (to stop
+## several test windows on one PC "spiralling"), but at 2 any device under 30 FPS ran
+## the whole race in slow motion: physics is 60 steps a second, so 25 FPS x 2 = 50,
+## i.e. the kart, timer and sync all ran at 83% speed and stuttered. That was the
+## "lags only in multiplayer" problem. Now 4 (full speed down to 15 FPS, like Free Race
+## on phones). Test windows started with --lowgfx keep the old cap of 2.
+const ONLINE_PHYSICS_STEPS := 4
+
 func _apply_perf() -> void:
 	_old_steps = Engine.max_physics_steps_per_frame
-	Engine.max_physics_steps_per_frame = 2
+	Engine.max_physics_steps_per_frame = maxi(_old_steps, ONLINE_PHYSICS_STEPS)
+	if "--lowgfx" in OS.get_cmdline_user_args():
+		Engine.max_physics_steps_per_frame = 2
 	if not ("--lowgfx" in OS.get_cmdline_user_args()):
 		return
 	var vp := get_viewport()

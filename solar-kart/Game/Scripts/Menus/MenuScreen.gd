@@ -79,8 +79,16 @@ func sfx(kind: String) -> void:
 			if _audio.has_method("play_nitro_cell"):
 				_audio.play_nitro_cell()
 		"error":
-			if _audio.has_method("play_oob_warning"):
+			if _audio.has_method("play_ui_error"):
+				_audio.play_ui_error()
+			elif _audio.has_method("play_oob_warning"):
 				_audio.play_oob_warning()
+		"tick":
+			if GameSettings.menu_sounds and _audio.has_method("play_ui_tick"):
+				_audio.play_ui_tick()
+
+func sfx_tick() -> void:
+	sfx("tick")
 
 ## Category the shop should open on next (set by the garage "GET" buttons).
 static var shop_focus := ""
@@ -111,7 +119,8 @@ func play_horn(horn_id: String) -> void:
 	var wav := KartStyler.horn_for(horn_id)
 	var p := AudioStreamPlayer.new()
 	p.stream = wav
-	p.volume_db = -6.0
+	p.volume_db = -2.0
+	p.bus = &"SFX"
 	add_child(p)
 	p.play()
 	p.finished.connect(p.queue_free)

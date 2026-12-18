@@ -116,7 +116,7 @@ func _process(delta: float) -> void:
 				nitro_label.modulate = Color(1.0, 0.4, 0.1)
 		else:
 			if nitro_label:
-				nitro_label.text = "NITRO [SPACE]"
+				nitro_label.text = "NITRO [%s]" % RaceHUDExtras.nitro_hint().trim_prefix("HOLD").strip_edges()
 				nitro_label.modulate = Color(0.2, 0.85, 1.0)
 
 func _update_timer_display(t: float) -> void:

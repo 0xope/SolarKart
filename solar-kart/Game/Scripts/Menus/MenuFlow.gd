@@ -100,6 +100,8 @@ func show_screen(key: String) -> void:
 		_open_wallet_gate()
 		return
 	_busy = true
+	if GameSettings.menu_sounds and _audio != null and _audio.has_method("play_ui_whoosh"):
+		_audio.play_ui_whoosh()       # soft swish as the screens slide
 	var old: Control = _screens[_current]
 	var new: Control = _screens[key]
 	var dir := 1.0 if ORDER.find(key) > ORDER.find(_current) else -1.0
@@ -149,6 +151,8 @@ func show_toast(text: String, icon := "") -> void:
 		icon = "robot" if (up.begins_with("AI") or up.contains(" AI") or up.begins_with("AUTO")) else ("lock" if up.contains("SOON") or up.contains("LOCKED") else ("check" if up.contains("SAVED") or up.contains("WELCOME") else "info"))
 	(%ToastIcon as TextureRect).texture = load("res://Game/UI/Arcade/icons/%s.png" % icon)
 	_toast_label.text = text.to_upper()
+	if GameSettings.menu_sounds and _audio != null and _audio.has_method("play_ui_toast"):
+		_audio.play_ui_toast()
 	var font := _toast_label.get_theme_font("font")
 	var room := get_viewport().get_visible_rect().size.x - 2.0 * 44.0 - 160.0     # screen margins, icon, padding
 	var fs := 30
@@ -181,6 +185,8 @@ func _start_race(scene_path: String) -> void:
 	if _busy:
 		return
 	_busy = true
+	if _audio != null and _audio.has_method("fade_out_all"):
+		_audio.fade_out_all(0.45)     # menu music fades with the picture
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.35)
 	await tw.finished
@@ -191,7 +197,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel") or _busy:
 		return
 	get_viewport().set_input_as_handled()
-	_on_click()   # back has a sound too
+	if GameSettings.menu_sounds and _audio != null and _audio.has_method("play_ui_back"):
+		_audio.play_ui_back()   # back has its own, lower sound
+	else:
+		_on_click()
 	if is_instance_valid(_overlay):
 		_overlay.call("on_back")
 		return
@@ -434,6 +443,7 @@ func _on_garage_horn(horn_id: String) -> void:
 	var p := AudioStreamPlayer3D.new()
 	p.stream = KartStyler.horn_for(horn_id)
 	p.unit_size = 24.0
+	p.bus = &"SFX"
 	p.position = Vector3(0, 0.8, -1.6)
 	stand.add_child(p)
 	p.play()

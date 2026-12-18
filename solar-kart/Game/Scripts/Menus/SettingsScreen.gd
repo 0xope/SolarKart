@@ -28,8 +28,10 @@ func _build() -> void:
 		%WalletStatus.add_theme_color_override("font_color", UIKit.DIM)
 
 	UIKit.clear(%AudioRows)
-	_add(%AudioRows, "ico_speaker", "MUTE ALL", "All sounds and music off", _toggle(GameSettings.mute_all, "mute_all"))
-	_add(%AudioRows, "ico_speaker", "MASTER VOLUME", "Everything you hear", _slider(GameSettings.master_volume))
+	_mute_in_header()
+	_add(%AudioRows, "ico_speaker", "MASTER VOLUME", "Everything you hear", _slider(GameSettings.master_volume, "master_volume"))
+	_add(%AudioRows, "ico_music", "MUSIC", "Menu and race soundtrack", _slider(GameSettings.music_volume, "music_volume"))
+	_add(%AudioRows, "ico_bolt", "EFFECTS", "Engines, boosts, crashes, menus", _slider(GameSettings.sfx_volume, "sfx_volume"))
 	_add(%AudioRows, "ico_music", "MENU SOUNDS", "Clicks and hover blips", _toggle(GameSettings.menu_sounds, "menu_sounds"))
 
 	UIKit.clear(%GraphicsRows)
@@ -63,13 +65,15 @@ func _build() -> void:
 
 # ------------------------------------------------------------------ row builders
 func _add(parent: Control, ic: String, title: String, desc: String, ctrl: Control) -> void:
+	# the left column holds 8 rows (audio + graphics): slightly smaller text there
+	var compact: bool = parent == %AudioRows or parent == %GraphicsRows
 	var p := UIKit.panel(&"Row")
 	var r := UIKit.hbox(14)
-	r.add_child(UIKit.icon(ic, 44))
-	var text := UIKit.vbox(-2, BoxContainer.ALIGNMENT_CENTER)
+	r.add_child(UIKit.icon(ic, 38 if compact else 44))
+	var text := UIKit.vbox(-4 if compact else -2, BoxContainer.ALIGNMENT_CENTER)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.add_child(UIKit.label(title, 30))
-	var d := UIKit.line(desc, 20)
+	text.add_child(UIKit.label(title, 27 if compact else 30))
+	var d := UIKit.line(desc, 18 if compact else 20)
 	d.add_theme_color_override("font_color", UIKit.DIM)
 	text.add_child(d)
 	r.add_child(text)
@@ -78,6 +82,11 @@ func _add(parent: Control, ic: String, title: String, desc: String, ctrl: Contro
 	p.add_child(r)
 	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	parent.add_child(p)
+	if compact:            # less padding inside the row, same look
+		var sb := p.get_theme_stylebox("panel").duplicate() as StyleBox
+		sb.content_margin_top = minf(sb.content_margin_top, 4.0)
+		sb.content_margin_bottom = minf(sb.content_margin_bottom, 4.0)
+		p.add_theme_stylebox_override("panel", sb)
 
 func _toggle(value: bool, key: String) -> CheckButton:
 	var t := CheckButton.new()
@@ -86,7 +95,26 @@ func _toggle(value: bool, key: String) -> CheckButton:
 	t.toggled.connect(_apply_setting.bind(key))
 	return t
 
-func _slider(value: float) -> Control:
+## MUTE ALL sits in the AUDIO header (frees a row for the music / effects sliders).
+func _mute_in_header() -> void:
+	var head := get_node_or_null("Audio/Col/Head") as HBoxContainer
+	if head == null:
+		_add(%AudioRows, "ico_speaker", "MUTE ALL", "All sounds and music off", _toggle(GameSettings.mute_all, "mute_all"))
+		return
+	var old := head.get_node_or_null("Mute")
+	if old != null:
+		old.free()
+	var box := UIKit.hbox(10)
+	box.name = "Mute"
+	var l := UIKit.label("MUTE ALL", 26, &"CyanLabel", HORIZONTAL_ALIGNMENT_RIGHT)
+	box.add_child(l)
+	var t := _toggle(GameSettings.mute_all, "mute_all")
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.add_child(t)
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(box)
+
+func _slider(value: float, key := "master_volume") -> Control:
 	var box := UIKit.hbox(16)
 	var pct := UIKit.label("%d%%" % int(round(value * 100.0)), 28, &"GoldLabel", HORIZONTAL_ALIGNMENT_RIGHT)
 	pct.custom_minimum_size = Vector2(80, 0)
@@ -95,9 +123,9 @@ func _slider(value: float) -> Control:
 	s.max_value = 100
 	s.step = 5
 	s.value = round(value * 100.0)
-	s.custom_minimum_size = Vector2(260, 48)
+	s.custom_minimum_size = Vector2(260, 40)
 	s.focus_mode = Control.FOCUS_NONE
-	s.value_changed.connect(_on_volume.bind(pct))
+	s.value_changed.connect(_on_volume.bind(pct, key))
 	box.add_child(pct)
 	box.add_child(s)
 	return box
@@ -144,10 +172,15 @@ func _apply_setting(value: Variant, key: String) -> void:
 	_changed()
 
 # ------------------------------------------------------------------ actions
-func _on_volume(v: float, pct: Label) -> void:
+func _on_volume(v: float, pct: Label, key := "master_volume") -> void:
 	pct.text = "%d%%" % int(v)
-	GameSettings.master_volume = v / 100.0
+	match key:
+		"music_volume": GameSettings.music_volume = v / 100.0
+		"sfx_volume": GameSettings.sfx_volume = v / 100.0
+		_: GameSettings.master_volume = v / 100.0
 	_changed()
+	if key != "music_volume":
+		sfx_tick()   # hear the new level while dragging
 
 func _changed() -> void:
 	GameSettings.apply_global()

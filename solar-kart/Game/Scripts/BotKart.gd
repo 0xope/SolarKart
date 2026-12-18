@@ -433,8 +433,10 @@ func _setup_engine_audio() -> void:
 		return
 	_engine_audio = AudioStreamPlayer3D.new()
 	_engine_audio.stream = stream
-	_engine_audio.unit_size = 10.0
-	_engine_audio.max_distance = 120.0
-	_engine_audio.volume_db = -4.0
+	_engine_audio.unit_size = 9.0
+	_engine_audio.max_distance = 110.0
+	_engine_audio.volume_db = -3.0
+	_engine_audio.bus = &"Engine"
+	_engine_audio.panning_strength = 1.3     # rivals passing left / right read clearly
 	add_child(_engine_audio)
 	_engine_audio.play()

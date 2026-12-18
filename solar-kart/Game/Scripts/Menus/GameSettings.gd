@@ -21,6 +21,10 @@ static var _loaded := false
 static var master_volume := 0.8     # 0..1
 static var mute_all := false        # Settings > MUTE ALL: every sound and music off (volume kept)
 static var menu_sounds := true
+static var music_volume := 0.8      # 0..1, on top of the mix level below
+static var sfx_volume := 1.0        # 0..1: effects, engine, menu sounds, ambience
+## Mixer base levels (dB), same as default_bus_layout.tres. Volume settings go on top.
+const BUS_BASE := {"Music": -6.0, "SFX": 0.0, "Engine": -3.0, "UI": -3.0, "Ambience": -3.0}
 static var pixel_filter := true
 static var quality := AUTO          # 0 low, 1 med, 2 high, 3 auto
 static var auto_level := -1         # level AUTO is using right now (PerfGuard moves it)
@@ -43,6 +47,8 @@ static func ensure_loaded() -> void:
 		master_volume = float(cfg.get_value("audio", "master_volume", master_volume))
 		mute_all = bool(cfg.get_value("audio", "mute_all", mute_all))
 		menu_sounds = bool(cfg.get_value("audio", "menu_sounds", menu_sounds))
+		music_volume = float(cfg.get_value("audio", "music_volume", music_volume))
+		sfx_volume = float(cfg.get_value("audio", "sfx_volume", sfx_volume))
 		pixel_filter = bool(cfg.get_value("graphics", "pixel_filter", pixel_filter))
 		quality = int(cfg.get_value("graphics", "quality", quality))
 		fullscreen = bool(cfg.get_value("graphics", "fullscreen", fullscreen))
@@ -60,6 +66,8 @@ static func save() -> void:
 	cfg.set_value("audio", "master_volume", master_volume)
 	cfg.set_value("audio", "mute_all", mute_all)
 	cfg.set_value("audio", "menu_sounds", menu_sounds)
+	cfg.set_value("audio", "music_volume", music_volume)
+	cfg.set_value("audio", "sfx_volume", sfx_volume)
 	cfg.set_value("graphics", "pixel_filter", pixel_filter)
 	cfg.set_value("graphics", "quality", quality)
 	cfg.set_value("graphics", "fullscreen", fullscreen)
@@ -75,6 +83,8 @@ static func reset_defaults() -> void:
 	master_volume = 0.8
 	mute_all = false
 	menu_sounds = true
+	music_volume = 0.8
+	sfx_volume = 1.0
 	pixel_filter = true
 	quality = AUTO
 	fullscreen = true
@@ -87,6 +97,23 @@ static func reset_defaults() -> void:
 	apply_global()
 	save()
 
+## Level a bus should sit at right now: mix level + the player's volume setting.
+static func bus_db(bus_name: String) -> float:
+	var v := 1.0
+	if bus_name == "Music":
+		v = music_volume
+	elif bus_name == "SFX":
+		v = sfx_volume
+	return float(BUS_BASE.get(bus_name, 0.0)) + linear_to_db(maxf(v, 0.0001))
+
+## A phone or tablet: the native app, or the web game in a phone's browser.
+static func is_phone() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+
+## Physics catch-up per frame. A phone at 15-20 FPS needs 4 steps to keep the game
+## at full speed (60 physics steps a second); 3 is enough on computers.
+const PHYSICS_STEPS_PHONE := 4
+
 static func is_desktop() -> bool:
 	return not OS.has_feature("web") and not OS.has_feature("mobile")
 
@@ -95,6 +122,13 @@ static func apply_global() -> void:
 	var bus := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(master_volume, 0.0001)))
 	AudioServer.set_bus_mute(bus, mute_all or master_volume <= 0.001)
+	if is_phone():
+		Engine.max_physics_steps_per_frame = maxi(Engine.max_physics_steps_per_frame, PHYSICS_STEPS_PHONE)
+	for b in BUS_BASE:
+		var i := AudioServer.get_bus_index(b)
+		if i >= 0:
+			AudioServer.set_bus_volume_db(i, bus_db(b))
+			AudioServer.set_bus_mute(i, (b == "Music" and music_volume <= 0.001) or (b == "SFX" and sfx_volume <= 0.001))
 	if is_desktop():
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != mode:
@@ -107,7 +141,7 @@ static func level() -> int:
 	if quality != AUTO:
 		return clampi(quality, 0, 2)
 	if auto_level < 0:
-		auto_level = 2 if is_desktop() else 1
+		auto_level = 2 if is_desktop() else (0 if is_phone() else 1)   # phones start at LOW
 	return auto_level
 
 ## 3D render scale for the current level, screen size and pixel filter.

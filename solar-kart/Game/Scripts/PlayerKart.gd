@@ -214,6 +214,7 @@ func _apply_loadout() -> void:
 	_horn.name = "Horn"
 	_horn.stream = KartStyler.horn_for(str(lo.get("horn", "horn_classic")))
 	_horn.unit_size = 14.0
+	_horn.bus = &"SFX"
 	add_child(_horn)
 	if not InputMap.has_action("horn"):
 		InputMap.add_action("horn", 0.5)

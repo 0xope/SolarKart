@@ -351,7 +351,10 @@ static func make_glow(glow_id: String) -> Node3D:
 static func horn_for(horn_id: String) -> AudioStreamWAV:
 	var kind: String = HORNS.get(horn_id, "classic")
 	if not _horn_cache.has(kind):
-		_horn_cache[kind] = _synth_horn(kind)
+		# studio-rendered horn (Game/Assets/audio/horns); the old synth is the fallback
+		var path := "res://Game/Assets/audio/horns/horn_%s.wav" % kind
+		var w := load(path) as AudioStreamWAV if ResourceLoader.exists(path) else null
+		_horn_cache[kind] = w if w != null else _synth_horn(kind)
 	return _horn_cache[kind]
 
 ## Old API (pitch only). Kept so older callers still work.

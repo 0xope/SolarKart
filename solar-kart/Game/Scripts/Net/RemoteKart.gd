@@ -67,6 +67,37 @@ func set_away(on: bool) -> void:
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # moved in _process
 	add_to_group("remote_kart")
+	_setup_engine_audio.call_deferred()
+
+## Rival's engine: same 3D engine loop as the bots, pitch follows their network speed.
+const ENGINE_TOP_SPEED := 32.0
+var _engine: AudioStreamPlayer3D
+var _engine_speed := 0.0
+
+func _setup_engine_audio() -> void:
+	var aa := get_tree().root.find_child("ArcadeAudio", true, false)
+	if aa == null or not aa.has_method("get_bot_engine_stream"):
+		return
+	var stream: AudioStream = aa.get_bot_engine_stream()
+	if stream == null:
+		return
+	_engine = AudioStreamPlayer3D.new()
+	_engine.name = "EngineAudio"
+	_engine.stream = stream
+	_engine.unit_size = 9.0
+	_engine.max_distance = 110.0
+	_engine.volume_db = -3.0
+	_engine.bus = &"Engine"
+	_engine.panning_strength = 1.3
+	add_child(_engine)
+	_engine.play(randf() * 0.9)
+
+func _update_engine_audio(delta: float) -> void:
+	if _engine == null:
+		return
+	_engine_speed = lerpf(_engine_speed, _vel.length(), clampf(delta * 6.0, 0.0, 1.0))
+	_engine.pitch_scale = lerpf(0.65, 1.9, clampf(_engine_speed / ENGINE_TOP_SPEED, 0.0, 1.3))
+	_engine.volume_db = -14.0 if away else -3.0
 
 static func _local_now() -> float:
 	return float(Time.get_ticks_usec()) / 1000000.0
@@ -129,6 +160,7 @@ func net_velocity() -> Vector3:
 	return _vel
 
 func _process(delta: float) -> void:
+	_update_engine_audio(delta)
 	if _buf.is_empty():
 		return
 	# Playback delay: one send interval + enough room for the measured jitter.
