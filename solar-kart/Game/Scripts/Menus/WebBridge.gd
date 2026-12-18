@@ -15,7 +15,9 @@ extends RefCounted
 ##   wallet_progress {stage, text}        (connecting / signing / verifying / opening_app)
 ##   wallet_error {code, error, wallet?, url?}
 ##   wallet_state {connected, address, wallet, wallet_name, network, sol, sol_usd, sga,
-##                 earned, claimed, pending, activity, owned}
+##                 history?: {claimed, spent, activity: [{kind, text, amount, ts, sig}]}, owned}
+##                 (history = claims + purchases saved on the server; match winnings are
+##                  kept on the device, see PlayerData.local_log)
 ## The page is web/bridge.js in the repo.
 ##   shop_result {item_id, ok, error?}
 ##   claim_result {ok, amount, error?}
@@ -81,6 +83,7 @@ static func _dispatch(type: String, data: Variant) -> void:
 		"shop_result":
 			if d.get("ok", false):
 				PlayerData.grant(str(d.get("item_id", "")))
+				PlayerData.record_wallet_purchase(str(d.get("item_id", "")), int(d.get("price", PlayerData.price_of(str(d.get("item_id", ""))))))
 	if not _handlers.has(type):
 		return
 	var alive: Array = []
@@ -103,8 +106,7 @@ static func _sim_state() -> Dictionary:
 		"connected": PlayerData.wallet_connected, "address": PlayerData.wallet_address,
 		"wallet_name": "Phantom (editor test)" if PlayerData.wallet_connected else "", "network": "devnet",
 		"sol": PlayerData.sol_balance, "sol_usd": PlayerData.sol_usd, "sga": PlayerData.coins,
-		"earned": PlayerData.sga_earned, "claimed": PlayerData.sga_claimed, "pending": PlayerData.sga_pending,
-		"activity": PlayerData.activity,
+		"pending": PlayerData.sga_pending,
 	}
 
 static func _simulate(type: String, data: Dictionary) -> void:
@@ -123,16 +125,7 @@ static func _simulate(type: String, data: Dictionary) -> void:
 			PlayerData.wallet_address = "7F3kQm2vXbN8rTz4WcLpYh6Ds1Ae9a2Q"
 			PlayerData.sol_balance = 0.43
 			PlayerData.sol_usd = 72.50
-			PlayerData.sga_earned = 12500
-			PlayerData.sga_claimed = 10250
 			PlayerData.sga_pending = 250
-			PlayerData.activity = [
-				{"text": "1ST PLACE - TROPICAL RING", "amount": 25, "when": "2H AGO"},
-				{"text": "MATCH ENTRY FEE", "amount": -3, "when": "2H AGO"},
-				{"text": "WEEKLY PRIZE (TREASURY)", "amount": 180, "when": "MON"},
-				{"text": "CLAIMED TO WALLET", "amount": 1200, "when": "SUN"},
-				{"text": "2ND PLACE - TROPICAL RING", "amount": 15, "when": "SAT"},
-			]
 			_later(0.9, "wallet_state", _sim_state())
 		"wallet_disconnect":
 			PlayerData.wallet_connected = false
@@ -155,9 +148,7 @@ static func _simulate(type: String, data: Dictionary) -> void:
 				_later(0.4, "claim_result", {"ok": false, "error": "NOTHING TO CLAIM"})
 				return
 			PlayerData.sga_pending = 0
-			PlayerData.sga_claimed += amount
 			PlayerData.coins += amount
-			PlayerData.activity.push_front({"text": "CLAIMED TO WALLET", "amount": amount, "when": "NOW"})
 			_later(1.0, "claim_result", {"ok": true, "amount": amount})
 			_later(1.0, "wallet_state", _sim_state())
 		"shop_purchase":

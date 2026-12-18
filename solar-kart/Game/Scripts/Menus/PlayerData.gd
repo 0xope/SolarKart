@@ -158,7 +158,17 @@ static var sga_unclaimed := 0
 ## What the CLAIM button can send right now.
 static func claimable() -> int:
 	return sga_unclaimed if LOCAL_SGA_PRIZES else sga_pending
-static var activity: Array = []   # [{"text", "amount", "when"}]
+static var activity: Array = []   # what the wallet screen lists: [{"text", "amount", "when", "ts"}]
+
+## Wallet history kept on this device (saved): match winnings, claims, purchases.
+## The page's server history (claims + purchases, follows the wallet to any device) is
+## merged in by apply_wallet_state when it arrives.
+const LOG_MAX := 40
+const TRACK_NAMES := {"tropical": "TROPICAL RING", "canyon": "SUNSET CANYON", "frost": "FROST PEAK",
+	"downtown": "DOWNTOWN DASH", "volcano": "VOLCANO RUSH"}
+static var local_log: Array = []   # [{"kind": match|claim|buy|spend, "text", "amount", "ts", "wallet"}]
+static var server_log: Array = []  # same shape, from the page (kinds claim / buy only)
+static var server_claimed := -1    # SGA claimed, from the server (-1 = not known)
 static var data_is_live := false  # true once real data arrived from the web page
 
 # Career (local, saved in user://player.cfg)
@@ -197,6 +207,11 @@ static func ensure_loaded() -> void:
 		return
 	race_coins = 0      # old currency, no longer used
 	sga_unclaimed = int(cfg.get_value("wallet", "sga_unclaimed", 0))
+	# (saves from before the history existed: start "earned" at what is waiting to be claimed)
+	sga_earned = int(cfg.get_value("wallet", "sga_earned", sga_unclaimed))
+	sga_claimed = int(cfg.get_value("wallet", "sga_claimed", 0))
+	local_log = cfg.get_value("wallet", "log", [])
+	_rebuild_activity()
 	player_name = str(cfg.get_value("profile", "name", player_name))
 	if player_name == "PLAYER123":      # old placeholder default
 		player_name = DEFAULT_NAME
@@ -246,6 +261,9 @@ static func save() -> void:
 	cfg.set_value("items", "equipped", equipped)
 	cfg.set_value("garage", "upgrades", upgrades)
 	cfg.set_value("wallet", "sga_unclaimed", sga_unclaimed)
+	cfg.set_value("wallet", "sga_earned", sga_earned)
+	cfg.set_value("wallet", "sga_claimed", sga_claimed)
+	cfg.set_value("wallet", "log", local_log)
 	cfg.set_value("career", "stats", stats)
 	cfg.set_value("career", "seen", seen)
 	cfg.set_value("career", "seen_achievements", seen_achievements)
@@ -422,6 +440,7 @@ static func buy_with_unclaimed(id: String) -> String:
 		return "NOT ENOUGH UNCLAIMED SGA"
 	sga_unclaimed -= cost
 	grant(id)
+	log_activity("spend", "BOUGHT " + item_title(id), -cost)
 	save()
 	return ""
 
@@ -435,7 +454,10 @@ static func award_match_sga(place: int, grabbed: int, online: bool) -> int:
 	var bonus := int(FINISH_COINS[place - 1]) if place >= 1 and place <= FINISH_COINS.size() else FINISH_COINS_OTHER
 	var gain := maxi(0, grabbed) + bonus
 	sga_unclaimed += gain
+	sga_earned += gain
 	last_coins = gain
+	var where := str(TRACK_NAMES.get(NetProto.track_key(GameSession.track_scene), ""))
+	log_activity("match", "%s PLACE%s" % [ordinal(place), (" - " + where) if where != "" else ""], gain)
 	save()
 	return gain
 
@@ -670,10 +692,26 @@ static func apply_wallet_state(s: Dictionary) -> void:
 	sol_usd = float(s.get("sol_usd", 0.0))
 	coins = int(s.get("sga", coins))
 	session_token = str(s.get("session", ""))
-	sga_earned = int(s.get("earned", 0))
-	sga_claimed = int(s.get("claimed", 0))
-	sga_pending = int(s.get("pending", 0))
-	activity = s.get("activity", [])
+	# Earnings / history: only what the page actually sends. (It used to send zeros and an
+	# empty list, which wiped this device's own record - the "nothing shows" bug.)
+	if s.has("pending"):
+		sga_pending = int(s["pending"])
+	var h: Variant = s.get("history", null)
+	if h is Dictionary:
+		server_claimed = int((h as Dictionary).get("claimed", -1))
+		server_log = []
+		for e in (h as Dictionary).get("activity", []):
+			if e is Dictionary:
+				var k := str(e.get("kind", ""))
+				var txt := str(e.get("text", ""))
+				if k == "buy":                  # the server stores the item id
+					txt = "BOUGHT " + item_title(txt)
+				server_log.append({"kind": k, "text": txt,
+					"amount": int(e.get("amount", 0)), "ts": int(e.get("ts", 0)), "sig": str(e.get("sig", ""))})
+	elif not wallet_connected:
+		server_log = []
+		server_claimed = -1
+	_rebuild_activity()
 	if s.has("owned"):
 		# The host page is the source of truth for what was paid for.
 		for id in s["owned"]:
@@ -682,6 +720,77 @@ static func apply_wallet_state(s: Dictionary) -> void:
 			else:
 				owned[str(id)] = true
 		_sanitize_loadout()
+
+## Adds a line to this device's wallet history (newest first) and keeps the totals.
+static func log_activity(kind: String, text: String, amount: int) -> void:
+	local_log.push_front({"kind": kind, "text": text, "amount": amount,
+		"ts": int(Time.get_unix_time_from_system()), "wallet": wallet_address})
+	if local_log.size() > LOG_MAX:
+		local_log.resize(LOG_MAX)
+	_rebuild_activity()
+
+## A claim went through: count it and log it.
+static func record_claim(amount: int) -> void:
+	sga_claimed += amount
+	log_activity("claim", "CLAIMED TO WALLET", amount)
+	save()
+
+## A shop item / upgrade paid from the wallet went through.
+static func record_wallet_purchase(id: String, price: int) -> void:
+	log_activity("buy", "BOUGHT " + item_title(id), -price)
+	save()
+
+## Total claimed: the server's number when it has one (it follows the wallet), else ours.
+static func claimed_total() -> int:
+	return maxi(sga_claimed, server_claimed)
+
+## What the wallet screen lists. Claims and purchases come from the server once it has
+## sent its history (so they aren't listed twice); match winnings and purchases paid with
+## unclaimed SGA only live on this device.
+static func _rebuild_activity() -> void:
+	var rows: Array = []
+	var have_server := server_claimed >= 0
+	for e in local_log:
+		var k := str(e.get("kind", ""))
+		if have_server and (k == "claim" or k == "buy"):
+			continue
+		rows.append(e)
+	if have_server:
+		rows.append_array(server_log)
+	rows.sort_custom(func(a, b): return int(a.get("ts", 0)) > int(b.get("ts", 0)))
+	activity = []
+	for e in rows.slice(0, 20):
+		activity.append({"text": str(e.get("text", "")), "amount": int(e.get("amount", 0)),
+			"when": time_ago(int(e.get("ts", 0))), "ts": int(e.get("ts", 0))})
+
+static func time_ago(ts: int) -> String:
+	if ts <= 0:
+		return ""
+	var s := int(Time.get_unix_time_from_system()) - ts
+	if s < 60:
+		return "NOW"
+	if s < 3600:
+		return "%dM AGO" % (s / 60)
+	if s < 86400:
+		return "%dH AGO" % (s / 3600)
+	if s < 86400 * 7:
+		return "%dD AGO" % (s / 86400)
+	var d := Time.get_datetime_dict_from_unix_time(ts)
+	return "%02d/%02d" % [int(d["day"]), int(d["month"])]
+
+static func ordinal(n: int) -> String:
+	var suf := "TH"
+	if n % 100 < 11 or n % 100 > 13:
+		suf = ["TH", "ST", "ND", "RD", "TH", "TH", "TH", "TH", "TH", "TH"][n % 10]
+	return "%d%s" % [n, suf]
+
+static func item_title(id: String) -> String:
+	if is_upgrade_id(id):
+		var u := parse_upgrade(id)
+		if not u.is_empty():
+			return "%s UPGRADE LV%d" % [["SPEED", "ACCEL", "NITRO", "HANDLING"][clampi(int(u["stat"]), 0, 3)], int(u["level"])]
+	var it := item(id)
+	return str(it.get("name", id)).to_upper() if not it.is_empty() else id.to_upper()
 
 static func short_address() -> String:
 	if wallet_address.length() <= 10:

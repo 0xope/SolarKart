@@ -14,78 +14,156 @@
 [ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_nitro.png" id="btn_nitro"]
 [ext_resource type="Texture2D" path="res://Game/UI/Touch/btn_nitro_pressed.png" id="btn_nitro_pressed"]
 
+[sub_resource type="CircleShape2D" id="hit_big"]
+radius = 116.0
+
+[sub_resource type="CircleShape2D" id="hit_small"]
+radius = 86.0
+
+[sub_resource type="RectangleShape2D" id="hit_steer"]
+size = Vector2(220, 420)
+
 [node name="TouchControls" type="CanvasLayer"]
 layer = 4
 script = ExtResource("sc")
 
-[node name="Left" type="Control" parent="."]
+[node name="Steer" type="Control" parent="."]
+editor_description = "Steering arrows (hidden with TILT STEERING). Their hit boxes (hit_steer) cover the whole lower-left corner."
 anchors_preset = -1
 anchor_left = 0.0
 anchor_top = 1.0
 anchor_right = 0.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = -330.0
-offset_right = 460.0
-offset_bottom = -30.0
+offset_left = 0.0
+offset_top = -460.0
+offset_right = 600.0
+offset_bottom = 0.0
 mouse_filter = 2
 
-[node name="Right" type="Control" parent="."]
+[node name="SteerLeft" type="TouchScreenButton" parent="Steer"]
+position = Vector2(52, 196)
+scale = Vector2(1.15, 1.15)
+texture_normal = ExtResource("btn_left")
+texture_pressed = ExtResource("btn_left_pressed")
+shape = SubResource("hit_steer")
+passby_press = true
+action = "steer_left"
+
+[node name="SteerRight" type="TouchScreenButton" parent="Steer"]
+position = Vector2(304, 196)
+scale = Vector2(1.15, 1.15)
+texture_normal = ExtResource("btn_right")
+texture_pressed = ExtResource("btn_right_pressed")
+shape = SubResource("hit_steer")
+passby_press = true
+action = "steer_right"
+
+[node name="LeftTilt" type="Control" parent="."]
+editor_description = "TILT STEERING on: the left thumb only brakes."
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = -460.0
+offset_right = 600.0
+offset_bottom = 0.0
+mouse_filter = 2
+
+[node name="Brake" type="TouchScreenButton" parent="LeftTilt"]
+position = Vector2(70, 213)
+scale = Vector2(1.3, 1.3)
+texture_normal = ExtResource("btn_brake")
+texture_pressed = ExtResource("btn_brake_pressed")
+shape = SubResource("hit_small")
+passby_press = true
+action = "brake"
+
+[node name="RightAuto" type="Control" parent="."]
+editor_description = "AUTO GAS on (default on phones): the kart accelerates by itself. Drift = big button under the thumb, nitro next to it, brake above."
 anchors_preset = -1
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -560.0
-offset_top = -430.0
-offset_right = -30.0
-offset_bottom = -30.0
+offset_left = -640.0
+offset_top = -540.0
+offset_right = 0.0
+offset_bottom = 0.0
 mouse_filter = 2
 
-[node name="SteerLeft" type="TouchScreenButton" parent="Left"]
-position = Vector2(0, 108)
-texture_normal = ExtResource("btn_left")
-texture_pressed = ExtResource("btn_left_pressed")
-passby_press = true
-action = "steer_left"
-visibility_mode = 1
-
-[node name="SteerRight" type="TouchScreenButton" parent="Left"]
-position = Vector2(224, 108)
-texture_normal = ExtResource("btn_right")
-texture_pressed = ExtResource("btn_right_pressed")
-passby_press = true
-action = "steer_right"
-visibility_mode = 1
-
-[node name="Gas" type="TouchScreenButton" parent="Right"]
-position = Vector2(330, 208)
-texture_normal = ExtResource("btn_gas")
-texture_pressed = ExtResource("btn_gas_pressed")
-passby_press = true
-action = "accelerate"
-visibility_mode = 1
-
-[node name="Brake" type="TouchScreenButton" parent="Right"]
-position = Vector2(160, 256)
-texture_normal = ExtResource("btn_brake")
-texture_pressed = ExtResource("btn_brake_pressed")
-passby_press = true
-action = "brake"
-visibility_mode = 1
-
-[node name="Drift" type="TouchScreenButton" parent="Right"]
-position = Vector2(196, 84)
+[node name="Drift" type="TouchScreenButton" parent="RightAuto"]
+position = Vector2(354, 264)
+scale = Vector2(1.5, 1.5)
 texture_normal = ExtResource("btn_drift")
 texture_pressed = ExtResource("btn_drift_pressed")
+shape = SubResource("hit_small")
 passby_press = true
 action = "drift"
-visibility_mode = 1
 
-[node name="Nitro" type="TouchScreenButton" parent="Right"]
-position = Vector2(370, 40)
+[node name="Nitro" type="TouchScreenButton" parent="RightAuto"]
+position = Vector2(127, 290)
+scale = Vector2(1.3, 1.3)
 texture_normal = ExtResource("btn_nitro")
 texture_pressed = ExtResource("btn_nitro_pressed")
+shape = SubResource("hit_small")
 passby_press = true
 action = "nitro"
-visibility_mode = 1
+
+[node name="Brake" type="TouchScreenButton" parent="RightAuto"]
+position = Vector2(390, 80)
+texture_normal = ExtResource("btn_brake")
+texture_pressed = ExtResource("btn_brake_pressed")
+shape = SubResource("hit_small")
+passby_press = true
+action = "brake"
+
+[node name="RightManual" type="Control" parent="."]
+editor_description = "AUTO GAS off: hold GAS (big), brake to its left, nitro above, drift up-left."
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -640.0
+offset_top = -540.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+
+[node name="Gas" type="TouchScreenButton" parent="RightManual"]
+position = Vector2(349, 259)
+scale = Vector2(1.15, 1.15)
+texture_normal = ExtResource("btn_gas")
+texture_pressed = ExtResource("btn_gas_pressed")
+shape = SubResource("hit_big")
+passby_press = true
+action = "accelerate"
+
+[node name="Brake" type="TouchScreenButton" parent="RightManual"]
+position = Vector2(151, 327)
+scale = Vector2(1.1, 1.1)
+texture_normal = ExtResource("btn_brake")
+texture_pressed = ExtResource("btn_brake_pressed")
+shape = SubResource("hit_small")
+passby_press = true
+action = "brake"
+
+[node name="Nitro" type="TouchScreenButton" parent="RightManual"]
+position = Vector2(379, 55)
+scale = Vector2(1.1, 1.1)
+texture_normal = ExtResource("btn_nitro")
+texture_pressed = ExtResource("btn_nitro_pressed")
+shape = SubResource("hit_small")
+passby_press = true
+action = "nitro"
+
+[node name="Drift" type="TouchScreenButton" parent="RightManual"]
+position = Vector2(160, 120)
+scale = Vector2(1.15, 1.15)
+texture_normal = ExtResource("btn_drift")
+texture_pressed = ExtResource("btn_drift_pressed")
+shape = SubResource("hit_small")
+passby_press = true
+action = "drift"

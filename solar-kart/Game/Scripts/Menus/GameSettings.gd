@@ -15,6 +15,11 @@ const PIXEL_H := 360.0
 const PIXEL_OVERSAMPLE := [1.0, 1.35, 1.8]   # LOW / MED / HIGH
 const SHADOW_DIST := [60.0, 90.0, 160.0]
 const PARTICLES := [0.35, 0.6, 1.0]
+## Small things (wheels, lamps, little props under 2.5 m) stop being drawn past this distance
+## (metres) on LOW / MEDIUM. At the game's pixel resolution they are a dot or two there, but
+## each one still costs a draw call, which is what makes browsers slow. 0 = no limit.
+const SMALL_CULL := [38.0, 60.0, 0.0]
+const SMALL_SIZE := 2.5
 
 static var _loaded := false
 
@@ -37,6 +42,8 @@ static var vibration := true       # = rumble > 0 (kept for older code)
 static var rumble := 2              # controller rumble: 0 off, 1 low, 2 medium, 3 high
 static var touch_controls := 0      # 0 auto, 1 always on, 2 off
 static var ghost := true            # Free Race: show your best-run ghost + live gap
+static var auto_gas := true         # touch: the kart accelerates by itself (brake to slow down)
+static var tilt_steer := false      # touch: steer by turning the phone (TiltInput)
 
 static func ensure_loaded() -> void:
 	if _loaded:
@@ -59,6 +66,8 @@ static func ensure_loaded() -> void:
 		vibration = rumble > 0
 		touch_controls = int(cfg.get_value("gameplay", "touch_controls", touch_controls))
 		ghost = bool(cfg.get_value("gameplay", "ghost", ghost))
+		auto_gas = bool(cfg.get_value("gameplay", "auto_gas", auto_gas))
+		tilt_steer = bool(cfg.get_value("gameplay", "tilt_steer", tilt_steer))
 	apply_global()
 
 static func save() -> void:
@@ -77,6 +86,8 @@ static func save() -> void:
 	cfg.set_value("gameplay", "rumble", rumble)
 	cfg.set_value("gameplay", "touch_controls", touch_controls)
 	cfg.set_value("gameplay", "ghost", ghost)
+	cfg.set_value("gameplay", "auto_gas", auto_gas)
+	cfg.set_value("gameplay", "tilt_steer", tilt_steer)
 	cfg.save(SAVE_PATH)
 
 static func reset_defaults() -> void:
@@ -94,6 +105,8 @@ static func reset_defaults() -> void:
 	rumble = 2
 	touch_controls = 0
 	ghost = true
+	auto_gas = true
+	tilt_steer = false
 	apply_global()
 	save()
 
@@ -122,7 +135,9 @@ static func apply_global() -> void:
 	var bus := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(master_volume, 0.0001)))
 	AudioServer.set_bus_mute(bus, mute_all or master_volume <= 0.001)
-	if is_phone():
+	if is_phone() or OS.has_feature("web"):
+		# Browsers and phones often run under 30 FPS: let physics catch up so the game
+		# never plays in slow motion (3 steps only covers 20 FPS and up).
 		Engine.max_physics_steps_per_frame = maxi(Engine.max_physics_steps_per_frame, PHYSICS_STEPS_PHONE)
 	for b in BUS_BASE:
 		var i := AudioServer.get_bus_index(b)
@@ -207,7 +222,9 @@ static func _apply_quality(root: Node) -> void:
 		if not l.has_meta("q_shadow"):
 			l.set_meta("q_shadow", l.shadow_enabled)
 			l.set_meta("q_dist", l.directional_shadow_max_distance)
-		l.shadow_enabled = bool(l.get_meta("q_shadow")) and q >= 1
+		# Browser: the sun's shadow means drawing most of the scene a second time, which
+		# WebGL pays for dearly. HIGH only there; MEDIUM and up elsewhere.
+		l.shadow_enabled = bool(l.get_meta("q_shadow")) and q >= (2 if web else 1)
 		l.directional_shadow_max_distance = minf(float(l.get_meta("q_dist")), SHADOW_DIST[q])
 		# 4 shadow splits = the scene is drawn 4 extra times. 1 split is plenty here.
 		l.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q >= 2 and not web \
@@ -240,6 +257,32 @@ static func _apply_quality(root: Node) -> void:
 		if not p.has_meta("q_amount"):
 			p.set_meta("q_amount", p.amount)
 		p.amount = maxi(1, int(float(int(p.get_meta("q_amount"))) * PARTICLES[q]))
+	_apply_small_cull(root, q)
+
+## Distance limit for small meshes (see SMALL_CULL). Objects that already have their own
+## visibility range are left alone; the original range is kept so a level change undoes it.
+static func _apply_small_cull(root: Node, q: int) -> void:
+	var cut: float = SMALL_CULL[q]
+	for n in root.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not g.has_meta("q_vr"):
+			g.set_meta("q_vr", g.visibility_range_end)
+		if float(g.get_meta("q_vr")) > 0.0 or not (g is MeshInstance3D):   # (name tags, particles: untouched)
+			continue
+		var s := g.get_aabb().size * g.global_transform.basis.get_scale().abs()
+		var d := maxf(s.x, maxf(s.y, s.z))
+		if cut <= 0.0 or d <= 0.0 or d >= SMALL_SIZE or _is_player_part(g):
+			g.visibility_range_end = 0.0
+			continue
+		g.visibility_range_end = cut * clampf(d, 0.6, 1.6)      # bigger things stay a bit longer
+
+static func _is_player_part(n: Node) -> bool:
+	var p := n
+	while p != null:
+		if p.name == &"PlayerKart":
+			return true
+		p = p.get_parent()
+	return false
 
 static func show_touch_controls() -> bool:
 	match touch_controls:

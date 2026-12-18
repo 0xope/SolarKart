@@ -1,4 +1,5 @@
 extends MenuScreen
+const TiltInput := preload("res://Game/Scripts/TiltInput.gd")
 
 ## Settings: audio, graphics, gameplay and racer name. Every change is applied
 ## and saved immediately (GameSettings -> user://settings.cfg).
@@ -48,6 +49,11 @@ func _build() -> void:
 		_segments(["OFF", "LOW", "MED", "HIGH"], GameSettings.rumble, "rumble"))
 	_add(%GameplayRows, "ico_phone", "TOUCH CONTROLS", "On-screen racing buttons",
 		_segments(["AUTO", "ON", "OFF"], GameSettings.touch_controls, "touch_controls"))
+	if GameSettings.show_touch_controls():
+		# Phone / tablet racing options (only shown where the touch buttons are used)
+		_add(%GameplayRows, "ico_gauge", "AUTO GAS", "The kart speeds up by itself. Brake to slow down", _toggle(GameSettings.auto_gas, "auto_gas"))
+		_add(%GameplayRows, "ico_phone", "STEERING", "Arrow buttons, or turn the phone like a wheel",
+			_segments(["BUTTONS", "TILT"], 1 if GameSettings.tilt_steer else 0, "tilt_steer"))
 	# Free Race
 	_add(%GameplayRows, "ico_eye", "GHOST", "Free Race: replay your best run + live time gap", _toggle(GameSettings.ghost, "ghost"))
 	var ai := UIKit.button("INFO", &"", "", 24)
@@ -66,7 +72,8 @@ func _build() -> void:
 # ------------------------------------------------------------------ row builders
 func _add(parent: Control, ic: String, title: String, desc: String, ctrl: Control) -> void:
 	# the left column holds 8 rows (audio + graphics): slightly smaller text there
-	var compact: bool = parent == %AudioRows or parent == %GraphicsRows
+	var compact: bool = parent == %AudioRows or parent == %GraphicsRows \
+		or (parent == %GameplayRows and GameSettings.show_touch_controls())    # 8 rows there on phones
 	var p := UIKit.panel(&"Row")
 	var r := UIKit.hbox(14)
 	r.add_child(UIKit.icon(ic, 38 if compact else 44))
@@ -168,6 +175,11 @@ func _apply_setting(value: Variant, key: String) -> void:
 			GameSettings.quality = int(value)
 			GameSettings.auto_level = -1
 		"touch_controls": GameSettings.touch_controls = int(value)
+		"auto_gas": GameSettings.auto_gas = bool(value)
+		"tilt_steer":
+			GameSettings.tilt_steer = int(value) == 1
+			if GameSettings.tilt_steer:
+				TiltInput.start()     # iPhone: the next tap asks for motion-sensor permission
 	sfx("click")
 	_changed()
 

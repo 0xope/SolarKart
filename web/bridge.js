@@ -9,8 +9,11 @@
 //   wallet_disconnect | wallet_refresh -> wallet_state
 // Page -> game   JSON string {source: "solar-kart-web", type, data}
 //
-// Phone browsers have no wallet extensions. There, picking a wallet opens this site inside
-// that wallet's app (its in-app browser), where the wallet is available and connect works.
+// Phone browsers have no wallet extensions. There:
+//   Phantom / Solflare: "connect and come back" (deeplink.js). The wallet app opens, the player
+//     approves, and the wallet sends them back to this site in their own browser, connected.
+//   Other wallets: this site reopens inside that wallet's app (its in-app browser).
+import * as DL from './deeplink.js';
 
 const GAME_SOURCE = 'solar-kart';
 const PAGE_SOURCE = 'solar-kart-web';
@@ -170,7 +173,7 @@ function send(type, data = {}) {
 }
 
 // ------------------------------------------------------------------ wallet state
-const state = { adapter: null, def: null, address: '', token: '', sol: 0, sga: 0, network: '' };
+const state = { adapter: null, def: null, address: '', token: '', sol: 0, sga: 0, network: '', history: null };
 let busy = false;
 let lastBalanceAt = 0;
 
@@ -190,8 +193,10 @@ function walletState() {
     // The signed-in session, so the race server can tell which wallet is racing (ranked
     // matches). It proves nothing more than the sign-in itself and expires in 7 days.
     session: on ? state.token : '',
-    // Earnings / claims arrive with the leaderboard + prizes step.
-    earned: 0, claimed: 0, pending: 0, activity: [],
+    // Claims + shop purchases saved on the server (api/history.js), once loaded. Match
+    // winnings are kept by the game itself. Never send empty placeholders: the game would
+    // show them instead of its own record.
+    ...(on && state.history ? { history: state.history } : {}),
   };
 }
 
@@ -208,6 +213,17 @@ async function refreshBalances(force = false) {
       state.network = d.network || '';
     }
   } catch (_) { /* keep the last numbers */ }
+  await refreshHistory();
+}
+
+/** RECENT ACTIVITY + TOTAL CLAIMED from the server (follows the wallet to any device). */
+async function refreshHistory() {
+  if (!state.token) return;
+  try {
+    const r = await fetch('/api/history?t=' + Date.now(), { headers: { Authorization: 'Bearer ' + state.token }, cache: 'no-store' });
+    if (r.ok) state.history = await r.json();
+    else if (r.status === 401) { forget(); }
+  } catch (_) { /* keep the last list */ }
 }
 
 /** Swap earned coins for test coins: the server sends them from the treasury (api/claim.js). */
@@ -245,19 +261,8 @@ function settleBalance() {
   }
 }
 
-function base58(bytes) {
-  const A = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-  const d = [0];
-  for (const b of bytes) {
-    let c = b;
-    for (let j = 0; j < d.length; j++) { c += d[j] << 8; d[j] = c % 58; c = (c / 58) | 0; }
-    while (c) { d.push(c % 58); c = (c / 58) | 0; }
-  }
-  let out = '';
-  for (let k = 0; k < bytes.length && bytes[k] === 0; k++) out += '1';
-  for (let i = d.length - 1; i >= 0; i--) out += A[d[i]];
-  return out;
-}
+// (was a local copy that turned a leading zero byte into "11": about 1 signature in 256)
+const base58 = DL.b58encode;
 
 /** Pay for a shop item / garage upgrade in SGA (api/shop.js). The wallet signs and sends a
  *  plain payment to the treasury; the server checks it on-chain. */
@@ -279,10 +284,25 @@ async function shopPurchase(data) {
     return d;
   };
   try {
-    const adapter = await ensureWallet();
+    // Phone browser connected through "connect and come back": pay the same way.
+    const viaLink = !state.adapter && !!state.def && !adapterFor(state.def) && DL.hasSession(state.def.id, state.address);
+    const adapter = viaLink ? null : await ensureWallet();
     const order = await api({ action: 'order', item });
     const chain = state.network === 'mainnet' ? 'solana:mainnet' : `solana:${state.network || 'devnet'}`;
     const unsigned = Uint8Array.from(atob(order.tx), (c) => c.charCodeAt(0));
+    if (viaLink) {
+      const name = state.def.name.toUpperCase();
+      send('shop_progress', { item_id: item, text: `APPROVE THE PAYMENT IN ${name}` });
+      // Opening the wallet app needs a fresh tap (the order took a moment to prepare).
+      popup({
+        title: `PAY WITH ${name}`,
+        text: `${order.price} SGA. Approve in ${state.def.name} and you come right back to the game.`,
+        button: `OPEN ${name}`,
+        onTap: () => DL.signAndSend(unsigned, { order: order.order, item, price: order.price }),
+        onClose: () => reply({ ok: false, error: 'PAYMENT CANCELLED' }),
+      });
+      return undefined;
+    }
     send('shop_progress', { item_id: item, text: 'APPROVE THE PAYMENT IN YOUR WALLET' });
     const sig = await adapter.signAndSendTransaction(unsigned, chain);
     send('shop_progress', { item_id: item, text: 'CHECKING PAYMENT...' });
@@ -319,8 +339,9 @@ async function pushState(withBalances = true) {
 
 function forget() {
   state.adapter = null; state.def = null; state.address = ''; state.token = '';
-  state.sol = 0; state.sga = 0;
+  state.sol = 0; state.sga = 0; state.history = null;
   clearSession();
+  DL.clear();
 }
 
 function watchAccount(adapter) {
@@ -368,8 +389,15 @@ async function connect(walletId) {
   try {
     const adapter = await waitForAdapter(def, 600);
     if (!adapter) {
+      if (isMobile() && !anyWalletPresent() && DL.supportsDeeplink(def.id)) {
+        // Phone browser: the wallet app opens, the player approves, and it sends them back
+        // here (this page reloads with the answer: see handleWalletReturn).
+        send('wallet_progress', { stage: 'opening_app', text: `APPROVE IN ${def.name.toUpperCase()}, THEN YOU COME RIGHT BACK` });
+        DL.connect(def.id, siteNetwork);
+        return;
+      }
       if (isMobile() && !anyWalletPresent()) {
-        // Phone browser: open this site inside the wallet app, then connect there.
+        // Other wallets: open this site inside the wallet app, then connect there.
         send('wallet_progress', { stage: 'opening_app', text: `OPENING ${def.name.toUpperCase()}…` });
         const url = new URL(location.href);
         url.searchParams.set('connect', def.id);
@@ -440,7 +468,10 @@ async function ensureWallet() {
   if (state.adapter) return state.adapter;
   if (!state.def || !state.address) throw new Error('CONNECT YOUR WALLET FIRST');
   const adapter = await waitForAdapter(state.def, 1500);
-  if (!adapter) throw new Error(`${state.def.name.toUpperCase()} IS NOT AVAILABLE HERE`);
+  if (!adapter) {
+    if (isMobile() && DL.supportsDeeplink(state.def.id)) throw new Error('DISCONNECT, THEN CONNECT AGAIN TO PAY FROM THIS BROWSER');
+    throw new Error(`${state.def.name.toUpperCase()} IS NOT AVAILABLE HERE`);
+  }
   const address = await adapter.connect(false);
   if (address !== state.address) throw new Error('WALLET ACCOUNT CHANGED. CONNECT AGAIN');
   state.adapter = adapter;
@@ -469,8 +500,136 @@ function walletList() {
   send('wallet_list', { wallets, mobile });
 }
 
+// ------------------------------------------------------------------ page popup
+// A small card over the game for wallet steps that need the player's tap (a wallet app may
+// only be opened from a tap) and for "connected" / "cancelled" notes after coming back.
+const pop = {
+  root: document.getElementById('wpop'), title: document.getElementById('wpopTitle'),
+  text: document.getElementById('wpopText'), btn: document.getElementById('wpopBtn'),
+  close: document.getElementById('wpopClose'), timer: 0, onClose: null,
+};
+function popup({ title, text, button = '', onTap = null, onClose = null, autoHide = 0, tone = 'info' }) {
+  if (!pop.root) { if (onTap) onTap(); return; }
+  clearTimeout(pop.timer);
+  pop.title.textContent = title;
+  pop.text.textContent = text || '';
+  pop.root.dataset.tone = tone;
+  pop.btn.hidden = !button;
+  pop.btn.textContent = button;
+  pop.btn.onclick = onTap ? () => { pop.btn.disabled = true; pop.btn.textContent = 'OPENING…'; onTap(); setTimeout(() => hidePopup(false), 1500); } : null;
+  pop.btn.disabled = false;
+  pop.onClose = onClose;
+  pop.close.onclick = () => hidePopup(true);
+  pop.root.hidden = false;
+  if (autoHide) pop.timer = setTimeout(() => hidePopup(false), autoHide);
+}
+function hidePopup(cancelled) {
+  if (!pop.root || pop.root.hidden) return;
+  pop.root.hidden = true;
+  const cb = pop.onClose;
+  pop.onClose = null;
+  if (cancelled && cb) cb();
+}
+
+// Messages for the game that happen before it has loaded (wallet returns): sent when it is ready.
+const queued = [];
+function sendWhenReady(type, data) {
+  if (gameReady) send(type, data); else queued.push([type, data]);
+}
+
+// The site's network (devnet / mainnet), for the wallet's connect screen. Read once at start:
+// the connect link must open inside the player's tap, so it can't wait for the server then.
+let siteNetwork = 'devnet';
+fetch('/api/nonce').then((r) => r.ok ? r.json() : null).then((d) => { if (d && d.network) siteNetwork = d.network; }).catch(() => {});
+
+/** The page just reloaded because a wallet app sent the player back. Finish that step. */
+async function handleWalletReturn() {
+  const ret = DL.readReturn();
+  if (!ret) return;
+  const def = WALLETS.find((w) => w.id === ret.wallet);
+  const name = def ? def.name : 'Wallet';
+  if (!ret.ok) {
+    popup({ title: name.toUpperCase(), text: ret.error, tone: 'bad', autoHide: 5000 });
+    if (ret.step === 'pay' && ret.pending) sendWhenReady('shop_result', { item_id: ret.pending.item, ok: false, error: ret.error });
+    else sendWhenReady('wallet_error', { code: 'failed', wallet: ret.wallet, error: ret.error });
+    return;
+  }
+  if (ret.step === 'connect') {
+    const saved = loadSession();
+    if (saved && saved.address === ret.address && saved.wallet === def.id) {    // signed in before: done
+      state.def = def; state.address = saved.address; state.token = saved.token;
+      popup({ title: `${name.toUpperCase()} CONNECTED`, text: 'You are signed in. Have fun!', tone: 'good', autoHide: 2500 });
+      return;
+    }
+    // One more free step: sign the sign-in message (proves the wallet is yours).
+    let message = '';
+    try {
+      const n = await fetch('/api/nonce').then((r) => r.ok ? r.json() : Promise.reject(new Error('SERVER NOT READY')));
+      message = [
+        `${location.host} wants you to sign in with your Solana account:`,
+        ret.address, '',
+        'Sign in to Solar Kart. This is free and does not send a transaction.', '',
+        `URI: ${location.origin}`, 'Version: 1', `Nonce: ${n.nonce}`, `Issued At: ${n.issuedAt}`,
+      ].join('\n');
+    } catch (e) {
+      popup({ title: 'SIGN-IN', text: errorText(e), tone: 'bad', autoHide: 5000 });
+      return;
+    }
+    popup({
+      title: `${name.toUpperCase()} CONNECTED ✓`,
+      text: 'Last step: sign in (free, no transaction). You come right back.',
+      button: `SIGN IN WITH ${name.toUpperCase()}`,
+      onTap: () => DL.signMessage(message),
+      onClose: () => { DL.clear(); sendWhenReady('wallet_error', { code: 'failed', wallet: def.id, error: 'SIGN-IN CANCELLED' }); },
+    });
+    return;
+  }
+  if (ret.step === 'sign') {
+    popup({ title: 'SIGNING IN…', text: 'Checking your signature.', tone: 'info' });
+    try {
+      const r = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address: ret.address, message: ret.pending?.message || '', signature: bytesToBase64(DL.b58decode(ret.signature)) }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'SIGN-IN FAILED');
+      state.def = def; state.address = ret.address; state.token = d.token;
+      saveSession({ wallet: def.id, address: ret.address, token: d.token, expiresAt: d.expiresAt });
+      popup({ title: `${name.toUpperCase()} CONNECTED`, text: 'You are signed in. Have fun!', tone: 'good', autoHide: 2500 });
+      if (gameReady) pushState(true);
+    } catch (e) {
+      popup({ title: 'SIGN-IN FAILED', text: errorText(e), tone: 'bad', autoHide: 5000 });
+      sendWhenReady('wallet_error', { code: 'failed', wallet: def.id, error: errorText(e) });
+    }
+    return;
+  }
+  if (ret.step === 'pay' && ret.pending) {
+    const item = String(ret.pending.item || '');
+    popup({ title: 'CHECKING PAYMENT…', text: 'One moment.', tone: 'info' });
+    try {
+      const r = await fetch('/api/shop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.token },
+        body: JSON.stringify({ action: 'pay', order: ret.pending.order, signature: ret.signature }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || d.error) throw new Error(d.error || `PAYMENT FAILED (${r.status})`);
+      state.sga = Math.max(0, state.sga - (Number(d.price) || 0));
+      popup({ title: 'PAYMENT DONE ✓', text: 'Your item is unlocked.', tone: 'good', autoHide: 2500 });
+      sendWhenReady('shop_result', { item_id: item, ok: true, price: d.price, signature: d.signature });
+      settleBalance();
+    } catch (e) {
+      const msg = String((e && e.message) || e).toUpperCase().slice(0, 120);
+      popup({ title: 'PAYMENT', text: msg, tone: 'bad', autoHide: 6000 });
+      sendWhenReady('shop_result', { item_id: item, ok: false, error: msg });
+    }
+  }
+}
+
 // ------------------------------------------------------------------ messages from the game
 restore();
+handleWalletReturn();
 const params = new URL(location.href).searchParams;
 let pendingConnect = params.get('connect');
 if (pendingConnect) {
@@ -486,6 +645,7 @@ window.addEventListener('message', async (ev) => {
   const data = (msg.data && typeof msg.data === 'object') ? msg.data : {};
   if (!gameReady) {
     gameReady = true;
+    setTimeout(() => { for (const [t, d] of queued.splice(0)) send(t, d); }, 300);
     if (pendingConnect && !state.token) {            // arrived from a wallet app's "open in browser"
       const id = pendingConnect;
       pendingConnect = null;

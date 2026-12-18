@@ -249,8 +249,7 @@ func _on_claim(d: Dictionary) -> void:
 		sfx("coin")
 		if PlayerData.LOCAL_SGA_PRIZES:
 			PlayerData.sga_unclaimed = maxi(0, PlayerData.sga_unclaimed - int(d.get("coins", d.get("amount", 0))))
-			PlayerData.sga_claimed += int(d.get("amount", 0))
-			PlayerData.save()
+		PlayerData.record_claim(int(d.get("amount", 0)))     # total + RECENT ACTIVITY (saves)
 		toast.emit("%s SGA SENT TO YOUR WALLET" % UIKit.fmt(int(d.get("amount", 0))))
 		UIKit.punch(%SgaValue, 1.25)
 	else:
@@ -273,8 +272,9 @@ func _show_state(animate: bool) -> void:
 		%UsdValue.visible = true
 	%SgaValue.text = UIKit.fmt(PlayerData.coins)
 	%AddressLabel.text = PlayerData.short_address()
+	PlayerData._rebuild_activity()          # fresh "2H AGO" times
 	%EarnedValue.text = UIKit.fmt(PlayerData.sga_earned)
-	%ClaimedValue.text = UIKit.fmt(PlayerData.sga_claimed)
+	%ClaimedValue.text = UIKit.fmt(PlayerData.claimed_total())
 	var pending := PlayerData.claimable()
 	%PendingValue.text = UIKit.fmt(pending)
 	%PendingValue.add_theme_color_override("font_color", UIKit.GOLD if pending > 0 else UIKit.WHITE)

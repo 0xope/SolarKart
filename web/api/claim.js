@@ -7,6 +7,7 @@
 import { json, readJson } from '../lib/http.js';
 import { readToken } from '../lib/tokens.js';
 import { isSolanaAddress } from '../lib/base58.js';
+import { addHistory } from '../lib/history.js';
 
 const MAX_PER_CLAIM = () => Math.max(1, Number(process.env.CLAIM_MAX || 1000));
 const RATE = () => Math.max(0, Number(process.env.CLAIM_RATE || 1));        // tSGA per coin
@@ -43,6 +44,7 @@ export default async function handler(req, res) {
     const { sendTokens } = await import('../lib/payout.js');   // loaded here so a setup error still answers in JSON
     const { signature } = await sendTokens({ rpcUrl, mintAddress: mint, recipientAddress: wallet, amount });
     lastClaim.set(wallet, Date.now());
+    await addHistory(wallet, 'claim', 'CLAIMED TO WALLET', amount, signature);   // RECENT ACTIVITY
     return json(res, 200, { ok: true, coins: spend, amount, signature });
   } catch (e) {
     const why = String((e && e.message) || e).slice(0, 160);
