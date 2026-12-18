@@ -1,0 +1,1012 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="1"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/WalletScreen.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/mode_bg.jpg" id="3"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeButton.gd" id="4"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/arrow_back.png" id="5"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/checker.png" id="6"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/coin.png" id="7"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeFitLabel.gd" id="8"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/art_wallet.png" id="9"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/wallet.png" id="10"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/gift.png" id="11"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/trophy_big.png" id="12"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/chart.png" id="13"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/bag.png" id="14"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/sol.png" id="15"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/copy.png" id="16"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/reset.png" id="17"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/check.png" id="18"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/stopwatch.png" id="19"]
+
+
+[node name="Wallet" type="Control"]
+texture_filter = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="BackButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -908.0
+offset_top = -522.0
+offset_right = -768.0
+offset_bottom = -426.0
+theme_type_variation = &"ArcBack"
+tooltip_text = "Back"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="BackButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 38.0
+offset_top = 18.0
+offset_right = 102.0
+offset_bottom = 78.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("5")
+
+[node name="CheckerL" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -488.0
+offset_top = -505.0
+offset_right = -336.0
+offset_bottom = -443.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="CheckerR" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 336.0
+offset_top = -505.0
+offset_right = 488.0
+offset_bottom = -443.0
+flip_h = true
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="TitleBanner" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -523.0
+offset_right = 360.0
+offset_bottom = -425.0
+mouse_filter = 2
+theme_type_variation = &"ArcBanner"
+
+[node name="Title" type="HBoxContainer" parent="TitleBanner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 22
+
+[node name="First" type="Label" parent="TitleBanner/Title"]
+layout_mode = 2
+theme_type_variation = &"ArcTitle"
+text = "WALLET"
+vertical_alignment = 1
+
+[node name="Currency" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 586.0
+offset_top = -520.0
+offset_right = 924.0
+offset_bottom = -428.0
+mouse_filter = 2
+theme_type_variation = &"ArcCurrency"
+
+[node name="Icon" type="TextureRect" parent="Currency"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 34.0
+offset_top = 14.0
+offset_right = 98.0
+offset_bottom = 78.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("7")
+
+[node name="CoinValue" type="Label" parent="Currency"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 108.0
+offset_top = 0.0
+offset_right = -40.0
+offset_bottom = -2.0
+theme_type_variation = &"ArcBalance"
+theme_override_font_sizes/font_size = 42
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 42
+unique_name_in_owner = true
+
+[node name="ConnectView" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -908.0
+offset_top = -406.0
+offset_right = 924.0
+offset_bottom = 474.0
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="ConnectView"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -560.0
+offset_top = 0.0
+offset_right = 560.0
+offset_bottom = 690.0
+mouse_filter = 2
+
+[node name="Col" type="VBoxContainer" parent="ConnectView/Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ArtBox" type="Control" parent="ConnectView/Card/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 290)
+mouse_filter = 2
+
+[node name="WalletArt" type="TextureRect" parent="ConnectView/Card/Col/ArtBox"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -210.0
+offset_top = 0.0
+offset_right = 210.0
+offset_bottom = 290.0
+texture_filter = 1
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="ConnectView/Card/Col"]
+layout_mode = 2
+theme_type_variation = &"ArcTrackName"
+theme_override_font_sizes/font_size = 60
+text = "CONNECT YOUR WALLET"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Body" type="Label" parent="ConnectView/Card/Col"]
+layout_mode = 2
+theme_type_variation = &"ArcSub"
+theme_override_font_sizes/font_size = 26
+text = "Connect your Solana wallet to see your balances and shop with SGA."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ConnectButton" type="Button" parent="ConnectView/Card/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(620, 110)
+size_flags_horizontal = 4
+texture_filter = 4
+theme_type_variation = &"GoldButton"
+theme_override_font_sizes/font_size = 46
+text = "CONNECT WALLET"
+script = ExtResource("4")
+icon = ExtResource("10")
+expand_icon = true
+theme_override_constants/icon_max_width = 56
+
+[node name="Perks" type="HBoxContainer" parent="ConnectView"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = -166.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="P1" type="PanelContainer" parent="ConnectView/Perks"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"Card"
+
+[node name="Col" type="VBoxContainer" parent="ConnectView/Perks/P1"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="ConnectView/Perks/P1/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(72, 72)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("11")
+
+[node name="Text" type="Label" parent="ConnectView/Perks/P1/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcInfo"
+theme_override_font_sizes/font_size = 29
+text = "CLAIM SGA REWARDS"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 29
+
+[node name="P2" type="PanelContainer" parent="ConnectView/Perks"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"Card"
+
+[node name="Col" type="VBoxContainer" parent="ConnectView/Perks/P2"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="ConnectView/Perks/P2/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(72, 72)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("12")
+
+[node name="Text" type="Label" parent="ConnectView/Perks/P2/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcInfo"
+theme_override_font_sizes/font_size = 29
+text = "ENTER ONLINE MATCHES"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 29
+
+[node name="P3" type="PanelContainer" parent="ConnectView/Perks"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"Card"
+
+[node name="Col" type="VBoxContainer" parent="ConnectView/Perks/P3"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="ConnectView/Perks/P3/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(72, 72)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("13")
+
+[node name="Text" type="Label" parent="ConnectView/Perks/P3/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcInfo"
+theme_override_font_sizes/font_size = 29
+text = "CLIMB THE WEEKLY BOARD"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 29
+
+[node name="P4" type="PanelContainer" parent="ConnectView/Perks"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"Card"
+
+[node name="Col" type="VBoxContainer" parent="ConnectView/Perks/P4"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="ConnectView/Perks/P4/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(72, 72)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("14")
+
+[node name="Text" type="Label" parent="ConnectView/Perks/P4/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcInfo"
+theme_override_font_sizes/font_size = 29
+text = "UNLOCK COSMETICS"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 29
+
+[node name="ConnectedView" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -908.0
+offset_top = -406.0
+offset_right = 924.0
+offset_bottom = 474.0
+mouse_filter = 2
+
+[node name="Balance" type="PanelContainer" parent="ConnectedView"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1060.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="Col" type="VBoxContainer" parent="ConnectedView/Balance"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Top" type="HBoxContainer" parent="ConnectedView/Balance/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 26
+
+[node name="Sol" type="HBoxContainer" parent="ConnectedView/Balance/Col/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Badge" type="TextureRect" parent="ConnectedView/Balance/Col/Top/Sol"]
+layout_mode = 2
+custom_minimum_size = Vector2(104, 104)
+size_flags_vertical = 4
+texture = ExtResource("15")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Text" type="VBoxContainer" parent="ConnectedView/Balance/Col/Top/Sol"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -2
+alignment = 1
+
+[node name="Title" type="Label" parent="ConnectedView/Balance/Col/Top/Sol/Text"]
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 26
+text = "SOLANA BALANCE"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="SolValue" type="Label" parent="ConnectedView/Balance/Col/Top/Sol/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcTrackName"
+theme_override_font_sizes/font_size = 50
+text = "0.00 SOL"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 50
+unique_name_in_owner = true
+
+[node name="UsdValue" type="Label" parent="ConnectedView/Balance/Col/Top/Sol/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 24
+text = "≈ $0.00 USD"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 24
+unique_name_in_owner = true
+
+[node name="Divider" type="ColorRect" parent="ConnectedView/Balance/Col/Top"]
+layout_mode = 2
+custom_minimum_size = Vector2(3, 0)
+mouse_filter = 2
+color = Color(0.122, 0.361, 0.62, 1)
+
+[node name="Sga" type="HBoxContainer" parent="ConnectedView/Balance/Col/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Badge" type="TextureRect" parent="ConnectedView/Balance/Col/Top/Sga"]
+layout_mode = 2
+custom_minimum_size = Vector2(104, 104)
+size_flags_vertical = 4
+texture = ExtResource("7")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Text" type="VBoxContainer" parent="ConnectedView/Balance/Col/Top/Sga"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -2
+alignment = 1
+
+[node name="Title" type="Label" parent="ConnectedView/Balance/Col/Top/Sga/Text"]
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 26
+text = "SGA BALANCE"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="SgaValue" type="Label" parent="ConnectedView/Balance/Col/Top/Sga/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcTitleGold"
+theme_override_font_sizes/font_size = 50
+text = "0"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 50
+unique_name_in_owner = true
+
+[node name="Hint" type="Label" parent="ConnectedView/Balance/Col/Top/Sga/Text"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 24
+text = "SPENDABLE IN SHOP"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Bottom" type="HBoxContainer" parent="ConnectedView/Balance/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Status" type="PanelContainer" parent="ConnectedView/Balance/Col/Bottom"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Pill"
+
+[node name="Row" type="HBoxContainer" parent="ConnectedView/Balance/Col/Bottom/Status"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Dot" type="ColorRect" parent="ConnectedView/Balance/Col/Bottom/Status/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(18, 18)
+size_flags_vertical = 4
+color = Color(0.361, 0.941, 0.478, 1)
+mouse_filter = 2
+
+[node name="StatusLabel" type="Label" parent="ConnectedView/Balance/Col/Bottom/Status/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.361, 0.941, 0.478, 1)
+text = "CONNECTED"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Addr" type="PanelContainer" parent="ConnectedView/Balance/Col/Bottom"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Pill"
+
+[node name="Row" type="HBoxContainer" parent="ConnectedView/Balance/Col/Bottom/Addr"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="AddressLabel" type="Label" parent="ConnectedView/Balance/Col/Bottom/Addr/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "-"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="CopyButton" type="Button" parent="ConnectedView/Balance/Col/Bottom/Addr/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(58, 52)
+texture_filter = 4
+theme_type_variation = &"ArcStep"
+text = ""
+script = ExtResource("4")
+icon = ExtResource("16")
+expand_icon = true
+theme_override_constants/icon_max_width = 34
+icon_alignment = 1
+tooltip_text = "Copy address"
+
+[node name="Gap" type="Control" parent="ConnectedView/Balance/Col/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="DisconnectButton" type="Button" parent="ConnectedView/Balance/Col/Bottom"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(240, 66)
+texture_filter = 4
+theme_type_variation = &"RedButton"
+theme_override_font_sizes/font_size = 28
+text = "DISCONNECT"
+script = ExtResource("4")
+
+[node name="Earnings" type="PanelContainer" parent="ConnectedView"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 1084.0
+offset_top = 0.0
+offset_right = 1832.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="Col" type="VBoxContainer" parent="ConnectedView/Earnings"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Head" type="HBoxContainer" parent="ConnectedView/Earnings/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="ConnectedView/Earnings/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(50, 50)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("13")
+
+[node name="T" type="Label" parent="ConnectedView/Earnings/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcHead"
+theme_override_font_sizes/font_size = 38
+text = "EARNINGS"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="RefreshButton" type="Button" parent="ConnectedView/Earnings/Col/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(200, 60)
+texture_filter = 4
+theme_override_font_sizes/font_size = 26
+text = "REFRESH"
+script = ExtResource("4")
+icon = ExtResource("17")
+expand_icon = true
+theme_override_constants/icon_max_width = 32
+
+[node name="Stats" type="HBoxContainer" parent="ConnectedView/Earnings/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Earned" type="VBoxContainer" parent="ConnectedView/Earnings/Col/Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="ConnectedView/Earnings/Col/Stats/Earned"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("12")
+
+[node name="Title" type="Label" parent="ConnectedView/Earnings/Col/Stats/Earned"]
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 24
+text = "TOTAL EARNED"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EarnedValue" type="Label" parent="ConnectedView/Earnings/Col/Stats/Earned"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcTrackName"
+theme_override_font_sizes/font_size = 44
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 44
+unique_name_in_owner = true
+
+[node name="Unit" type="Label" parent="ConnectedView/Earnings/Col/Stats/Earned"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 26
+text = "SGA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Div1" type="ColorRect" parent="ConnectedView/Earnings/Col/Stats"]
+layout_mode = 2
+custom_minimum_size = Vector2(3, 0)
+mouse_filter = 2
+color = Color(0.122, 0.361, 0.62, 1)
+
+[node name="Claimed" type="VBoxContainer" parent="ConnectedView/Earnings/Col/Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="ConnectedView/Earnings/Col/Stats/Claimed"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("18")
+
+[node name="Title" type="Label" parent="ConnectedView/Earnings/Col/Stats/Claimed"]
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 24
+text = "CLAIMED"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ClaimedValue" type="Label" parent="ConnectedView/Earnings/Col/Stats/Claimed"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcTrackName"
+theme_override_font_sizes/font_size = 44
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 44
+unique_name_in_owner = true
+
+[node name="Unit" type="Label" parent="ConnectedView/Earnings/Col/Stats/Claimed"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 26
+text = "SGA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Div2" type="ColorRect" parent="ConnectedView/Earnings/Col/Stats"]
+layout_mode = 2
+custom_minimum_size = Vector2(3, 0)
+mouse_filter = 2
+color = Color(0.122, 0.361, 0.62, 1)
+
+[node name="Pending" type="VBoxContainer" parent="ConnectedView/Earnings/Col/Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="ConnectedView/Earnings/Col/Stats/Pending"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("19")
+
+[node name="Title" type="Label" parent="ConnectedView/Earnings/Col/Stats/Pending"]
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 24
+text = "PENDING"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PendingValue" type="Label" parent="ConnectedView/Earnings/Col/Stats/Pending"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcTrackName"
+theme_override_font_sizes/font_size = 44
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 44
+unique_name_in_owner = true
+
+[node name="Unit" type="Label" parent="ConnectedView/Earnings/Col/Stats/Pending"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 26
+text = "SGA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Claim" type="PanelContainer" parent="ConnectedView"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 376.0
+offset_right = 1832.0
+offset_bottom = 536.0
+mouse_filter = 2
+theme_type_variation = &"RowGold"
+
+[node name="Row" type="HBoxContainer" parent="ConnectedView/Claim"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 26
+
+[node name="Gift" type="TextureRect" parent="ConnectedView/Claim/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(116, 116)
+size_flags_vertical = 4
+texture = ExtResource("11")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Text" type="VBoxContainer" parent="ConnectedView/Claim/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Title" type="Label" parent="ConnectedView/Claim/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"ArcTrackName"
+theme_override_font_sizes/font_size = 48
+text = "CLAIM YOUR REWARDS!"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="ClaimText" type="Label" parent="ConnectedView/Claim/Row/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcSub"
+theme_override_font_sizes/font_size = 26
+text = "Nothing to claim yet."
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 26
+unique_name_in_owner = true
+
+[node name="ClaimButton" type="Button" parent="ConnectedView/Claim/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(340, 104)
+size_flags_vertical = 4
+texture_filter = 4
+theme_type_variation = &"GoldButton"
+theme_override_font_sizes/font_size = 44
+text = "CLAIM"
+script = ExtResource("4")
+fit_size = 44
+
+[node name="Activity" type="PanelContainer" parent="ConnectedView"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 552.0
+offset_right = 1832.0
+offset_bottom = 880.0
+mouse_filter = 2
+
+[node name="Col" type="VBoxContainer" parent="ConnectedView/Activity"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Head" type="HBoxContainer" parent="ConnectedView/Activity/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="ConnectedView/Activity/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(50, 50)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("19")
+
+[node name="T" type="Label" parent="ConnectedView/Activity/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcHead"
+theme_override_font_sizes/font_size = 36
+text = "RECENT ACTIVITY"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="StakeInfo" type="Label" parent="ConnectedView/Activity/Col/Head"]
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 26
+text = "WEEKLY PAYOUTS NOT LIVE YET"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="ConnectedView/Activity/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ActivityRows" type="VBoxContainer" parent="ConnectedView/Activity/Col/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6

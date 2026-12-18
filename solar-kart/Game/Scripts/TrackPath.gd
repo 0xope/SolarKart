@@ -64,6 +64,9 @@ func transform_at(distance: float, lateral: float = 0.0) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, atan2(-t.x, -t.z)), Vector3(pos.x, 0.0, pos.z))
 
 ## Starting grid: staggered two-wide rows behind the line (slot 0 = player).
+## Pole position is on the RIGHT-hand side (US style): even slots right, odd slots left.
+## (+ lateral = right of the racing direction. The two lanes sit either side of the
+## road's middle, which is about 1 m right of this path.)
 func grid_transform(slot: int) -> Transform3D:
-	var lateral := 6.5 if slot % 2 == 1 else -4.5
+	var lateral := 6.5 if slot % 2 == 0 else -4.5
 	return transform_at(-(grid_start_back + grid_row_spacing * float(slot)), lateral)

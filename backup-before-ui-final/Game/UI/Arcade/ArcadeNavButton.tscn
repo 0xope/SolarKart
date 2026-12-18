@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="1"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeButton.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/chevron.png" id="3"]
+
+
+[node name="NavButton" type="Button"]
+custom_minimum_size = Vector2(588, 84)
+theme = ExtResource("1")
+theme_type_variation = &"ArcNav"
+text = "BUTTON"
+script = ExtResource("2")
+
+[node name="Icon" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 0.0
+anchor_bottom = 0.5
+offset_left = 44.0
+offset_top = -38.0
+offset_right = 136.0
+offset_bottom = 36.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Chevron" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -78.0
+offset_top = -21.0
+offset_right = -50.0
+offset_bottom = 19.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("3")

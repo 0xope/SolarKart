@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://dq0gw05xqqb7i"]
+[gd_scene format=3 uid="uid://k0qao5574lv6"]
 
 [ext_resource type="Script" uid="uid://txvf8sy10wv2" path="res://Game/Scripts/MainMenu.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://d4iywkb6a6xtd" path="res://Game/Assets/GUI/Screens/Menu.png" id="2_bg"]

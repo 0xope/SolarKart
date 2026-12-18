@@ -21,6 +21,54 @@
 [ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/exit.png" id="19"]
 
 
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeShape.gd" id="addshape"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/plus_navy.png" id="addplus"]
+
+[sub_resource type="StyleBox" id="AddN"]
+script = ExtResource("addshape")
+fill_top = Color(1, 0.851, 0.231, 1)
+fill_bottom = Color(1, 0.624, 0.0392, 1)
+edge_top = Color(1, 0.953, 0.651, 1)
+edge_bottom = Color(1, 0.725, 0.18, 1)
+edge_width = 3.0
+glow_color = Color(1, 0.75, 0.2, 0.45)
+glow_size = 8.0
+gloss = 0.22
+top_left = Vector2(14, 18)
+top_right = Vector2(4, 4)
+bottom_right = Vector2(14, 18)
+bottom_left = Vector2(4, 4)
+
+[sub_resource type="StyleBox" id="AddH"]
+script = ExtResource("addshape")
+fill_top = Color(1, 0.902, 0.4, 1)
+fill_bottom = Color(1, 0.69, 0.122, 1)
+edge_top = Color(1, 0.984, 0.863, 1)
+edge_bottom = Color(1, 0.824, 0.29, 1)
+edge_width = 3.0
+glow_color = Color(1, 0.8, 0.3, 0.7)
+glow_size = 14.0
+gloss = 0.22
+top_left = Vector2(14, 18)
+top_right = Vector2(4, 4)
+bottom_right = Vector2(14, 18)
+bottom_left = Vector2(4, 4)
+
+[sub_resource type="StyleBox" id="AddP"]
+script = ExtResource("addshape")
+fill_top = Color(0.92, 0.66, 0.1, 1)
+fill_bottom = Color(0.85, 0.5, 0.02, 1)
+edge_top = Color(1, 0.85, 0.4, 1)
+edge_bottom = Color(0.9, 0.6, 0.1, 1)
+edge_width = 3.0
+glow_color = Color(1, 0.7, 0.2, 0.35)
+glow_size = 6.0
+gloss = 0.22
+top_left = Vector2(14, 18)
+top_right = Vector2(4, 4)
+bottom_right = Vector2(14, 18)
+bottom_left = Vector2(4, 4)
+
 [node name="Title" type="Control"]
 texture_filter = 2
 layout_mode = 3
@@ -52,10 +100,10 @@ anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 0.0
 anchor_bottom = 0.0
-offset_left = 36.0
-offset_top = 26.0
-offset_right = 498.0
-offset_bottom = 152.0
+offset_left = 44.0
+offset_top = 20.0
+offset_right = 506.0
+offset_bottom = 146.0
 theme_type_variation = &"ArcProfile"
 
 [node name="Slashes" type="TextureRect" parent="TopBar/PlayerProfile"]
@@ -183,10 +231,10 @@ anchor_left = 1.0
 anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 0.0
-offset_left = -413.0
-offset_top = 38.0
-offset_right = -36.0
-offset_bottom = 124.0
+offset_left = -421.0
+offset_top = 40.0
+offset_right = -44.0
+offset_bottom = 126.0
 theme_type_variation = &"ArcCurrency"
 
 [node name="SgaIcon" type="TextureRect" parent="TopBar/CurrencyPanel"]
@@ -229,28 +277,34 @@ unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
-anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 0.0
-offset_left = -104.0
-offset_top = 1.0
-offset_right = -14.0
-offset_bottom = 85.0
-theme_type_variation = &"ArcGhost"
+offset_left = -100.0
+offset_top = 13.0
+offset_right = -40.0
+offset_bottom = 73.0
 tooltip_text = "Add SGA"
+theme_override_styles/focus = SubResource("AddH")
+theme_override_styles/hover = SubResource("AddH")
+theme_override_styles/pressed = SubResource("AddP")
+theme_override_styles/hover_pressed = SubResource("AddP")
+theme_override_styles/normal = SubResource("AddN")
 
 [node name="Plus" type="TextureRect" parent="TopBar/CurrencyPanel/AddFunds"]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 13.0
+offset_top = 13.0
+offset_right = -13.0
+offset_bottom = -13.0
 grow_horizontal = 2
 grow_vertical = 2
-texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("addplus")
 expand_mode = 1
 stretch_mode = 5
-mouse_filter = 2
-texture = ExtResource("6")
 
 [node name="GameLogo" type="TextureRect" parent="."]
 layout_mode = 1
@@ -509,9 +563,9 @@ anchor_left = 1.0
 anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 0.0
-offset_left = -268.0
+offset_left = -276.0
 offset_top = 0.0
-offset_right = -36.0
+offset_right = -44.0
 offset_bottom = 52.0
 theme_type_variation = &"ArcExit"
 text = "EXIT GAME"

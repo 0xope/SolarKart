@@ -1,0 +1,532 @@
+[gd_scene format=3 uid="uid://b3xlq3025ma6a"]
+
+[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="1"]
+[ext_resource type="Script" uid="uid://d0ywlxrbnf6qy" path="res://Game/Scripts/Menus/ModeScreen.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://v2asislbio7d" path="res://Game/UI/Arcade/mode_bg.jpg" id="3"]
+[ext_resource type="Script" uid="uid://ciyc1yfh7qdii" path="res://Game/UI/Arcade/ArcadeButton.gd" id="4"]
+[ext_resource type="Texture2D" uid="uid://bhjqy2uht44c" path="res://Game/UI/Arcade/icons/arrow_back.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://c1ufb0i5hqgpi" path="res://Game/UI/Arcade/icons/checker.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://furvsvh8daq" path="res://Game/UI/Arcade/logo_hd.png" id="7"]
+[ext_resource type="Texture2D" uid="uid://b2r76knssd78r" path="res://Game/UI/Pixel/image 1.png" id="8_xpwsl"]
+[ext_resource type="Texture2D" uid="uid://dcu5mca6hp1wb" path="res://Game/UI/Arcade/icons/check.png" id="9"]
+[ext_resource type="Texture2D" uid="uid://deg841o6yj6qt" path="res://Game/UI/Arcade/icons/triangle.png" id="10"]
+[ext_resource type="Texture2D" uid="uid://c2o1vcaoku72i" path="res://Game/UI/Pixel/image 2.png" id="11_j5nbk"]
+[ext_resource type="Texture2D" uid="uid://dxlqcxusg4mg1" path="res://Game/UI/Arcade/icons/trophy.png" id="12"]
+[ext_resource type="Texture2D" uid="uid://d2ss4w68wgbnf" path="res://Game/UI/Arcade/icons/crown.png" id="13"]
+[ext_resource type="Texture2D" uid="uid://cknjwe1m7cumd" path="res://Game/UI/Arcade/icons/bars.png" id="14"]
+
+[node name="Mode" type="Control" unique_id=803290603]
+texture_filter = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="Backdrop" type="TextureRect" parent="." unique_id=1777076720]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackButton" type="Button" parent="." unique_id=1152953589]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+offset_left = 36.0
+offset_top = 30.0
+offset_right = 176.0
+offset_bottom = 126.0
+tooltip_text = "Back"
+theme_type_variation = &"ArcBack"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="BackButton" unique_id=1035020557]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+offset_left = 38.0
+offset_top = 18.0
+offset_right = 102.0
+offset_bottom = 78.0
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Banner" type="Panel" parent="." unique_id=2019544155]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -490.0
+offset_top = -218.0
+offset_right = 490.0
+offset_bottom = -142.0
+mouse_filter = 2
+theme_type_variation = &"ArcBanner"
+
+[node name="CheckerL" type="TextureRect" parent="Banner" unique_id=1838481373]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+offset_left = 70.0
+offset_top = 20.0
+offset_right = 166.0
+offset_bottom = 56.0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CheckerR" type="TextureRect" parent="Banner" unique_id=986303713]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -166.0
+offset_top = 20.0
+offset_right = -70.0
+offset_bottom = 56.0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="Title" type="Label" parent="Banner" unique_id=26494034]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 170.0
+offset_right = -170.0
+offset_bottom = -2.0
+theme_type_variation = &"ArcBannerText"
+text = "CHOOSE A RACE MODE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GameLogo" type="TextureRect" parent="." unique_id=3013351]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -370.0
+offset_top = -510.0
+offset_right = 370.0
+offset_bottom = -236.0
+mouse_filter = 2
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FreeCard" type="Panel" parent="." unique_id=287859430]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -892.0
+offset_top = -104.0
+offset_right = -12.0
+offset_bottom = 404.0
+theme_type_variation = &"ArcCard"
+
+[node name="Picture" type="TextureRect" parent="FreeCard" unique_id=529132596]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+offset_left = 50.0
+offset_top = 44.0
+offset_right = 378.0
+offset_bottom = 385.0
+mouse_filter = 2
+texture = ExtResource("8_xpwsl")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="FreeCard" unique_id=1071975725]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 402.0
+offset_top = 34.0
+offset_right = 850.0
+offset_bottom = 96.0
+theme_type_variation = &"ArcCardTitle"
+theme_override_font_sizes/font_size = 44
+text = "FREE RACE"
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="FreeCard" unique_id=1654054516]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 402.0
+offset_top = 100.0
+offset_right = 846.0
+offset_bottom = 180.0
+theme_type_variation = &"ArcCardText"
+theme_override_font_sizes/font_size = 26
+text = "Practice and improve your skills."
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="FeatureIcon1" type="TextureRect" parent="FreeCard" unique_id=105651675]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+offset_left = 402.0
+offset_top = 198.0
+offset_right = 450.0
+offset_bottom = 246.0
+mouse_filter = 2
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Feature1" type="Label" parent="FreeCard" unique_id=1777234864]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 466.0
+offset_top = 198.0
+offset_right = 820.0
+offset_bottom = 246.0
+theme_type_variation = &"ArcCardText"
+theme_override_font_sizes/font_size = 26
+text = "No SGA  required"
+vertical_alignment = 1
+
+[node name="FeatureIcon2" type="TextureRect" parent="FreeCard" unique_id=529922912]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+offset_left = 402.0
+offset_top = 258.0
+offset_right = 450.0
+offset_bottom = 306.0
+mouse_filter = 2
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Feature2" type="Label" parent="FreeCard" unique_id=957309662]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 466.0
+offset_top = 258.0
+offset_right = 820.0
+offset_bottom = 306.0
+theme_type_variation = &"ArcCardText"
+theme_override_font_sizes/font_size = 26
+text = "No rewards given"
+vertical_alignment = 1
+
+[node name="FeatureIcon3" type="TextureRect" parent="FreeCard" unique_id=577081179]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+offset_left = 402.0
+offset_top = 318.0
+offset_right = 450.0
+offset_bottom = 366.0
+mouse_filter = 2
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Feature3" type="Label" parent="FreeCard" unique_id=1969821114]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 466.0
+offset_top = 318.0
+offset_right = 820.0
+offset_bottom = 366.0
+theme_type_variation = &"ArcCardText"
+theme_override_font_sizes/font_size = 26
+text = "Just have fun"
+vertical_alignment = 1
+
+[node name="FreeButton" type="Button" parent="FreeCard" unique_id=1535727430]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+offset_left = 268.0
+offset_top = 396.0
+offset_right = 812.0
+offset_bottom = 484.0
+theme_type_variation = &"ArcCtaFree"
+text = "START A FREE RACE"
+script = ExtResource("4")
+
+[node name="Triangle" type="TextureRect" parent="FreeCard/FreeButton" unique_id=1826502942]
+modulate = Color(0.02, 0.16, 0.42, 1)
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+offset_left = 50.0
+offset_top = 24.0
+offset_right = 86.0
+offset_bottom = 64.0
+mouse_filter = 2
+texture = ExtResource("10")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CompeteCard" type="Panel" parent="." unique_id=1937965118]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 12.0
+offset_top = -104.0
+offset_right = 892.0
+offset_bottom = 404.0
+theme_type_variation = &"ArcCard"
+
+[node name="Picture" type="TextureRect" parent="CompeteCard" unique_id=1705860348]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+offset_left = 50.0
+offset_top = 44.0
+offset_right = 378.0
+offset_bottom = 385.0
+mouse_filter = 2
+texture = ExtResource("11_j5nbk")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="CompeteCard" unique_id=392322646]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 402.0
+offset_top = 34.0
+offset_right = 850.0
+offset_bottom = 96.0
+theme_type_variation = &"ArcCardTitle"
+theme_override_font_sizes/font_size = 44
+text = "SGA ONCHAIN RACE"
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="CompeteCard" unique_id=199083310]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 402.0
+offset_top = 100.0
+offset_right = 846.0
+offset_bottom = 180.0
+theme_type_variation = &"ArcCardText"
+theme_override_font_sizes/font_size = 26
+text = "Race up to 5 real players online.
+"
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="FeatureIcon1" type="TextureRect" parent="CompeteCard" unique_id=2144229907]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+offset_left = 402.0
+offset_top = 198.0
+offset_right = 450.0
+offset_bottom = 246.0
+mouse_filter = 2
+texture = ExtResource("12")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Feature1" type="Label" parent="CompeteCard" unique_id=1250009593]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 466.0
+offset_top = 198.0
+offset_right = 820.0
+offset_bottom = 246.0
+theme_type_variation = &"ArcCardText"
+theme_override_font_sizes/font_size = 26
+text = "Massive SGA prizes"
+vertical_alignment = 1
+
+[node name="FeatureIcon2" type="TextureRect" parent="CompeteCard" unique_id=505683262]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+offset_left = 402.0
+offset_top = 258.0
+offset_right = 450.0
+offset_bottom = 306.0
+mouse_filter = 2
+texture = ExtResource("13")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Feature2" type="Label" parent="CompeteCard" unique_id=2092733310]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 466.0
+offset_top = 258.0
+offset_right = 820.0
+offset_bottom = 306.0
+theme_type_variation = &"ArcCardText"
+theme_override_font_sizes/font_size = 26
+text = "Real online players"
+vertical_alignment = 1
+
+[node name="FeatureIcon3" type="TextureRect" parent="CompeteCard" unique_id=1322274733]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+offset_left = 402.0
+offset_top = 318.0
+offset_right = 450.0
+offset_bottom = 366.0
+mouse_filter = 2
+texture = ExtResource("14")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Feature3" type="Label" parent="CompeteCard" unique_id=2009820429]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 466.0
+offset_top = 318.0
+offset_right = 820.0
+offset_bottom = 366.0
+theme_type_variation = &"ArcCardText"
+theme_override_font_sizes/font_size = 26
+text = "Same kart stats"
+vertical_alignment = 1
+
+[node name="CompeteButton" type="Button" parent="CompeteCard" unique_id=1283316407]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+offset_left = 268.0
+offset_top = 396.0
+offset_right = 812.0
+offset_bottom = 484.0
+theme_type_variation = &"ArcCtaOnline"
+disabled = true
+text = "PLAY ONLINE  >>"
+script = ExtResource("4")
+
+[node name="Triangle" type="TextureRect" parent="CompeteCard/CompeteButton" unique_id=2099924459]
+modulate = Color(0.5, 0.12, 0.02, 1)
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+offset_left = 50.0
+offset_top = 24.0
+offset_right = 86.0
+offset_bottom = 64.0
+mouse_filter = 2
+texture = ExtResource("10")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SoonOverlay" type="Panel" parent="CompeteCard" unique_id=104387732]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ArcCard"
+
+[node name="Text" type="Label" parent="CompeteCard/SoonOverlay" unique_id=534682665]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ArcDialogTitle"
+text = "NOT AVAILABLE YET"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomSection" type="Control" parent="." unique_id=1008674320]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+offset_bottom = -24.0
+mouse_filter = 2
+
+[node name="NotePanel" type="Panel" parent="BottomSection" unique_id=1484502405]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -560.0
+offset_right = 560.0
+offset_bottom = 52.0
+mouse_filter = 2
+theme_type_variation = &"ArcTagline"
+
+[node name="CheckerL" type="TextureRect" parent="BottomSection/NotePanel" unique_id=508345855]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+offset_left = 44.0
+offset_top = 10.0
+offset_right = 132.0
+offset_bottom = 43.0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CheckerR" type="TextureRect" parent="BottomSection/NotePanel" unique_id=1965537443]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -132.0
+offset_top = 10.0
+offset_right = -44.0
+offset_bottom = 43.0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="Note" type="Label" parent="BottomSection/NotePanel" unique_id=1155579220]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 134.0
+offset_right = -134.0
+offset_bottom = -2.0
+theme_type_variation = &"ArcTaglineText"
+theme_override_font_sizes/font_size = 27
+text = "Free races are for practice. Online rewards are not live yet."
+horizontal_alignment = 1
+vertical_alignment = 1

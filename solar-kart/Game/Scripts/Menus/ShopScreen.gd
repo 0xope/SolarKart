@@ -135,6 +135,11 @@ func _card(it: Dictionary) -> PanelContainer:
 	art_btn.custom_minimum_size = Vector2(0, 84)
 	var a := UIKit.art(it["art"], Vector2(0, 0))
 	a.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# breathing room: the picture never touches the card's edges
+	a.offset_left = 28.0
+	a.offset_right = -28.0
+	a.offset_top = 10.0
+	a.offset_bottom = -10.0
 	art_btn.add_child(a)
 	art_btn.pressed.connect(_open_confirm.bind(it))
 	col.add_child(art_btn)

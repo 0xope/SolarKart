@@ -1,11 +1,11 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://bbbo3paiivl51"]
 
-[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeShape.gd" id="shape"]
-[ext_resource type="FontFile" path="res://Game/Assets/fonts/sofia/SofiaSans-BlackItalic.woff2" id="font"]
-[ext_resource type="FontFile" path="res://Game/Assets/fonts/Montserrat-VF.ttf" id="body"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/toggle_on.png" id="ton"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/toggle_off.png" id="toff"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/slider_knob.png" id="knob"]
+[ext_resource type="FontFile" uid="uid://27qadradhybw" path="res://Game/Assets/fonts/Montserrat-VF.ttf" id="body"]
+[ext_resource type="FontFile" uid="uid://b2j4yyw4k1kib" path="res://Game/Assets/fonts/sofia/SofiaSans-BlackItalic.woff2" id="font"]
+[ext_resource type="Texture2D" uid="uid://dp5qrd7drj70q" path="res://Game/UI/Pixel/slider_knob.png" id="knob"]
+[ext_resource type="Script" uid="uid://b1u8meq8c5d6u" path="res://Game/UI/Arcade/ArcadeShape.gd" id="shape"]
+[ext_resource type="Texture2D" uid="uid://cq3o7eac4bmpd" path="res://Game/UI/Pixel/toggle_off.png" id="toff"]
+[ext_resource type="Texture2D" uid="uid://cyhm1h1ty8tpf" path="res://Game/UI/Pixel/toggle_on.png" id="ton"]
 
 [sub_resource type="FontVariation" id="FontNav"]
 base_font = ExtResource("font")
@@ -13,97 +13,13 @@ variation_embolden = 0.12
 variation_transform = Transform2D(1.06, 0, 0, 1, 0, 0)
 spacing_glyph = 1
 
-[sub_resource type="FontVariation" id="FontPlay"]
-base_font = ExtResource("font")
-variation_embolden = 0.35
-variation_transform = Transform2D(1.14, 0, 0, 1, 0, 0)
-spacing_glyph = 7
-
-[sub_resource type="FontVariation" id="FontBody"]
-base_font = ExtResource("body")
-variation_opentype = {
-2003265652: 600
-}
-
-[sub_resource type="StyleBoxEmpty" id="None"]
-
-[sub_resource type="StyleBox" id="SProfile"]
-script = ExtResource("shape")
-fill_top = Color(0.0431, 0.141, 0.322, 0.949)
-fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
-edge_top = Color(0.549, 0.973, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 4.0
-glow_color = Color(0.098, 0.784, 1, 0.502)
-glow_size = 14.0
-gloss = 0
-top_left = Vector2(26, 36)
-top_right = Vector2(24, 36)
-bottom_right = Vector2(48, 88)
-bottom_left = Vector2(26, 30)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="SCurrency"]
-script = ExtResource("shape")
-fill_top = Color(0.0431, 0.141, 0.322, 0.949)
-fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
-edge_top = Color(0.549, 0.973, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 4.0
-glow_color = Color(0.098, 0.784, 1, 0.502)
-glow_size = 14.0
-gloss = 0
-top_left = Vector2(38, 46)
-top_right = Vector2(38, 46)
-bottom_right = Vector2(30, 38)
-bottom_left = Vector2(30, 38)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="STag"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.11, 0.251, 0.902)
-fill_bottom = Color(0.0196, 0.0588, 0.141, 0.902)
-edge_top = Color(0.184, 0.659, 0.91, 1)
-edge_bottom = Color(0.11, 0.435, 0.722, 1)
-edge_width = 2.0
-glow_color = Color(0.098, 0.784, 1, 0.149)
-glow_size = 8.0
-gloss = 0
-top_left = Vector2(22, 26)
-top_right = Vector2(22, 26)
-bottom_right = Vector2(22, 26)
-bottom_left = Vector2(22, 26)
-content_margin_left = 34.0
-content_margin_top = 4.0
-content_margin_right = 34.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="SDialog"]
-script = ExtResource("shape")
-fill_top = Color(0.0471, 0.137, 0.314, 0.98)
-fill_bottom = Color(0.0196, 0.0588, 0.149, 0.98)
-edge_top = Color(0.549, 0.973, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 4.0
-glow_color = Color(0.098, 0.784, 1, 0.349)
-glow_size = 22.0
-gloss = 0
-top_left = Vector2(34, 34)
-top_right = Vector2(34, 34)
-bottom_right = Vector2(34, 34)
-bottom_left = Vector2(34, 34)
-content_margin_left = 56.0
-content_margin_top = 44.0
-content_margin_right = 56.0
-content_margin_bottom = 48.0
-
-[sub_resource type="StyleBox" id="ArcNavN"]
+[sub_resource type="StyleBox" id="ArcBackN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
 script = ExtResource("shape")
 fill_top = Color(0.0431, 0.141, 0.322, 0.949)
 fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
@@ -111,18 +27,20 @@ edge_top = Color(0.549, 0.973, 1, 1)
 edge_bottom = Color(0.0784, 0.706, 1, 1)
 edge_width = 3.5
 glow_color = Color(0.098, 0.784, 1, 0.4)
-glow_size = 12.0
-gloss = 0
-top_left = Vector2(30, 50)
-top_right = Vector2(30, 50)
-bottom_right = Vector2(26, 34)
-bottom_left = Vector2(26, 34)
-content_margin_left = 112.0
-content_margin_top = 4.0
-content_margin_right = 74.0
-content_margin_bottom = 6.0
+top_left = Vector2(20, 24)
+top_right = Vector2(20, 24)
+bottom_right = Vector2(20, 24)
+bottom_left = Vector2(20, 24)
 
-[sub_resource type="StyleBox" id="ArcNavH"]
+[sub_resource type="StyleBoxEmpty" id="None"]
+
+[sub_resource type="StyleBox" id="ArcBackH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
 script = ExtResource("shape")
 fill_top = Color(0.0706, 0.227, 0.486, 0.969)
 fill_bottom = Color(0.0392, 0.137, 0.314, 0.969)
@@ -131,17 +49,18 @@ edge_bottom = Color(0.271, 0.824, 1, 1)
 edge_width = 4.0
 glow_color = Color(0.216, 0.863, 1, 0.69)
 glow_size = 20.0
-gloss = 0
-top_left = Vector2(30, 50)
-top_right = Vector2(30, 50)
-bottom_right = Vector2(26, 34)
-bottom_left = Vector2(26, 34)
-content_margin_left = 112.0
-content_margin_top = 4.0
-content_margin_right = 74.0
-content_margin_bottom = 6.0
+top_left = Vector2(20, 24)
+top_right = Vector2(20, 24)
+bottom_right = Vector2(20, 24)
+bottom_left = Vector2(20, 24)
 
-[sub_resource type="StyleBox" id="ArcNavP"]
+[sub_resource type="StyleBox" id="ArcBackP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
 script = ExtResource("shape")
 fill_top = Color(0.0275, 0.102, 0.235, 0.969)
 fill_bottom = Color(0.0196, 0.0588, 0.141, 0.969)
@@ -150,150 +69,95 @@ edge_bottom = Color(0.0784, 0.706, 1, 1)
 edge_width = 3.5
 glow_color = Color(0.098, 0.784, 1, 0.4)
 glow_size = 10.0
-gloss = 0
-top_left = Vector2(30, 50)
-top_right = Vector2(30, 50)
-bottom_right = Vector2(26, 34)
-bottom_left = Vector2(26, 34)
-content_margin_left = 112.0
-content_margin_top = 4.0
-content_margin_right = 74.0
-content_margin_bottom = 6.0
+top_left = Vector2(20, 24)
+top_right = Vector2(20, 24)
+bottom_right = Vector2(20, 24)
+bottom_left = Vector2(20, 24)
 
-[sub_resource type="StyleBox" id="ArcPlayN"]
-script = ExtResource("shape")
-fill_top = Color(1, 0.851, 0.231, 1)
-fill_bottom = Color(1, 0.624, 0.0392, 1)
-edge_top = Color(1, 0.953, 0.651, 1)
-edge_bottom = Color(1, 0.725, 0.18, 1)
-edge_width = 5.0
-glow_color = Color(0.11, 0.824, 1, 0.722)
-glow_size = 22.0
-gloss = 0.22
-top_left = Vector2(80, 104)
-top_right = Vector2(32, 48)
-bottom_right = Vector2(56, 100)
-bottom_left = Vector2(18, 40)
-content_margin_left = 120.0
+[sub_resource type="StyleBox" id="SBanner"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
 content_margin_top = 0.0
-content_margin_right = 96.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcPlayH"]
+content_margin_right = 0.0
+content_margin_bottom = 0.0
 script = ExtResource("shape")
-fill_top = Color(1, 0.902, 0.4, 1)
-fill_bottom = Color(1, 0.69, 0.122, 1)
-edge_top = Color(1, 0.984, 0.863, 1)
-edge_bottom = Color(1, 0.824, 0.29, 1)
-edge_width = 5.0
-glow_color = Color(0.345, 0.902, 1, 0.902)
-glow_size = 30.0
-gloss = 0.22
-top_left = Vector2(80, 104)
-top_right = Vector2(32, 48)
-bottom_right = Vector2(56, 100)
-bottom_left = Vector2(18, 40)
-content_margin_left = 120.0
+fill_top = Color(0.051, 0.137, 0.314, 0.969)
+fill_bottom = Color(0.0235, 0.0706, 0.169, 0.969)
+edge_top = Color(0.549, 0.973, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+edge_width = 3.5
+glow_color = Color(0.098, 0.784, 1, 0.4)
+top_left = Vector2(40, 36)
+top_right = Vector2(40, 36)
+bottom_right = Vector2(40, 36)
+bottom_left = Vector2(40, 36)
+
+[sub_resource type="StyleBox" id="SBarFill"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
 content_margin_top = 0.0
-content_margin_right = 96.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcPlayP"]
+content_margin_right = 0.0
+content_margin_bottom = 0.0
 script = ExtResource("shape")
-fill_top = Color(0.949, 0.722, 0.118, 1)
-fill_bottom = Color(0.91, 0.525, 0, 1)
-edge_top = Color(1, 0.886, 0.478, 1)
-edge_bottom = Color(0.941, 0.627, 0.118, 1)
-edge_width = 5.0
-glow_color = Color(0.11, 0.824, 1, 0.6)
+fill_top = Color(0.361, 0.949, 1, 1)
+fill_bottom = Color(0.0471, 0.714, 0.957, 1)
+edge_top = Color(0.91, 1, 1, 1)
+edge_bottom = Color(0.553, 0.925, 1, 1)
+glow_color = Color(0.098, 0.784, 1, 0.502)
+gloss = 0.16
+top_left = Vector2(16, 26)
+top_right = Vector2(16, 26)
+bottom_right = Vector2(16, 26)
+bottom_left = Vector2(16, 26)
+
+[sub_resource type="StyleBox" id="SBig"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.118, 0.282, 0.98)
+fill_bottom = Color(0.0196, 0.0588, 0.157, 0.98)
+edge_top = Color(0.549, 0.973, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+edge_width = 4.0
+glow_color = Color(0.098, 0.784, 1, 0.502)
 glow_size = 16.0
-gloss = 0.22
-top_left = Vector2(80, 104)
-top_right = Vector2(32, 48)
-bottom_right = Vector2(56, 100)
-bottom_left = Vector2(18, 40)
-content_margin_left = 120.0
-content_margin_top = 0.0
-content_margin_right = 96.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcExitN"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.11, 0.243, 0.902)
-fill_bottom = Color(0.0235, 0.0627, 0.149, 0.902)
-edge_top = Color(0.541, 0.227, 0.282, 1)
-edge_bottom = Color(0.431, 0.173, 0.227, 1)
-edge_width = 2.0
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(20, 26)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(20, 26)
-bottom_left = Vector2(8, 10)
-content_margin_left = 60.0
-content_margin_top = 2.0
-content_margin_right = 20.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="ArcExitH"]
-script = ExtResource("shape")
-fill_top = Color(0.102, 0.11, 0.227, 0.949)
-fill_bottom = Color(0.0706, 0.0588, 0.149, 0.949)
-edge_top = Color(1, 0.392, 0.455, 1)
-edge_bottom = Color(0.941, 0.227, 0.314, 1)
-edge_width = 2.5
-glow_color = Color(1, 0.22, 0.306, 0.4)
-glow_size = 12.0
-gloss = 0
-top_left = Vector2(20, 26)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(20, 26)
-bottom_left = Vector2(8, 10)
-content_margin_left = 60.0
-content_margin_top = 2.0
-content_margin_right = 20.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="ArcExitP"]
-script = ExtResource("shape")
-fill_top = Color(0.0275, 0.0588, 0.133, 0.949)
-fill_bottom = Color(0.0196, 0.0392, 0.0941, 0.949)
-edge_top = Color(0.816, 0.271, 0.337, 1)
-edge_bottom = Color(0.69, 0.188, 0.251, 1)
-edge_width = 2.5
-glow_color = Color(1, 0.22, 0.306, 0.2)
-glow_size = 6.0
-gloss = 0
-top_left = Vector2(20, 26)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(20, 26)
-bottom_left = Vector2(8, 10)
-content_margin_left = 60.0
-content_margin_top = 2.0
-content_margin_right = 20.0
-content_margin_bottom = 4.0
+top_left = Vector2(34, 38)
+top_right = Vector2(34, 38)
+bottom_right = Vector2(34, 38)
+bottom_left = Vector2(34, 38)
 
 [sub_resource type="StyleBox" id="ArcCancelN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
 script = ExtResource("shape")
 fill_top = Color(0.0431, 0.141, 0.322, 0.949)
 fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
 edge_top = Color(0.549, 0.973, 1, 1)
 edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 3.0
 glow_color = Color(0.098, 0.784, 1, 0.349)
 glow_size = 10.0
-gloss = 0
 top_left = Vector2(20, 30)
 top_right = Vector2(12, 14)
 bottom_right = Vector2(20, 30)
 bottom_left = Vector2(12, 14)
+
+[sub_resource type="StyleBox" id="ArcCancelH"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 24.0
 content_margin_top = 6.0
 content_margin_right = 24.0
 content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="ArcCancelH"]
 script = ExtResource("shape")
 fill_top = Color(0.0706, 0.227, 0.486, 0.969)
 fill_bottom = Color(0.0392, 0.137, 0.314, 0.969)
@@ -302,93 +166,37 @@ edge_bottom = Color(0.271, 0.824, 1, 1)
 edge_width = 3.5
 glow_color = Color(0.216, 0.863, 1, 0.6)
 glow_size = 16.0
-gloss = 0
 top_left = Vector2(20, 30)
 top_right = Vector2(12, 14)
 bottom_right = Vector2(20, 30)
 bottom_left = Vector2(12, 14)
+
+[sub_resource type="StyleBox" id="ArcCancelP"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 24.0
 content_margin_top = 6.0
 content_margin_right = 24.0
 content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="ArcCancelP"]
 script = ExtResource("shape")
 fill_top = Color(0.0275, 0.102, 0.235, 0.969)
 fill_bottom = Color(0.0196, 0.0588, 0.141, 0.969)
 edge_top = Color(0.271, 0.824, 1, 1)
 edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 3.0
 glow_color = Color(0.098, 0.784, 1, 0.349)
 glow_size = 8.0
-gloss = 0
 top_left = Vector2(20, 30)
 top_right = Vector2(12, 14)
 bottom_right = Vector2(20, 30)
 bottom_left = Vector2(12, 14)
-content_margin_left = 24.0
-content_margin_top = 6.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="ArcLeaveN"]
-script = ExtResource("shape")
-fill_top = Color(0.227, 0.0784, 0.149, 0.969)
-fill_bottom = Color(0.118, 0.0392, 0.0941, 0.969)
-edge_top = Color(0.878, 0.337, 0.416, 1)
-edge_bottom = Color(0.722, 0.227, 0.314, 1)
-edge_width = 3.0
-glow_color = Color(1, 0.22, 0.306, 0.2)
-glow_size = 8.0
-gloss = 0
-top_left = Vector2(20, 30)
-top_right = Vector2(12, 14)
-bottom_right = Vector2(20, 30)
-bottom_left = Vector2(12, 14)
-content_margin_left = 24.0
-content_margin_top = 6.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="ArcLeaveH"]
-script = ExtResource("shape")
-fill_top = Color(0.416, 0.11, 0.188, 0.98)
-fill_bottom = Color(0.227, 0.0627, 0.125, 0.98)
-edge_top = Color(1, 0.541, 0.588, 1)
-edge_bottom = Color(1, 0.29, 0.369, 1)
-edge_width = 3.5
-glow_color = Color(1, 0.22, 0.306, 0.549)
-glow_size = 16.0
-gloss = 0
-top_left = Vector2(20, 30)
-top_right = Vector2(12, 14)
-bottom_right = Vector2(20, 30)
-bottom_left = Vector2(12, 14)
-content_margin_left = 24.0
-content_margin_top = 6.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="ArcLeaveP"]
-script = ExtResource("shape")
-fill_top = Color(0.165, 0.0549, 0.11, 0.969)
-fill_bottom = Color(0.0941, 0.0314, 0.0706, 0.969)
-edge_top = Color(0.753, 0.267, 0.345, 1)
-edge_bottom = Color(0.627, 0.188, 0.267, 1)
-edge_width = 3.0
-glow_color = Color(1, 0.22, 0.306, 0.2)
-glow_size = 6.0
-gloss = 0
-top_left = Vector2(20, 30)
-top_right = Vector2(12, 14)
-bottom_right = Vector2(20, 30)
-bottom_left = Vector2(12, 14)
-content_margin_left = 24.0
-content_margin_top = 6.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
 
 [sub_resource type="StyleBox" id="SArcCard"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
 script = ExtResource("shape")
 fill_top = Color(0.051, 0.137, 0.314, 0.961)
 fill_bottom = Color(0.0235, 0.0706, 0.169, 0.961)
@@ -397,17 +205,18 @@ edge_bottom = Color(0.0706, 0.784, 1, 1)
 edge_width = 4.0
 glow_color = Color(0.098, 0.784, 1, 0.502)
 glow_size = 14.0
-gloss = 0
 top_left = Vector2(64, 470)
 top_right = Vector2(26, 30)
 bottom_right = Vector2(64, 470)
 bottom_left = Vector2(26, 30)
+
+[sub_resource type="StyleBox" id="SArcCardHot"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="SArcCardHot"]
 script = ExtResource("shape")
 fill_top = Color(0.051, 0.137, 0.314, 0.961)
 fill_bottom = Color(0.0235, 0.0706, 0.169, 0.961)
@@ -416,55 +225,64 @@ edge_bottom = Color(0.361, 0.878, 1, 1)
 edge_width = 5.0
 glow_color = Color(0.216, 0.863, 1, 0.816)
 glow_size = 24.0
-gloss = 0
 top_left = Vector2(64, 470)
 top_right = Vector2(26, 30)
 bottom_right = Vector2(64, 470)
 bottom_left = Vector2(26, 30)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
 
-[sub_resource type="StyleBox" id="SBanner"]
-script = ExtResource("shape")
-fill_top = Color(0.051, 0.137, 0.314, 0.969)
-fill_bottom = Color(0.0235, 0.0706, 0.169, 0.969)
-edge_top = Color(0.549, 0.973, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 3.5
-glow_color = Color(0.098, 0.784, 1, 0.4)
-glow_size = 12.0
-gloss = 0
-top_left = Vector2(40, 36)
-top_right = Vector2(40, 36)
-bottom_right = Vector2(40, 36)
-bottom_left = Vector2(40, 36)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
+[sub_resource type="FontVariation" id="FontBody"]
+base_font = ExtResource("body")
+variation_opentype = {
+2003265652: 600
+}
 
-[sub_resource type="StyleBox" id="SPicture"]
+[sub_resource type="StyleBox" id="ArcCodefocus"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 16.0
+content_margin_top = 2.0
+content_margin_right = 56.0
+content_margin_bottom = 4.0
 script = ExtResource("shape")
-fill_top = Color(0.0196, 0.0392, 0.0941, 1)
-fill_bottom = Color(0.0196, 0.0392, 0.0941, 1)
-edge_top = Color(0.0392, 0.0941, 0.22, 1)
-edge_bottom = Color(0.0392, 0.0941, 0.22, 1)
-edge_width = 2.0
+fill_top = Color(0.00784, 0.0314, 0.0863, 1)
+fill_bottom = Color(0.0235, 0.0627, 0.149, 1)
+edge_top = Color(1, 0.886, 0.478, 1)
+edge_bottom = Color(1, 0.753, 0.165, 1)
+edge_width = 2.5
+glow_color = Color(1, 0.753, 0.165, 0.502)
+glow_size = 10.0
+top_left = Vector2(6, 6)
+top_right = Vector2(6, 6)
+bottom_right = Vector2(6, 6)
+bottom_left = Vector2(6, 6)
+
+[sub_resource type="StyleBox" id="ArcCodenormal"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 16.0
+content_margin_top = 2.0
+content_margin_right = 56.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.00784, 0.0314, 0.0863, 1)
+fill_bottom = Color(0.0235, 0.0627, 0.149, 1)
+edge_top = Color(0.424, 0.525, 0.722, 1)
+edge_bottom = Color(0.561, 0.659, 0.847, 1)
+edge_width = 2.5
 glow_color = Color(0, 0, 0, 0)
 glow_size = 0.0
-gloss = 0
-top_left = Vector2(8, 8)
-top_right = Vector2(8, 8)
-bottom_right = Vector2(8, 8)
-bottom_left = Vector2(8, 8)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
+top_left = Vector2(6, 6)
+top_right = Vector2(6, 6)
+bottom_right = Vector2(6, 6)
+bottom_left = Vector2(6, 6)
 
 [sub_resource type="StyleBox" id="ArcCtaFreeN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 86.0
+content_margin_top = 4.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
 script = ExtResource("shape")
 fill_top = Color(0.361, 0.949, 1, 1)
 fill_bottom = Color(0.0627, 0.706, 0.949, 1)
@@ -478,12 +296,14 @@ top_left = Vector2(20, 66)
 top_right = Vector2(14, 16)
 bottom_right = Vector2(20, 66)
 bottom_left = Vector2(14, 16)
+
+[sub_resource type="StyleBox" id="ArcCtaFreeH"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 86.0
 content_margin_top = 4.0
 content_margin_right = 24.0
 content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="ArcCtaFreeH"]
 script = ExtResource("shape")
 fill_top = Color(0.561, 0.973, 1, 1)
 fill_bottom = Color(0.173, 0.776, 1, 1)
@@ -497,12 +317,14 @@ top_left = Vector2(20, 66)
 top_right = Vector2(14, 16)
 bottom_right = Vector2(20, 66)
 bottom_left = Vector2(14, 16)
+
+[sub_resource type="StyleBox" id="ArcCtaFreeP"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 86.0
 content_margin_top = 4.0
 content_margin_right = 24.0
 content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="ArcCtaFreeP"]
 script = ExtResource("shape")
 fill_top = Color(0.0627, 0.706, 0.949, 1)
 fill_bottom = Color(0.0627, 0.706, 0.949, 1)
@@ -516,12 +338,14 @@ top_left = Vector2(20, 66)
 top_right = Vector2(14, 16)
 bottom_right = Vector2(20, 66)
 bottom_left = Vector2(14, 16)
+
+[sub_resource type="StyleBox" id="ArcCtaOnlineN"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 86.0
 content_margin_top = 4.0
 content_margin_right = 24.0
 content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="ArcCtaOnlineN"]
 script = ExtResource("shape")
 fill_top = Color(1, 0.761, 0.29, 1)
 fill_bottom = Color(1, 0.494, 0.0706, 1)
@@ -535,12 +359,14 @@ top_left = Vector2(20, 66)
 top_right = Vector2(14, 16)
 bottom_right = Vector2(20, 66)
 bottom_left = Vector2(14, 16)
+
+[sub_resource type="StyleBox" id="ArcCtaOnlineH"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 86.0
 content_margin_top = 4.0
 content_margin_right = 24.0
 content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="ArcCtaOnlineH"]
 script = ExtResource("shape")
 fill_top = Color(1, 0.835, 0.451, 1)
 fill_bottom = Color(1, 0.588, 0.18, 1)
@@ -554,12 +380,14 @@ top_left = Vector2(20, 66)
 top_right = Vector2(14, 16)
 bottom_right = Vector2(20, 66)
 bottom_left = Vector2(14, 16)
+
+[sub_resource type="StyleBox" id="ArcCtaOnlineP"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 86.0
 content_margin_top = 4.0
 content_margin_right = 24.0
 content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="ArcCtaOnlineP"]
 script = ExtResource("shape")
 fill_top = Color(1, 0.494, 0.0706, 1)
 fill_bottom = Color(1, 0.494, 0.0706, 1)
@@ -573,468 +401,113 @@ top_left = Vector2(20, 66)
 top_right = Vector2(14, 16)
 bottom_right = Vector2(20, 66)
 bottom_left = Vector2(14, 16)
-content_margin_left = 86.0
-content_margin_top = 4.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
 
-[sub_resource type="StyleBox" id="ArcBackN"]
+[sub_resource type="StyleBox" id="SCurrency"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
 script = ExtResource("shape")
 fill_top = Color(0.0431, 0.141, 0.322, 0.949)
 fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
-edge_top = Color(0.549, 0.973, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 3.5
-glow_color = Color(0.098, 0.784, 1, 0.4)
-glow_size = 12.0
-gloss = 0
-top_left = Vector2(20, 24)
-top_right = Vector2(20, 24)
-bottom_right = Vector2(20, 24)
-bottom_left = Vector2(20, 24)
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="ArcBackH"]
-script = ExtResource("shape")
-fill_top = Color(0.0706, 0.227, 0.486, 0.969)
-fill_bottom = Color(0.0392, 0.137, 0.314, 0.969)
-edge_top = Color(0.847, 1, 1, 1)
-edge_bottom = Color(0.271, 0.824, 1, 1)
-edge_width = 4.0
-glow_color = Color(0.216, 0.863, 1, 0.69)
-glow_size = 20.0
-gloss = 0
-top_left = Vector2(20, 24)
-top_right = Vector2(20, 24)
-bottom_right = Vector2(20, 24)
-bottom_left = Vector2(20, 24)
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="ArcBackP"]
-script = ExtResource("shape")
-fill_top = Color(0.0275, 0.102, 0.235, 0.969)
-fill_bottom = Color(0.0196, 0.0588, 0.141, 0.969)
-edge_top = Color(0.271, 0.824, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 3.5
-glow_color = Color(0.098, 0.784, 1, 0.4)
-glow_size = 10.0
-gloss = 0
-top_left = Vector2(20, 24)
-top_right = Vector2(20, 24)
-bottom_right = Vector2(20, 24)
-bottom_left = Vector2(20, 24)
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="SBig"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.118, 0.282, 0.98)
-fill_bottom = Color(0.0196, 0.0588, 0.157, 0.98)
 edge_top = Color(0.549, 0.973, 1, 1)
 edge_bottom = Color(0.0784, 0.706, 1, 1)
 edge_width = 4.0
 glow_color = Color(0.098, 0.784, 1, 0.502)
-glow_size = 16.0
-gloss = 0
-top_left = Vector2(34, 38)
-top_right = Vector2(34, 38)
-bottom_right = Vector2(34, 38)
-bottom_left = Vector2(34, 38)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
+glow_size = 14.0
+top_left = Vector2(38, 46)
+top_right = Vector2(38, 46)
+bottom_right = Vector2(30, 38)
+bottom_left = Vector2(30, 38)
 
-[sub_resource type="StyleBox" id="SFrame"]
+[sub_resource type="StyleBox" id="SDialog"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 56.0
+content_margin_top = 44.0
+content_margin_right = 56.0
+content_margin_bottom = 48.0
 script = ExtResource("shape")
-fill_top = Color(0.0314, 0.102, 0.243, 1)
-fill_bottom = Color(0.0196, 0.0588, 0.157, 1)
-edge_top = Color(0.141, 0.408, 0.706, 1)
-edge_bottom = Color(0.102, 0.306, 0.565, 1)
-edge_width = 2.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
+fill_top = Color(0.0471, 0.137, 0.314, 0.98)
+fill_bottom = Color(0.0196, 0.0588, 0.149, 0.98)
+edge_top = Color(0.549, 0.973, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+edge_width = 4.0
+glow_color = Color(0.098, 0.784, 1, 0.349)
+glow_size = 22.0
 top_left = Vector2(34, 34)
 top_right = Vector2(34, 34)
 bottom_right = Vector2(34, 34)
 bottom_left = Vector2(34, 34)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
 
-[sub_resource type="StyleBox" id="SStrip"]
+[sub_resource type="StyleBox" id="ArcExitN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 60.0
+content_margin_top = 2.0
+content_margin_right = 20.0
+content_margin_bottom = 4.0
 script = ExtResource("shape")
-fill_top = Color(0.0314, 0.102, 0.243, 1)
-fill_bottom = Color(0.0196, 0.0588, 0.157, 1)
-edge_top = Color(0.141, 0.408, 0.706, 1)
-edge_bottom = Color(0.102, 0.306, 0.565, 1)
-edge_width = 2.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(16, 26)
-top_right = Vector2(16, 26)
-bottom_right = Vector2(16, 26)
-bottom_left = Vector2(16, 26)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="SPicFrame"]
-script = ExtResource("shape")
-fill_top = Color(0, 0, 0, 0)
-fill_bottom = Color(0, 0, 0, 0)
-edge_top = Color(0.247, 0.722, 0.961, 1)
-edge_bottom = Color(0.118, 0.533, 0.847, 1)
-edge_width = 3.0
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(5, 5)
-top_right = Vector2(5, 5)
-bottom_right = Vector2(5, 5)
-bottom_left = Vector2(5, 5)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="SPill"]
-script = ExtResource("shape")
-fill_top = Color(0.102, 0.11, 0.188, 0.969)
-fill_bottom = Color(0.0471, 0.0549, 0.11, 0.969)
-edge_top = Color(1, 0.91, 0.451, 1)
-edge_bottom = Color(0.941, 0.604, 0.0706, 1)
-edge_width = 4.0
-glow_color = Color(1, 0.69, 0.125, 0.4)
-glow_size = 12.0
-gloss = 0
-top_left = Vector2(30, 40)
-top_right = Vector2(30, 40)
-bottom_right = Vector2(30, 40)
-bottom_left = Vector2(30, 40)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="SLeader"]
-script = ExtResource("shape")
-fill_top = Color(0.0824, 0.0902, 0.122, 0.949)
-fill_bottom = Color(0.0431, 0.051, 0.0784, 0.949)
-edge_top = Color(0.851, 0.635, 0.106, 1)
-edge_bottom = Color(0.541, 0.392, 0.0627, 1)
-edge_width = 2.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(22, 30)
-top_right = Vector2(22, 30)
-bottom_right = Vector2(22, 30)
-bottom_left = Vector2(22, 30)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="SArcSlot"]
-script = ExtResource("shape")
-fill_top = Color(0.0275, 0.0863, 0.204, 1)
-fill_bottom = Color(0.0196, 0.0588, 0.149, 1)
-edge_top = Color(0.11, 0.298, 0.549, 1)
-edge_bottom = Color(0.0902, 0.247, 0.463, 1)
+fill_top = Color(0.0392, 0.11, 0.243, 0.902)
+fill_bottom = Color(0.0235, 0.0627, 0.149, 0.902)
+edge_top = Color(0.541, 0.227, 0.282, 1)
+edge_bottom = Color(0.431, 0.173, 0.227, 1)
 edge_width = 2.0
 glow_color = Color(0, 0, 0, 0)
 glow_size = 0.0
-gloss = 0
-top_left = Vector2(16, 28)
+top_left = Vector2(20, 26)
 top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 28)
+bottom_right = Vector2(20, 26)
 bottom_left = Vector2(8, 10)
-content_margin_left = 22.0
-content_margin_top = 2.0
-content_margin_right = 22.0
-content_margin_bottom = 2.0
 
-[sub_resource type="StyleBox" id="SArcSlotOn"]
-script = ExtResource("shape")
-fill_top = Color(0.0706, 0.251, 0.486, 1)
-fill_bottom = Color(0.0392, 0.157, 0.345, 1)
-edge_top = Color(0.435, 0.902, 1, 1)
-edge_bottom = Color(0.133, 0.706, 1, 1)
-edge_width = 3.0
-glow_color = Color(0.098, 0.784, 1, 0.302)
-glow_size = 8.0
-gloss = 0
-top_left = Vector2(16, 28)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 28)
-bottom_left = Vector2(8, 10)
-content_margin_left = 22.0
-content_margin_top = 2.0
-content_margin_right = 22.0
-content_margin_bottom = 2.0
-
-[sub_resource type="StyleBox" id="SArcSlotMe"]
-script = ExtResource("shape")
-fill_top = Color(0.29, 0.227, 0.0627, 1)
-fill_bottom = Color(0.165, 0.125, 0.0314, 1)
-edge_top = Color(1, 0.886, 0.478, 1)
-edge_bottom = Color(0.941, 0.627, 0.118, 1)
-edge_width = 3.0
-glow_color = Color(1, 0.69, 0.125, 0.302)
-glow_size = 8.0
-gloss = 0
-top_left = Vector2(16, 28)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 28)
-bottom_left = Vector2(8, 10)
-content_margin_left = 22.0
-content_margin_top = 2.0
-content_margin_right = 22.0
-content_margin_bottom = 2.0
-
-[sub_resource type="StyleBox" id="ArcStepN"]
-script = ExtResource("shape")
-fill_top = Color(0.0431, 0.141, 0.322, 0.949)
-fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
-edge_top = Color(0.31, 0.863, 1, 1)
-edge_bottom = Color(0.0824, 0.584, 0.91, 1)
-edge_width = 3.0
-glow_color = Color(0.098, 0.784, 1, 0.251)
-glow_size = 6.0
-gloss = 0
-top_left = Vector2(12, 12)
-top_right = Vector2(12, 12)
-bottom_right = Vector2(12, 12)
-bottom_left = Vector2(12, 12)
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="ArcStepH"]
-script = ExtResource("shape")
-fill_top = Color(0.0706, 0.227, 0.486, 0.969)
-fill_bottom = Color(0.0392, 0.137, 0.314, 0.969)
-edge_top = Color(0.847, 1, 1, 1)
-edge_bottom = Color(0.271, 0.824, 1, 1)
-edge_width = 3.5
-glow_color = Color(0.216, 0.863, 1, 0.627)
-glow_size = 14.0
-gloss = 0
-top_left = Vector2(12, 12)
-top_right = Vector2(12, 12)
-bottom_right = Vector2(12, 12)
-bottom_left = Vector2(12, 12)
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="ArcStepP"]
-script = ExtResource("shape")
-fill_top = Color(0.0275, 0.102, 0.235, 0.969)
-fill_bottom = Color(0.0196, 0.0588, 0.141, 0.969)
-edge_top = Color(0.271, 0.824, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 3.0
-glow_color = Color(0.098, 0.784, 1, 0.251)
-glow_size = 6.0
-gloss = 0
-top_left = Vector2(12, 12)
-top_right = Vector2(12, 12)
-bottom_right = Vector2(12, 12)
-bottom_left = Vector2(12, 12)
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="ArcSmallN"]
-script = ExtResource("shape")
-fill_top = Color(0.0431, 0.141, 0.322, 0.949)
-fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
-edge_top = Color(0.31, 0.863, 1, 1)
-edge_bottom = Color(0.0824, 0.584, 0.91, 1)
-edge_width = 3.0
-glow_color = Color(0.098, 0.784, 1, 0.251)
-glow_size = 6.0
-gloss = 0
-top_left = Vector2(16, 28)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 28)
-bottom_left = Vector2(8, 10)
-content_margin_left = 66.0
+[sub_resource type="StyleBox" id="ArcExitH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 60.0
 content_margin_top = 2.0
 content_margin_right = 20.0
 content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="ArcSmallH"]
 script = ExtResource("shape")
-fill_top = Color(0.0706, 0.227, 0.486, 0.969)
-fill_bottom = Color(0.0392, 0.137, 0.314, 0.969)
-edge_top = Color(0.847, 1, 1, 1)
-edge_bottom = Color(0.271, 0.824, 1, 1)
-edge_width = 3.5
-glow_color = Color(0.216, 0.863, 1, 0.627)
-glow_size = 14.0
-gloss = 0
-top_left = Vector2(16, 28)
+fill_top = Color(0.102, 0.11, 0.227, 0.949)
+fill_bottom = Color(0.0706, 0.0588, 0.149, 0.949)
+edge_top = Color(1, 0.392, 0.455, 1)
+edge_bottom = Color(0.941, 0.227, 0.314, 1)
+edge_width = 2.5
+glow_color = Color(1, 0.22, 0.306, 0.4)
+top_left = Vector2(20, 26)
 top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 28)
+bottom_right = Vector2(20, 26)
 bottom_left = Vector2(8, 10)
-content_margin_left = 66.0
+
+[sub_resource type="StyleBox" id="ArcExitP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 60.0
 content_margin_top = 2.0
 content_margin_right = 20.0
 content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="ArcSmallP"]
 script = ExtResource("shape")
-fill_top = Color(0.0275, 0.102, 0.235, 0.969)
-fill_bottom = Color(0.0196, 0.0588, 0.141, 0.969)
-edge_top = Color(0.271, 0.824, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 3.0
-glow_color = Color(0.098, 0.784, 1, 0.251)
+fill_top = Color(0.0275, 0.0588, 0.133, 0.949)
+fill_bottom = Color(0.0196, 0.0392, 0.0941, 0.949)
+edge_top = Color(0.816, 0.271, 0.337, 1)
+edge_bottom = Color(0.69, 0.188, 0.251, 1)
+edge_width = 2.5
+glow_color = Color(1, 0.22, 0.306, 0.2)
 glow_size = 6.0
-gloss = 0
-top_left = Vector2(16, 28)
+top_left = Vector2(20, 26)
 top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 28)
+bottom_right = Vector2(20, 26)
 bottom_left = Vector2(8, 10)
-content_margin_left = 66.0
-content_margin_top = 2.0
-content_margin_right = 20.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="ArcMoreN"]
-script = ExtResource("shape")
-fill_top = Color(0.0431, 0.141, 0.322, 0.949)
-fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
-edge_top = Color(0.31, 0.863, 1, 1)
-edge_bottom = Color(0.0824, 0.584, 0.91, 1)
-edge_width = 3.0
-glow_color = Color(0.098, 0.784, 1, 0.251)
-glow_size = 6.0
-gloss = 0
-top_left = Vector2(16, 28)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 28)
-bottom_left = Vector2(8, 10)
-content_margin_left = 70.0
-content_margin_top = 2.0
-content_margin_right = 44.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="ArcMoreH"]
-script = ExtResource("shape")
-fill_top = Color(0.0706, 0.227, 0.486, 0.969)
-fill_bottom = Color(0.0392, 0.137, 0.314, 0.969)
-edge_top = Color(0.847, 1, 1, 1)
-edge_bottom = Color(0.271, 0.824, 1, 1)
-edge_width = 3.5
-glow_color = Color(0.216, 0.863, 1, 0.627)
-glow_size = 14.0
-gloss = 0
-top_left = Vector2(16, 28)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 28)
-bottom_left = Vector2(8, 10)
-content_margin_left = 70.0
-content_margin_top = 2.0
-content_margin_right = 44.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="ArcMoreP"]
-script = ExtResource("shape")
-fill_top = Color(0.0275, 0.102, 0.235, 0.969)
-fill_bottom = Color(0.0196, 0.0588, 0.141, 0.969)
-edge_top = Color(0.271, 0.824, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 3.0
-glow_color = Color(0.098, 0.784, 1, 0.251)
-glow_size = 6.0
-gloss = 0
-top_left = Vector2(16, 28)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 28)
-bottom_left = Vector2(8, 10)
-content_margin_left = 70.0
-content_margin_top = 2.0
-content_margin_right = 44.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="ArcStartN"]
-script = ExtResource("shape")
-fill_top = Color(1, 0.851, 0.231, 1)
-fill_bottom = Color(1, 0.624, 0.0392, 1)
-edge_top = Color(1, 0.953, 0.651, 1)
-edge_bottom = Color(1, 0.725, 0.18, 1)
-edge_width = 5.0
-glow_color = Color(1, 0.753, 0.165, 0.6)
-glow_size = 18.0
-gloss = 0.22
-top_left = Vector2(62, 118)
-top_right = Vector2(34, 44)
-bottom_right = Vector2(50, 110)
-bottom_left = Vector2(22, 36)
-content_margin_left = 168.0
-content_margin_top = 0.0
-content_margin_right = 104.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcStartH"]
-script = ExtResource("shape")
-fill_top = Color(1, 0.902, 0.4, 1)
-fill_bottom = Color(1, 0.69, 0.122, 1)
-edge_top = Color(1, 0.984, 0.863, 1)
-edge_bottom = Color(1, 0.824, 0.29, 1)
-edge_width = 5.0
-glow_color = Color(1, 0.886, 0.478, 0.878)
-glow_size = 28.0
-gloss = 0.22
-top_left = Vector2(62, 118)
-top_right = Vector2(34, 44)
-bottom_right = Vector2(50, 110)
-bottom_left = Vector2(22, 36)
-content_margin_left = 168.0
-content_margin_top = 0.0
-content_margin_right = 104.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcStartP"]
-script = ExtResource("shape")
-fill_top = Color(0.949, 0.722, 0.118, 1)
-fill_bottom = Color(0.91, 0.525, 0, 1)
-edge_top = Color(1, 0.886, 0.478, 1)
-edge_bottom = Color(0.941, 0.627, 0.118, 1)
-edge_width = 5.0
-glow_color = Color(1, 0.753, 0.165, 0.502)
-glow_size = 14.0
-gloss = 0.22
-top_left = Vector2(62, 118)
-top_right = Vector2(34, 44)
-bottom_right = Vector2(50, 110)
-bottom_left = Vector2(22, 36)
-content_margin_left = 168.0
-content_margin_top = 0.0
-content_margin_right = 104.0
-content_margin_bottom = 6.0
 
 [sub_resource type="StyleBox" id="ArcFindN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 120.0
+content_margin_top = 0.0
+content_margin_right = 120.0
+content_margin_bottom = 6.0
 script = ExtResource("shape")
 fill_top = Color(0.31, 0.941, 1, 1)
 fill_bottom = Color(0.0471, 0.714, 0.957, 1)
@@ -1048,12 +521,14 @@ top_left = Vector2(26, 34)
 top_right = Vector2(26, 34)
 bottom_right = Vector2(26, 34)
 bottom_left = Vector2(26, 34)
+
+[sub_resource type="StyleBox" id="ArcFindH"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 120.0
 content_margin_top = 0.0
 content_margin_right = 120.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcFindH"]
 script = ExtResource("shape")
 fill_top = Color(0.561, 0.973, 1, 1)
 fill_bottom = Color(0.173, 0.776, 1, 1)
@@ -1067,12 +542,14 @@ top_left = Vector2(26, 34)
 top_right = Vector2(26, 34)
 bottom_right = Vector2(26, 34)
 bottom_left = Vector2(26, 34)
+
+[sub_resource type="StyleBox" id="ArcFindP"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 120.0
 content_margin_top = 0.0
 content_margin_right = 120.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcFindP"]
 script = ExtResource("shape")
 fill_top = Color(0.0471, 0.714, 0.957, 1)
 fill_bottom = Color(0.0471, 0.714, 0.957, 1)
@@ -1080,18 +557,19 @@ edge_top = Color(0.91, 1, 1, 1)
 edge_bottom = Color(0.553, 0.925, 1, 1)
 edge_width = 4.0
 glow_color = Color(0.098, 0.784, 1, 0.4)
-glow_size = 12.0
 gloss = 0.16
 top_left = Vector2(26, 34)
 top_right = Vector2(26, 34)
 bottom_right = Vector2(26, 34)
 bottom_left = Vector2(26, 34)
+
+[sub_resource type="StyleBox" id="ArcFindGoN"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 120.0
 content_margin_top = 0.0
 content_margin_right = 120.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcFindGoN"]
 script = ExtResource("shape")
 fill_top = Color(0.486, 0.961, 0.541, 1)
 fill_bottom = Color(0.0941, 0.714, 0.282, 1)
@@ -1105,12 +583,14 @@ top_left = Vector2(26, 34)
 top_right = Vector2(26, 34)
 bottom_right = Vector2(26, 34)
 bottom_left = Vector2(26, 34)
+
+[sub_resource type="StyleBox" id="ArcFindGoH"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 120.0
 content_margin_top = 0.0
 content_margin_right = 120.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcFindGoH"]
 script = ExtResource("shape")
 fill_top = Color(0.651, 1, 0.69, 1)
 fill_bottom = Color(0.18, 0.816, 0.376, 1)
@@ -1124,12 +604,14 @@ top_left = Vector2(26, 34)
 top_right = Vector2(26, 34)
 bottom_right = Vector2(26, 34)
 bottom_left = Vector2(26, 34)
+
+[sub_resource type="StyleBox" id="ArcFindGoP"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 120.0
 content_margin_top = 0.0
 content_margin_right = 120.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcFindGoP"]
 script = ExtResource("shape")
 fill_top = Color(0.0941, 0.714, 0.282, 1)
 fill_bottom = Color(0.0941, 0.714, 0.282, 1)
@@ -1137,18 +619,78 @@ edge_top = Color(0.902, 1, 0.91, 1)
 edge_bottom = Color(0.549, 0.961, 0.627, 1)
 edge_width = 4.0
 glow_color = Color(0.173, 0.878, 0.416, 0.4)
-glow_size = 12.0
 gloss = 0.16
 top_left = Vector2(26, 34)
 top_right = Vector2(26, 34)
 bottom_right = Vector2(26, 34)
 bottom_left = Vector2(26, 34)
+
+[sub_resource type="StyleBox" id="ArcFindIdleN"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 120.0
 content_margin_top = 0.0
 content_margin_right = 120.0
 content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.0706, 0.204, 0.431, 1)
+fill_bottom = Color(0.0392, 0.118, 0.267, 1)
+edge_top = Color(0.624, 0.922, 1, 1)
+edge_bottom = Color(0.165, 0.659, 0.941, 1)
+edge_width = 4.0
+glow_color = Color(0.098, 0.784, 1, 0.565)
+glow_size = 18.0
+top_left = Vector2(26, 34)
+top_right = Vector2(26, 34)
+bottom_right = Vector2(26, 34)
+bottom_left = Vector2(26, 34)
+
+[sub_resource type="StyleBox" id="ArcFindIdleH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 120.0
+content_margin_top = 0.0
+content_margin_right = 120.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.102, 0.275, 0.565, 1)
+fill_bottom = Color(0.0627, 0.165, 0.361, 1)
+edge_top = Color(1, 1, 1, 1)
+edge_bottom = Color(0.624, 0.922, 1, 1)
+edge_width = 5.0
+glow_color = Color(0.098, 0.784, 1, 0.878)
+glow_size = 28.0
+top_left = Vector2(26, 34)
+top_right = Vector2(26, 34)
+bottom_right = Vector2(26, 34)
+bottom_left = Vector2(26, 34)
+
+[sub_resource type="StyleBox" id="ArcFindIdleP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 120.0
+content_margin_top = 0.0
+content_margin_right = 120.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.118, 0.267, 1)
+fill_bottom = Color(0.0392, 0.118, 0.267, 1)
+edge_top = Color(0.624, 0.922, 1, 1)
+edge_bottom = Color(0.165, 0.659, 0.941, 1)
+edge_width = 4.0
+glow_color = Color(0.098, 0.784, 1, 0.4)
+top_left = Vector2(26, 34)
+top_right = Vector2(26, 34)
+bottom_right = Vector2(26, 34)
+bottom_left = Vector2(26, 34)
 
 [sub_resource type="StyleBox" id="ArcFindStopN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 120.0
+content_margin_top = 0.0
+content_margin_right = 120.0
+content_margin_bottom = 6.0
 script = ExtResource("shape")
 fill_top = Color(0.91, 0.282, 0.361, 1)
 fill_bottom = Color(0.627, 0.118, 0.204, 1)
@@ -1162,12 +704,14 @@ top_left = Vector2(26, 34)
 top_right = Vector2(26, 34)
 bottom_right = Vector2(26, 34)
 bottom_left = Vector2(26, 34)
+
+[sub_resource type="StyleBox" id="ArcFindStopH"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 120.0
 content_margin_top = 0.0
 content_margin_right = 120.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcFindStopH"]
 script = ExtResource("shape")
 fill_top = Color(1, 0.431, 0.502, 1)
 fill_bottom = Color(0.753, 0.173, 0.267, 1)
@@ -1181,12 +725,14 @@ top_left = Vector2(26, 34)
 top_right = Vector2(26, 34)
 bottom_right = Vector2(26, 34)
 bottom_left = Vector2(26, 34)
+
+[sub_resource type="StyleBox" id="ArcFindStopP"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 120.0
 content_margin_top = 0.0
 content_margin_right = 120.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcFindStopP"]
 script = ExtResource("shape")
 fill_top = Color(0.627, 0.118, 0.204, 1)
 fill_bottom = Color(0.627, 0.118, 0.204, 1)
@@ -1194,474 +740,19 @@ edge_top = Color(1, 0.753, 0.784, 1)
 edge_bottom = Color(1, 0.478, 0.541, 1)
 edge_width = 4.0
 glow_color = Color(1, 0.22, 0.306, 0.4)
-glow_size = 12.0
 gloss = 0.16
 top_left = Vector2(26, 34)
 top_right = Vector2(26, 34)
 bottom_right = Vector2(26, 34)
 bottom_left = Vector2(26, 34)
-content_margin_left = 120.0
-content_margin_top = 0.0
-content_margin_right = 120.0
-content_margin_bottom = 6.0
 
-[sub_resource type="StyleBox" id="ArcFindIdleN"]
-script = ExtResource("shape")
-fill_top = Color(0.0706, 0.204, 0.431, 1)
-fill_bottom = Color(0.0392, 0.118, 0.267, 1)
-edge_top = Color(0.624, 0.922, 1, 1)
-edge_bottom = Color(0.165, 0.659, 0.941, 1)
-edge_width = 4.0
-glow_color = Color(0.098, 0.784, 1, 0.565)
-glow_size = 18.0
-gloss = 0
-top_left = Vector2(26, 34)
-top_right = Vector2(26, 34)
-bottom_right = Vector2(26, 34)
-bottom_left = Vector2(26, 34)
-content_margin_left = 120.0
-content_margin_top = 0.0
-content_margin_right = 120.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcFindIdleH"]
-script = ExtResource("shape")
-fill_top = Color(0.102, 0.275, 0.565, 1)
-fill_bottom = Color(0.0627, 0.165, 0.361, 1)
-edge_top = Color(1, 1, 1, 1)
-edge_bottom = Color(0.624, 0.922, 1, 1)
-edge_width = 5.0
-glow_color = Color(0.098, 0.784, 1, 0.878)
-glow_size = 28.0
-gloss = 0
-top_left = Vector2(26, 34)
-top_right = Vector2(26, 34)
-bottom_right = Vector2(26, 34)
-bottom_left = Vector2(26, 34)
-content_margin_left = 120.0
-content_margin_top = 0.0
-content_margin_right = 120.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcFindIdleP"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.118, 0.267, 1)
-fill_bottom = Color(0.0392, 0.118, 0.267, 1)
-edge_top = Color(0.624, 0.922, 1, 1)
-edge_bottom = Color(0.165, 0.659, 0.941, 1)
-edge_width = 4.0
-glow_color = Color(0.098, 0.784, 1, 0.4)
-glow_size = 12.0
-gloss = 0
-top_left = Vector2(26, 34)
-top_right = Vector2(26, 34)
-bottom_right = Vector2(26, 34)
-bottom_left = Vector2(26, 34)
-content_margin_left = 120.0
-content_margin_top = 0.0
-content_margin_right = 120.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="ArcThumbN"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.0941, 0.22, 0.969)
-fill_bottom = Color(0.0235, 0.0588, 0.141, 0.969)
-edge_top = Color(0.0706, 0.165, 0.345, 1)
-edge_bottom = Color(0.0549, 0.133, 0.282, 1)
-edge_width = 3.0
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(18, 20)
-top_right = Vector2(18, 20)
-bottom_right = Vector2(18, 20)
-bottom_left = Vector2(18, 20)
+[sub_resource type="StyleBox" id="SFrame"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="ArcThumbH"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.0941, 0.22, 0.969)
-fill_bottom = Color(0.0235, 0.0588, 0.141, 0.969)
-edge_top = Color(0.847, 1, 1, 1)
-edge_bottom = Color(0.271, 0.824, 1, 1)
-edge_width = 4.0
-glow_color = Color(0.216, 0.863, 1, 0.69)
-glow_size = 18.0
-gloss = 0
-top_left = Vector2(18, 20)
-top_right = Vector2(18, 20)
-bottom_right = Vector2(18, 20)
-bottom_left = Vector2(18, 20)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="ArcThumbP"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.0941, 0.22, 0.969)
-fill_bottom = Color(0.0235, 0.0588, 0.141, 0.969)
-edge_top = Color(0.271, 0.824, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 4.0
-glow_color = Color(0.098, 0.784, 1, 0.4)
-glow_size = 8.0
-gloss = 0
-top_left = Vector2(18, 20)
-top_right = Vector2(18, 20)
-bottom_right = Vector2(18, 20)
-bottom_left = Vector2(18, 20)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="ArcThumbOnN"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.0941, 0.22, 0.969)
-fill_bottom = Color(0.0235, 0.0588, 0.141, 0.969)
-edge_top = Color(1, 0.953, 0.651, 1)
-edge_bottom = Color(1, 0.69, 0.118, 1)
-edge_width = 6.0
-glow_color = Color(1, 0.753, 0.165, 0.627)
-glow_size = 18.0
-gloss = 0
-top_left = Vector2(18, 20)
-top_right = Vector2(18, 20)
-bottom_right = Vector2(18, 20)
-bottom_left = Vector2(18, 20)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="ArcThumbOnH"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.0941, 0.22, 0.969)
-fill_bottom = Color(0.0235, 0.0588, 0.141, 0.969)
-edge_top = Color(1, 1, 1, 1)
-edge_bottom = Color(1, 0.824, 0.29, 1)
-edge_width = 6.0
-glow_color = Color(1, 0.886, 0.478, 0.878)
-glow_size = 24.0
-gloss = 0
-top_left = Vector2(18, 20)
-top_right = Vector2(18, 20)
-bottom_right = Vector2(18, 20)
-bottom_left = Vector2(18, 20)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="ArcThumbOnP"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.0941, 0.22, 0.969)
-fill_bottom = Color(0.0235, 0.0588, 0.141, 0.969)
-edge_top = Color(1, 0.953, 0.651, 1)
-edge_bottom = Color(1, 0.69, 0.118, 1)
-edge_width = 6.0
-glow_color = Color(1, 0.753, 0.165, 0.502)
-glow_size = 12.0
-gloss = 0
-top_left = Vector2(18, 20)
-top_right = Vector2(18, 20)
-bottom_right = Vector2(18, 20)
-bottom_left = Vector2(18, 20)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="ArcVoteN"]
-script = ExtResource("shape")
-fill_top = Color(0.0431, 0.141, 0.322, 0.949)
-fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
-edge_top = Color(0.165, 0.471, 0.784, 1)
-edge_bottom = Color(0.11, 0.353, 0.627, 1)
-edge_width = 2.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(8, 8)
-top_right = Vector2(8, 8)
-bottom_right = Vector2(8, 8)
-bottom_left = Vector2(8, 8)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="ArcVoteH"]
-script = ExtResource("shape")
-fill_top = Color(0.0431, 0.141, 0.322, 0.949)
-fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
-edge_top = Color(0.847, 1, 1, 1)
-edge_bottom = Color(0.271, 0.824, 1, 1)
-edge_width = 4.0
-glow_color = Color(0.216, 0.863, 1, 0.69)
-glow_size = 16.0
-gloss = 0
-top_left = Vector2(8, 8)
-top_right = Vector2(8, 8)
-bottom_right = Vector2(8, 8)
-bottom_left = Vector2(8, 8)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="ArcVoteP"]
-script = ExtResource("shape")
-fill_top = Color(0.0431, 0.141, 0.322, 0.949)
-fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
-edge_top = Color(0.271, 0.824, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 3.0
-glow_color = Color(0.098, 0.784, 1, 0.4)
-glow_size = 8.0
-gloss = 0
-top_left = Vector2(8, 8)
-top_right = Vector2(8, 8)
-bottom_right = Vector2(8, 8)
-bottom_left = Vector2(8, 8)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="ArcVoteOnN"]
-script = ExtResource("shape")
-fill_top = Color(0.0706, 0.251, 0.486, 1)
-fill_bottom = Color(0.0392, 0.157, 0.345, 1)
-edge_top = Color(0.91, 1, 1, 1)
-edge_bottom = Color(0.361, 0.878, 1, 1)
-edge_width = 5.0
-glow_color = Color(0.216, 0.863, 1, 0.753)
-glow_size = 16.0
-gloss = 0
-top_left = Vector2(8, 8)
-top_right = Vector2(8, 8)
-bottom_right = Vector2(8, 8)
-bottom_left = Vector2(8, 8)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="ArcVoteOnH"]
-script = ExtResource("shape")
-fill_top = Color(0.0706, 0.251, 0.486, 1)
-fill_bottom = Color(0.0392, 0.157, 0.345, 1)
-edge_top = Color(1, 1, 1, 1)
-edge_bottom = Color(0.612, 0.941, 1, 1)
-edge_width = 5.0
-glow_color = Color(0.549, 0.941, 1, 0.878)
-glow_size = 22.0
-gloss = 0
-top_left = Vector2(8, 8)
-top_right = Vector2(8, 8)
-bottom_right = Vector2(8, 8)
-bottom_left = Vector2(8, 8)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="ArcVoteOnP"]
-script = ExtResource("shape")
-fill_top = Color(0.0431, 0.141, 0.322, 0.949)
-fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
-edge_top = Color(0.91, 1, 1, 1)
-edge_bottom = Color(0.361, 0.878, 1, 1)
-edge_width = 5.0
-glow_color = Color(0.216, 0.863, 1, 0.502)
-glow_size = 10.0
-gloss = 0
-top_left = Vector2(8, 8)
-top_right = Vector2(8, 8)
-bottom_right = Vector2(8, 8)
-bottom_left = Vector2(8, 8)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="ArcCodenormal"]
-script = ExtResource("shape")
-fill_top = Color(0.00784, 0.0314, 0.0863, 1)
-fill_bottom = Color(0.0235, 0.0627, 0.149, 1)
-edge_top = Color(0.424, 0.525, 0.722, 1)
-edge_bottom = Color(0.561, 0.659, 0.847, 1)
-edge_width = 2.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(6, 6)
-top_right = Vector2(6, 6)
-bottom_right = Vector2(6, 6)
-bottom_left = Vector2(6, 6)
-content_margin_left = 16.0
-content_margin_top = 2.0
-content_margin_right = 56.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="ArcCodefocus"]
-script = ExtResource("shape")
-fill_top = Color(0.00784, 0.0314, 0.0863, 1)
-fill_bottom = Color(0.0235, 0.0627, 0.149, 1)
-edge_top = Color(1, 0.886, 0.478, 1)
-edge_bottom = Color(1, 0.753, 0.165, 1)
-edge_width = 2.5
-glow_color = Color(1, 0.753, 0.165, 0.502)
-glow_size = 10.0
-gloss = 0
-top_left = Vector2(6, 6)
-top_right = Vector2(6, 6)
-bottom_right = Vector2(6, 6)
-bottom_left = Vector2(6, 6)
-content_margin_left = 16.0
-content_margin_top = 2.0
-content_margin_right = 56.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="XPanelContainer"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.118, 0.282, 0.98)
-fill_bottom = Color(0.0196, 0.0588, 0.157, 0.98)
-edge_top = Color(0.549, 0.973, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 4.0
-glow_color = Color(0.098, 0.784, 1, 0.502)
-glow_size = 16.0
-gloss = 0
-top_left = Vector2(34, 38)
-top_right = Vector2(34, 38)
-bottom_right = Vector2(34, 38)
-bottom_left = Vector2(34, 38)
-content_margin_left = 30.0
-content_margin_top = 20.0
-content_margin_right = 30.0
-content_margin_bottom = 24.0
-
-[sub_resource type="StyleBox" id="XCardGold"]
-script = ExtResource("shape")
-fill_top = Color(0.0471, 0.137, 0.314, 0.98)
-fill_bottom = Color(0.0196, 0.0588, 0.149, 0.98)
-edge_top = Color(0.549, 0.973, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 4.0
-glow_color = Color(0.098, 0.784, 1, 0.502)
-glow_size = 18.0
-gloss = 0
-top_left = Vector2(34, 34)
-top_right = Vector2(34, 34)
-bottom_right = Vector2(34, 34)
-bottom_left = Vector2(34, 34)
-content_margin_left = 44.0
-content_margin_top = 30.0
-content_margin_right = 44.0
-content_margin_bottom = 34.0
-
-[sub_resource type="StyleBox" id="XRow"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.129, 0.282, 1)
-fill_bottom = Color(0.0275, 0.0824, 0.184, 1)
-edge_top = Color(0.145, 0.361, 0.62, 1)
-edge_bottom = Color(0.11, 0.29, 0.525, 1)
-edge_width = 2.0
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(16, 24)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 24)
-bottom_left = Vector2(8, 10)
-content_margin_left = 20.0
-content_margin_top = 8.0
-content_margin_right = 20.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="XRowGold"]
-script = ExtResource("shape")
-fill_top = Color(0.29, 0.227, 0.0627, 1)
-fill_bottom = Color(0.165, 0.125, 0.0314, 1)
-edge_top = Color(1, 0.886, 0.478, 1)
-edge_bottom = Color(0.941, 0.627, 0.118, 1)
-edge_width = 3.0
-glow_color = Color(1, 0.69, 0.125, 0.302)
-glow_size = 8.0
-gloss = 0
-top_left = Vector2(16, 24)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 24)
-bottom_left = Vector2(8, 10)
-content_margin_left = 20.0
-content_margin_top = 8.0
-content_margin_right = 20.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="XRowOn"]
-script = ExtResource("shape")
-fill_top = Color(0.0706, 0.251, 0.486, 1)
-fill_bottom = Color(0.0392, 0.157, 0.345, 1)
-edge_top = Color(0.435, 0.902, 1, 1)
-edge_bottom = Color(0.133, 0.706, 1, 1)
-edge_width = 3.0
-glow_color = Color(0.098, 0.784, 1, 0.302)
-glow_size = 8.0
-gloss = 0
-top_left = Vector2(16, 24)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 24)
-bottom_left = Vector2(8, 10)
-content_margin_left = 20.0
-content_margin_top = 8.0
-content_margin_right = 20.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBox" id="XCard"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.118, 0.282, 0.98)
-fill_bottom = Color(0.0196, 0.0588, 0.157, 0.98)
-edge_top = Color(0.247, 0.722, 0.961, 1)
-edge_bottom = Color(0.118, 0.533, 0.847, 1)
-edge_width = 3.0
-glow_color = Color(0.098, 0.784, 1, 0.2)
-glow_size = 8.0
-gloss = 0
-top_left = Vector2(20, 24)
-top_right = Vector2(20, 24)
-bottom_right = Vector2(20, 24)
-bottom_left = Vector2(20, 24)
-content_margin_left = 20.0
-content_margin_top = 14.0
-content_margin_right = 20.0
-content_margin_bottom = 16.0
-
-[sub_resource type="StyleBox" id="SBarFill"]
-script = ExtResource("shape")
-fill_top = Color(0.361, 0.949, 1, 1)
-fill_bottom = Color(0.0471, 0.714, 0.957, 1)
-edge_top = Color(0.91, 1, 1, 1)
-edge_bottom = Color(0.553, 0.925, 1, 1)
-edge_width = 3.0
-glow_color = Color(0.098, 0.784, 1, 0.502)
-glow_size = 12.0
-gloss = 0.16
-top_left = Vector2(16, 26)
-top_right = Vector2(16, 26)
-bottom_right = Vector2(16, 26)
-bottom_left = Vector2(16, 26)
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-
-[sub_resource type="StyleBox" id="XWell"]
 script = ExtResource("shape")
 fill_top = Color(0.0314, 0.102, 0.243, 1)
 fill_bottom = Color(0.0196, 0.0588, 0.157, 1)
@@ -1670,302 +761,115 @@ edge_bottom = Color(0.102, 0.306, 0.565, 1)
 edge_width = 2.5
 glow_color = Color(0, 0, 0, 0)
 glow_size = 0.0
-gloss = 0
-top_left = Vector2(20, 20)
-top_right = Vector2(20, 20)
-bottom_right = Vector2(20, 20)
-bottom_left = Vector2(20, 20)
-content_margin_left = 18.0
-content_margin_top = 12.0
-content_margin_right = 18.0
-content_margin_bottom = 12.0
+top_left = Vector2(34, 34)
+top_right = Vector2(34, 34)
+bottom_right = Vector2(34, 34)
+bottom_left = Vector2(34, 34)
 
-[sub_resource type="StyleBox" id="XPill"]
+[sub_resource type="StyleBox" id="SLeader"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
 script = ExtResource("shape")
-fill_top = Color(0.0392, 0.11, 0.251, 0.949)
-fill_bottom = Color(0.0196, 0.0588, 0.141, 0.949)
-edge_top = Color(0.184, 0.659, 0.91, 1)
-edge_bottom = Color(0.11, 0.435, 0.722, 1)
+fill_top = Color(0.0824, 0.0902, 0.122, 0.949)
+fill_bottom = Color(0.0431, 0.051, 0.0784, 0.949)
+edge_top = Color(0.851, 0.635, 0.106, 1)
+edge_bottom = Color(0.541, 0.392, 0.0627, 1)
 edge_width = 2.5
-glow_color = Color(0.098, 0.784, 1, 0.149)
-glow_size = 6.0
-gloss = 0
-top_left = Vector2(14, 18)
-top_right = Vector2(14, 18)
-bottom_right = Vector2(14, 18)
-bottom_left = Vector2(14, 18)
-content_margin_left = 22.0
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(22, 30)
+top_right = Vector2(22, 30)
+bottom_right = Vector2(22, 30)
+bottom_left = Vector2(22, 30)
+
+[sub_resource type="StyleBox" id="ArcLeaveN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
 content_margin_top = 6.0
-content_margin_right = 22.0
-content_margin_bottom = 7.0
-
-[sub_resource type="StyleBox" id="XTagline"]
+content_margin_right = 24.0
+content_margin_bottom = 8.0
 script = ExtResource("shape")
-fill_top = Color(0.0392, 0.11, 0.251, 0.949)
-fill_bottom = Color(0.0196, 0.0588, 0.141, 0.949)
-edge_top = Color(0.184, 0.659, 0.91, 1)
-edge_bottom = Color(0.11, 0.435, 0.722, 1)
-edge_width = 2.5
-glow_color = Color(0.098, 0.784, 1, 0.149)
+fill_top = Color(0.227, 0.0784, 0.149, 0.969)
+fill_bottom = Color(0.118, 0.0392, 0.0941, 0.969)
+edge_top = Color(0.878, 0.337, 0.416, 1)
+edge_bottom = Color(0.722, 0.227, 0.314, 1)
+glow_color = Color(1, 0.22, 0.306, 0.2)
 glow_size = 8.0
-gloss = 0
-top_left = Vector2(22, 26)
-top_right = Vector2(22, 26)
-bottom_right = Vector2(22, 26)
-bottom_left = Vector2(22, 26)
-content_margin_left = 40.0
-content_margin_top = 4.0
-content_margin_right = 40.0
-content_margin_bottom = 6.0
+top_left = Vector2(20, 30)
+top_right = Vector2(12, 14)
+bottom_right = Vector2(20, 30)
+bottom_left = Vector2(12, 14)
 
-[sub_resource type="StyleBox" id="XKeyCap"]
+[sub_resource type="StyleBox" id="ArcLeaveH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
 script = ExtResource("shape")
-fill_top = Color(0.0784, 0.216, 0.431, 1)
-fill_bottom = Color(0.0392, 0.125, 0.282, 1)
-edge_top = Color(0.435, 0.878, 1, 1)
-edge_bottom = Color(0.118, 0.612, 0.91, 1)
-edge_width = 2.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(9, 9)
-top_right = Vector2(9, 9)
-bottom_right = Vector2(9, 9)
-bottom_left = Vector2(9, 9)
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 5.0
+fill_top = Color(0.416, 0.11, 0.188, 0.98)
+fill_bottom = Color(0.227, 0.0627, 0.125, 0.98)
+edge_top = Color(1, 0.541, 0.588, 1)
+edge_bottom = Color(1, 0.29, 0.369, 1)
+edge_width = 3.5
+glow_color = Color(1, 0.22, 0.306, 0.549)
+glow_size = 16.0
+top_left = Vector2(20, 30)
+top_right = Vector2(12, 14)
+bottom_right = Vector2(20, 30)
+bottom_left = Vector2(12, 14)
 
-[sub_resource type="StyleBox" id="XKeyCapGold"]
+[sub_resource type="StyleBox" id="ArcLeaveP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
 script = ExtResource("shape")
-fill_top = Color(1, 0.851, 0.231, 1)
-fill_bottom = Color(1, 0.624, 0.0392, 1)
-edge_top = Color(1, 0.953, 0.651, 1)
-edge_bottom = Color(1, 0.725, 0.18, 1)
-edge_width = 2.0
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(9, 9)
-top_right = Vector2(9, 9)
-bottom_right = Vector2(9, 9)
-bottom_left = Vector2(9, 9)
-content_margin_left = 14.0
-content_margin_top = 4.0
-content_margin_right = 14.0
-content_margin_bottom = 5.0
+fill_top = Color(0.165, 0.0549, 0.11, 0.969)
+fill_bottom = Color(0.0941, 0.0314, 0.0706, 0.969)
+edge_top = Color(0.753, 0.267, 0.345, 1)
+edge_bottom = Color(0.627, 0.188, 0.267, 1)
+glow_color = Color(1, 0.22, 0.306, 0.2)
+glow_size = 6.0
+top_left = Vector2(20, 30)
+top_right = Vector2(12, 14)
+bottom_right = Vector2(20, 30)
+bottom_left = Vector2(12, 14)
 
-[sub_resource type="StyleBox" id="XCardGrey"]
-script = ExtResource("shape")
-fill_top = Color(0.867, 0.906, 0.973, 1)
-fill_bottom = Color(0.624, 0.698, 0.831, 1)
-edge_top = Color(1, 1, 1, 1)
-edge_bottom = Color(1, 1, 1, 1)
-edge_width = 1.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(8, 10)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(8, 10)
-bottom_left = Vector2(8, 10)
-content_margin_left = 14.0
+[sub_resource type="StyleBox" id="ArcMoreN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 70.0
 content_margin_top = 2.0
-content_margin_right = 14.0
+content_margin_right = 44.0
 content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="XCardGreyPill"]
-script = ExtResource("shape")
-fill_top = Color(0.867, 0.906, 0.973, 1)
-fill_bottom = Color(0.624, 0.698, 0.831, 1)
-edge_top = Color(1, 1, 1, 1)
-edge_bottom = Color(1, 1, 1, 1)
-edge_width = 1.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(8, 10)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(8, 10)
-bottom_left = Vector2(8, 10)
-content_margin_left = 14.0
-content_margin_top = 2.0
-content_margin_right = 14.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="XCardBlue"]
-script = ExtResource("shape")
-fill_top = Color(0.486, 0.957, 1, 1)
-fill_bottom = Color(0.11, 0.745, 0.957, 1)
-edge_top = Color(0.91, 1, 1, 1)
-edge_bottom = Color(0.91, 1, 1, 1)
-edge_width = 1.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(8, 10)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(8, 10)
-bottom_left = Vector2(8, 10)
-content_margin_left = 14.0
-content_margin_top = 2.0
-content_margin_right = 14.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="XCardBluePill"]
-script = ExtResource("shape")
-fill_top = Color(0.486, 0.957, 1, 1)
-fill_bottom = Color(0.11, 0.745, 0.957, 1)
-edge_top = Color(0.91, 1, 1, 1)
-edge_bottom = Color(0.91, 1, 1, 1)
-edge_width = 1.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(8, 10)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(8, 10)
-bottom_left = Vector2(8, 10)
-content_margin_left = 14.0
-content_margin_top = 2.0
-content_margin_right = 14.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="XCardPurple"]
-script = ExtResource("shape")
-fill_top = Color(0.804, 0.635, 1, 1)
-fill_bottom = Color(0.541, 0.294, 0.941, 1)
-edge_top = Color(0.922, 0.863, 1, 1)
-edge_bottom = Color(0.922, 0.863, 1, 1)
-edge_width = 1.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(8, 10)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(8, 10)
-bottom_left = Vector2(8, 10)
-content_margin_left = 14.0
-content_margin_top = 2.0
-content_margin_right = 14.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="XCardPurplePill"]
-script = ExtResource("shape")
-fill_top = Color(0.804, 0.635, 1, 1)
-fill_bottom = Color(0.541, 0.294, 0.941, 1)
-edge_top = Color(0.922, 0.863, 1, 1)
-edge_bottom = Color(0.922, 0.863, 1, 1)
-edge_width = 1.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(8, 10)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(8, 10)
-bottom_left = Vector2(8, 10)
-content_margin_left = 14.0
-content_margin_top = 2.0
-content_margin_right = 14.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="XCardOrange"]
-script = ExtResource("shape")
-fill_top = Color(1, 0.863, 0.353, 1)
-fill_bottom = Color(0.969, 0.604, 0.0784, 1)
-edge_top = Color(1, 0.953, 0.753, 1)
-edge_bottom = Color(1, 0.953, 0.753, 1)
-edge_width = 1.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(8, 10)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(8, 10)
-bottom_left = Vector2(8, 10)
-content_margin_left = 14.0
-content_margin_top = 2.0
-content_margin_right = 14.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="XCardOrangePill"]
-script = ExtResource("shape")
-fill_top = Color(1, 0.863, 0.353, 1)
-fill_bottom = Color(0.969, 0.604, 0.0784, 1)
-edge_top = Color(1, 0.953, 0.753, 1)
-edge_bottom = Color(1, 0.953, 0.753, 1)
-edge_width = 1.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(8, 10)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(8, 10)
-bottom_left = Vector2(8, 10)
-content_margin_left = 14.0
-content_margin_top = 2.0
-content_margin_right = 14.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="XCardRed"]
-script = ExtResource("shape")
-fill_top = Color(1, 0.541, 0.604, 1)
-fill_bottom = Color(0.902, 0.196, 0.306, 1)
-edge_top = Color(1, 0.816, 0.839, 1)
-edge_bottom = Color(1, 0.816, 0.839, 1)
-edge_width = 1.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(8, 10)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(8, 10)
-bottom_left = Vector2(8, 10)
-content_margin_left = 14.0
-content_margin_top = 2.0
-content_margin_right = 14.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="XCardRedPill"]
-script = ExtResource("shape")
-fill_top = Color(1, 0.541, 0.604, 1)
-fill_bottom = Color(0.902, 0.196, 0.306, 1)
-edge_top = Color(1, 0.816, 0.839, 1)
-edge_bottom = Color(1, 0.816, 0.839, 1)
-edge_width = 1.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(8, 10)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(8, 10)
-bottom_left = Vector2(8, 10)
-content_margin_left = 14.0
-content_margin_top = 2.0
-content_margin_right = 14.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBox" id="ButtonN"]
 script = ExtResource("shape")
 fill_top = Color(0.0431, 0.141, 0.322, 0.949)
 fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
 edge_top = Color(0.31, 0.863, 1, 1)
 edge_bottom = Color(0.0824, 0.584, 0.91, 1)
-edge_width = 3.0
 glow_color = Color(0.098, 0.784, 1, 0.251)
 glow_size = 6.0
-gloss = 0
-top_left = Vector2(16, 24)
+top_left = Vector2(16, 28)
 top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 24)
+bottom_right = Vector2(16, 28)
 bottom_left = Vector2(8, 10)
-content_margin_left = 22.0
-content_margin_top = 4.0
-content_margin_right = 22.0
-content_margin_bottom = 6.0
 
-[sub_resource type="StyleBox" id="ButtonH"]
+[sub_resource type="StyleBox" id="ArcMoreH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 70.0
+content_margin_top = 2.0
+content_margin_right = 44.0
+content_margin_bottom = 4.0
 script = ExtResource("shape")
 fill_top = Color(0.0706, 0.227, 0.486, 0.969)
 fill_bottom = Color(0.0392, 0.137, 0.314, 0.969)
@@ -1974,42 +878,1059 @@ edge_bottom = Color(0.271, 0.824, 1, 1)
 edge_width = 3.5
 glow_color = Color(0.216, 0.863, 1, 0.627)
 glow_size = 14.0
-gloss = 0
-top_left = Vector2(16, 24)
+top_left = Vector2(16, 28)
 top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 24)
+bottom_right = Vector2(16, 28)
 bottom_left = Vector2(8, 10)
-content_margin_left = 22.0
-content_margin_top = 4.0
-content_margin_right = 22.0
-content_margin_bottom = 6.0
 
-[sub_resource type="StyleBox" id="ButtonP"]
+[sub_resource type="StyleBox" id="ArcMoreP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 70.0
+content_margin_top = 2.0
+content_margin_right = 44.0
+content_margin_bottom = 4.0
 script = ExtResource("shape")
 fill_top = Color(0.0275, 0.102, 0.235, 0.969)
 fill_bottom = Color(0.0196, 0.0588, 0.141, 0.969)
 edge_top = Color(0.271, 0.824, 1, 1)
 edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 3.0
 glow_color = Color(0.098, 0.784, 1, 0.251)
 glow_size = 6.0
-gloss = 0
-top_left = Vector2(16, 24)
+top_left = Vector2(16, 28)
 top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 24)
+bottom_right = Vector2(16, 28)
 bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="ArcNavN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 112.0
+content_margin_top = 4.0
+content_margin_right = 74.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.0431, 0.141, 0.322, 0.949)
+fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
+edge_top = Color(0.549, 0.973, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+edge_width = 3.5
+glow_color = Color(0.098, 0.784, 1, 0.4)
+top_left = Vector2(30, 50)
+top_right = Vector2(30, 50)
+bottom_right = Vector2(26, 34)
+bottom_left = Vector2(26, 34)
+
+[sub_resource type="StyleBox" id="ArcNavH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 112.0
+content_margin_top = 4.0
+content_margin_right = 74.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.0706, 0.227, 0.486, 0.969)
+fill_bottom = Color(0.0392, 0.137, 0.314, 0.969)
+edge_top = Color(0.847, 1, 1, 1)
+edge_bottom = Color(0.271, 0.824, 1, 1)
+edge_width = 4.0
+glow_color = Color(0.216, 0.863, 1, 0.69)
+glow_size = 20.0
+top_left = Vector2(30, 50)
+top_right = Vector2(30, 50)
+bottom_right = Vector2(26, 34)
+bottom_left = Vector2(26, 34)
+
+[sub_resource type="StyleBox" id="ArcNavP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 112.0
+content_margin_top = 4.0
+content_margin_right = 74.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.0275, 0.102, 0.235, 0.969)
+fill_bottom = Color(0.0196, 0.0588, 0.141, 0.969)
+edge_top = Color(0.271, 0.824, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+edge_width = 3.5
+glow_color = Color(0.098, 0.784, 1, 0.4)
+glow_size = 10.0
+top_left = Vector2(30, 50)
+top_right = Vector2(30, 50)
+bottom_right = Vector2(26, 34)
+bottom_left = Vector2(26, 34)
+
+[sub_resource type="StyleBox" id="SPicFrame"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0, 0, 0, 0)
+fill_bottom = Color(0, 0, 0, 0)
+edge_top = Color(0.247, 0.722, 0.961, 1)
+edge_bottom = Color(0.118, 0.533, 0.847, 1)
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(5, 5)
+top_right = Vector2(5, 5)
+bottom_right = Vector2(5, 5)
+bottom_left = Vector2(5, 5)
+
+[sub_resource type="StyleBox" id="SPicture"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0196, 0.0392, 0.0941, 1)
+fill_bottom = Color(0.0196, 0.0392, 0.0941, 1)
+edge_top = Color(0.0392, 0.0941, 0.22, 1)
+edge_bottom = Color(0.0392, 0.0941, 0.22, 1)
+edge_width = 2.0
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(8, 8)
+top_right = Vector2(8, 8)
+bottom_right = Vector2(8, 8)
+bottom_left = Vector2(8, 8)
+
+[sub_resource type="StyleBox" id="SPill"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.102, 0.11, 0.188, 0.969)
+fill_bottom = Color(0.0471, 0.0549, 0.11, 0.969)
+edge_top = Color(1, 0.91, 0.451, 1)
+edge_bottom = Color(0.941, 0.604, 0.0706, 1)
+edge_width = 4.0
+glow_color = Color(1, 0.69, 0.125, 0.4)
+top_left = Vector2(30, 40)
+top_right = Vector2(30, 40)
+bottom_right = Vector2(30, 40)
+bottom_left = Vector2(30, 40)
+
+[sub_resource type="FontVariation" id="FontPlay"]
+base_font = ExtResource("font")
+variation_embolden = 0.35
+variation_transform = Transform2D(1.14, 0, 0, 1, 0, 0)
+spacing_glyph = 7
+
+[sub_resource type="StyleBox" id="ArcPlayN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 120.0
+content_margin_top = 0.0
+content_margin_right = 96.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(1, 0.851, 0.231, 1)
+fill_bottom = Color(1, 0.624, 0.0392, 1)
+edge_top = Color(1, 0.953, 0.651, 1)
+edge_bottom = Color(1, 0.725, 0.18, 1)
+edge_width = 5.0
+glow_color = Color(0.11, 0.824, 1, 0.722)
+glow_size = 22.0
+gloss = 0.22
+top_left = Vector2(80, 104)
+top_right = Vector2(32, 48)
+bottom_right = Vector2(56, 100)
+bottom_left = Vector2(18, 40)
+
+[sub_resource type="StyleBox" id="ArcPlayH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 120.0
+content_margin_top = 0.0
+content_margin_right = 96.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(1, 0.902, 0.4, 1)
+fill_bottom = Color(1, 0.69, 0.122, 1)
+edge_top = Color(1, 0.984, 0.863, 1)
+edge_bottom = Color(1, 0.824, 0.29, 1)
+edge_width = 5.0
+glow_color = Color(0.345, 0.902, 1, 0.902)
+glow_size = 30.0
+gloss = 0.22
+top_left = Vector2(80, 104)
+top_right = Vector2(32, 48)
+bottom_right = Vector2(56, 100)
+bottom_left = Vector2(18, 40)
+
+[sub_resource type="StyleBox" id="ArcPlayP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 120.0
+content_margin_top = 0.0
+content_margin_right = 96.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.949, 0.722, 0.118, 1)
+fill_bottom = Color(0.91, 0.525, 0, 1)
+edge_top = Color(1, 0.886, 0.478, 1)
+edge_bottom = Color(0.941, 0.627, 0.118, 1)
+edge_width = 5.0
+glow_color = Color(0.11, 0.824, 1, 0.6)
+glow_size = 16.0
+gloss = 0.22
+top_left = Vector2(80, 104)
+top_right = Vector2(32, 48)
+bottom_right = Vector2(56, 100)
+bottom_left = Vector2(18, 40)
+
+[sub_resource type="StyleBox" id="SProfile"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0431, 0.141, 0.322, 0.949)
+fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
+edge_top = Color(0.549, 0.973, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+edge_width = 4.0
+glow_color = Color(0.098, 0.784, 1, 0.502)
+glow_size = 14.0
+top_left = Vector2(26, 36)
+top_right = Vector2(24, 36)
+bottom_right = Vector2(48, 88)
+bottom_left = Vector2(26, 30)
+
+[sub_resource type="StyleBox" id="SArcSlot"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 22.0
+content_margin_top = 2.0
+content_margin_right = 22.0
+content_margin_bottom = 2.0
+script = ExtResource("shape")
+fill_top = Color(0.0275, 0.0863, 0.204, 1)
+fill_bottom = Color(0.0196, 0.0588, 0.149, 1)
+edge_top = Color(0.11, 0.298, 0.549, 1)
+edge_bottom = Color(0.0902, 0.247, 0.463, 1)
+edge_width = 2.0
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(16, 28)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 28)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="SArcSlotMe"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 22.0
+content_margin_top = 2.0
+content_margin_right = 22.0
+content_margin_bottom = 2.0
+script = ExtResource("shape")
+fill_top = Color(0.29, 0.227, 0.0627, 1)
+fill_bottom = Color(0.165, 0.125, 0.0314, 1)
+edge_top = Color(1, 0.886, 0.478, 1)
+edge_bottom = Color(0.941, 0.627, 0.118, 1)
+glow_color = Color(1, 0.69, 0.125, 0.302)
+glow_size = 8.0
+top_left = Vector2(16, 28)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 28)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="SArcSlotOn"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 22.0
+content_margin_top = 2.0
+content_margin_right = 22.0
+content_margin_bottom = 2.0
+script = ExtResource("shape")
+fill_top = Color(0.0706, 0.251, 0.486, 1)
+fill_bottom = Color(0.0392, 0.157, 0.345, 1)
+edge_top = Color(0.435, 0.902, 1, 1)
+edge_bottom = Color(0.133, 0.706, 1, 1)
+glow_color = Color(0.098, 0.784, 1, 0.302)
+glow_size = 8.0
+top_left = Vector2(16, 28)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 28)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="ArcSmallN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 66.0
+content_margin_top = 2.0
+content_margin_right = 20.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.0431, 0.141, 0.322, 0.949)
+fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
+edge_top = Color(0.31, 0.863, 1, 1)
+edge_bottom = Color(0.0824, 0.584, 0.91, 1)
+glow_color = Color(0.098, 0.784, 1, 0.251)
+glow_size = 6.0
+top_left = Vector2(16, 28)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 28)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="ArcSmallH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 66.0
+content_margin_top = 2.0
+content_margin_right = 20.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.0706, 0.227, 0.486, 0.969)
+fill_bottom = Color(0.0392, 0.137, 0.314, 0.969)
+edge_top = Color(0.847, 1, 1, 1)
+edge_bottom = Color(0.271, 0.824, 1, 1)
+edge_width = 3.5
+glow_color = Color(0.216, 0.863, 1, 0.627)
+glow_size = 14.0
+top_left = Vector2(16, 28)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 28)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="ArcSmallP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 66.0
+content_margin_top = 2.0
+content_margin_right = 20.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.0275, 0.102, 0.235, 0.969)
+fill_bottom = Color(0.0196, 0.0588, 0.141, 0.969)
+edge_top = Color(0.271, 0.824, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+glow_color = Color(0.098, 0.784, 1, 0.251)
+glow_size = 6.0
+top_left = Vector2(16, 28)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 28)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="ArcStartN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 168.0
+content_margin_top = 0.0
+content_margin_right = 104.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(1, 0.851, 0.231, 1)
+fill_bottom = Color(1, 0.624, 0.0392, 1)
+edge_top = Color(1, 0.953, 0.651, 1)
+edge_bottom = Color(1, 0.725, 0.18, 1)
+edge_width = 5.0
+glow_color = Color(1, 0.753, 0.165, 0.6)
+glow_size = 18.0
+gloss = 0.22
+top_left = Vector2(62, 118)
+top_right = Vector2(34, 44)
+bottom_right = Vector2(50, 110)
+bottom_left = Vector2(22, 36)
+
+[sub_resource type="StyleBox" id="ArcStartH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 168.0
+content_margin_top = 0.0
+content_margin_right = 104.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(1, 0.902, 0.4, 1)
+fill_bottom = Color(1, 0.69, 0.122, 1)
+edge_top = Color(1, 0.984, 0.863, 1)
+edge_bottom = Color(1, 0.824, 0.29, 1)
+edge_width = 5.0
+glow_color = Color(1, 0.886, 0.478, 0.878)
+glow_size = 28.0
+gloss = 0.22
+top_left = Vector2(62, 118)
+top_right = Vector2(34, 44)
+bottom_right = Vector2(50, 110)
+bottom_left = Vector2(22, 36)
+
+[sub_resource type="StyleBox" id="ArcStartP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 168.0
+content_margin_top = 0.0
+content_margin_right = 104.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.949, 0.722, 0.118, 1)
+fill_bottom = Color(0.91, 0.525, 0, 1)
+edge_top = Color(1, 0.886, 0.478, 1)
+edge_bottom = Color(0.941, 0.627, 0.118, 1)
+edge_width = 5.0
+glow_color = Color(1, 0.753, 0.165, 0.502)
+glow_size = 14.0
+gloss = 0.22
+top_left = Vector2(62, 118)
+top_right = Vector2(34, 44)
+bottom_right = Vector2(50, 110)
+bottom_left = Vector2(22, 36)
+
+[sub_resource type="StyleBox" id="ArcStepN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.0431, 0.141, 0.322, 0.949)
+fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
+edge_top = Color(0.31, 0.863, 1, 1)
+edge_bottom = Color(0.0824, 0.584, 0.91, 1)
+glow_color = Color(0.098, 0.784, 1, 0.251)
+glow_size = 6.0
+top_left = Vector2(12, 12)
+top_right = Vector2(12, 12)
+bottom_right = Vector2(12, 12)
+bottom_left = Vector2(12, 12)
+
+[sub_resource type="StyleBox" id="ArcStepH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.0706, 0.227, 0.486, 0.969)
+fill_bottom = Color(0.0392, 0.137, 0.314, 0.969)
+edge_top = Color(0.847, 1, 1, 1)
+edge_bottom = Color(0.271, 0.824, 1, 1)
+edge_width = 3.5
+glow_color = Color(0.216, 0.863, 1, 0.627)
+glow_size = 14.0
+top_left = Vector2(12, 12)
+top_right = Vector2(12, 12)
+bottom_right = Vector2(12, 12)
+bottom_left = Vector2(12, 12)
+
+[sub_resource type="StyleBox" id="ArcStepP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.0275, 0.102, 0.235, 0.969)
+fill_bottom = Color(0.0196, 0.0588, 0.141, 0.969)
+edge_top = Color(0.271, 0.824, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+glow_color = Color(0.098, 0.784, 1, 0.251)
+glow_size = 6.0
+top_left = Vector2(12, 12)
+top_right = Vector2(12, 12)
+bottom_right = Vector2(12, 12)
+bottom_left = Vector2(12, 12)
+
+[sub_resource type="StyleBox" id="SStrip"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0314, 0.102, 0.243, 1)
+fill_bottom = Color(0.0196, 0.0588, 0.157, 1)
+edge_top = Color(0.141, 0.408, 0.706, 1)
+edge_bottom = Color(0.102, 0.306, 0.565, 1)
+edge_width = 2.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(16, 26)
+top_right = Vector2(16, 26)
+bottom_right = Vector2(16, 26)
+bottom_left = Vector2(16, 26)
+
+[sub_resource type="StyleBox" id="STag"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 34.0
+content_margin_top = 4.0
+content_margin_right = 34.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.11, 0.251, 0.902)
+fill_bottom = Color(0.0196, 0.0588, 0.141, 0.902)
+edge_top = Color(0.184, 0.659, 0.91, 1)
+edge_bottom = Color(0.11, 0.435, 0.722, 1)
+edge_width = 2.0
+glow_color = Color(0.098, 0.784, 1, 0.149)
+glow_size = 8.0
+top_left = Vector2(22, 26)
+top_right = Vector2(22, 26)
+bottom_right = Vector2(22, 26)
+bottom_left = Vector2(22, 26)
+
+[sub_resource type="StyleBox" id="ArcThumbN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.0941, 0.22, 0.969)
+fill_bottom = Color(0.0235, 0.0588, 0.141, 0.969)
+edge_top = Color(0.0706, 0.165, 0.345, 1)
+edge_bottom = Color(0.0549, 0.133, 0.282, 1)
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(18, 20)
+top_right = Vector2(18, 20)
+bottom_right = Vector2(18, 20)
+bottom_left = Vector2(18, 20)
+
+[sub_resource type="StyleBox" id="ArcThumbH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.0941, 0.22, 0.969)
+fill_bottom = Color(0.0235, 0.0588, 0.141, 0.969)
+edge_top = Color(0.847, 1, 1, 1)
+edge_bottom = Color(0.271, 0.824, 1, 1)
+edge_width = 4.0
+glow_color = Color(0.216, 0.863, 1, 0.69)
+glow_size = 18.0
+top_left = Vector2(18, 20)
+top_right = Vector2(18, 20)
+bottom_right = Vector2(18, 20)
+bottom_left = Vector2(18, 20)
+
+[sub_resource type="StyleBox" id="ArcThumbP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.0941, 0.22, 0.969)
+fill_bottom = Color(0.0235, 0.0588, 0.141, 0.969)
+edge_top = Color(0.271, 0.824, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+edge_width = 4.0
+glow_color = Color(0.098, 0.784, 1, 0.4)
+glow_size = 8.0
+top_left = Vector2(18, 20)
+top_right = Vector2(18, 20)
+bottom_right = Vector2(18, 20)
+bottom_left = Vector2(18, 20)
+
+[sub_resource type="StyleBox" id="ArcThumbOnN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.0941, 0.22, 0.969)
+fill_bottom = Color(0.0235, 0.0588, 0.141, 0.969)
+edge_top = Color(1, 0.953, 0.651, 1)
+edge_bottom = Color(1, 0.69, 0.118, 1)
+edge_width = 6.0
+glow_color = Color(1, 0.753, 0.165, 0.627)
+glow_size = 18.0
+top_left = Vector2(18, 20)
+top_right = Vector2(18, 20)
+bottom_right = Vector2(18, 20)
+bottom_left = Vector2(18, 20)
+
+[sub_resource type="StyleBox" id="ArcThumbOnH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.0941, 0.22, 0.969)
+fill_bottom = Color(0.0235, 0.0588, 0.141, 0.969)
+edge_top = Color(1, 1, 1, 1)
+edge_bottom = Color(1, 0.824, 0.29, 1)
+edge_width = 6.0
+glow_color = Color(1, 0.886, 0.478, 0.878)
+glow_size = 24.0
+top_left = Vector2(18, 20)
+top_right = Vector2(18, 20)
+bottom_right = Vector2(18, 20)
+bottom_left = Vector2(18, 20)
+
+[sub_resource type="StyleBox" id="ArcThumbOnP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.0941, 0.22, 0.969)
+fill_bottom = Color(0.0235, 0.0588, 0.141, 0.969)
+edge_top = Color(1, 0.953, 0.651, 1)
+edge_bottom = Color(1, 0.69, 0.118, 1)
+edge_width = 6.0
+glow_color = Color(1, 0.753, 0.165, 0.502)
+top_left = Vector2(18, 20)
+top_right = Vector2(18, 20)
+bottom_right = Vector2(18, 20)
+bottom_left = Vector2(18, 20)
+
+[sub_resource type="StyleBox" id="ArcVoteN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0431, 0.141, 0.322, 0.949)
+fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
+edge_top = Color(0.165, 0.471, 0.784, 1)
+edge_bottom = Color(0.11, 0.353, 0.627, 1)
+edge_width = 2.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(8, 8)
+top_right = Vector2(8, 8)
+bottom_right = Vector2(8, 8)
+bottom_left = Vector2(8, 8)
+
+[sub_resource type="StyleBox" id="ArcVoteH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0431, 0.141, 0.322, 0.949)
+fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
+edge_top = Color(0.847, 1, 1, 1)
+edge_bottom = Color(0.271, 0.824, 1, 1)
+edge_width = 4.0
+glow_color = Color(0.216, 0.863, 1, 0.69)
+glow_size = 16.0
+top_left = Vector2(8, 8)
+top_right = Vector2(8, 8)
+bottom_right = Vector2(8, 8)
+bottom_left = Vector2(8, 8)
+
+[sub_resource type="StyleBox" id="ArcVoteP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0431, 0.141, 0.322, 0.949)
+fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
+edge_top = Color(0.271, 0.824, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+glow_color = Color(0.098, 0.784, 1, 0.4)
+glow_size = 8.0
+top_left = Vector2(8, 8)
+top_right = Vector2(8, 8)
+bottom_right = Vector2(8, 8)
+bottom_left = Vector2(8, 8)
+
+[sub_resource type="StyleBox" id="ArcVoteOnN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0706, 0.251, 0.486, 1)
+fill_bottom = Color(0.0392, 0.157, 0.345, 1)
+edge_top = Color(0.91, 1, 1, 1)
+edge_bottom = Color(0.361, 0.878, 1, 1)
+edge_width = 5.0
+glow_color = Color(0.216, 0.863, 1, 0.753)
+glow_size = 16.0
+top_left = Vector2(8, 8)
+top_right = Vector2(8, 8)
+bottom_right = Vector2(8, 8)
+bottom_left = Vector2(8, 8)
+
+[sub_resource type="StyleBox" id="ArcVoteOnH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0706, 0.251, 0.486, 1)
+fill_bottom = Color(0.0392, 0.157, 0.345, 1)
+edge_top = Color(1, 1, 1, 1)
+edge_bottom = Color(0.612, 0.941, 1, 1)
+edge_width = 5.0
+glow_color = Color(0.549, 0.941, 1, 0.878)
+glow_size = 22.0
+top_left = Vector2(8, 8)
+top_right = Vector2(8, 8)
+bottom_right = Vector2(8, 8)
+bottom_left = Vector2(8, 8)
+
+[sub_resource type="StyleBox" id="ArcVoteOnP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("shape")
+fill_top = Color(0.0431, 0.141, 0.322, 0.949)
+fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
+edge_top = Color(0.91, 1, 1, 1)
+edge_bottom = Color(0.361, 0.878, 1, 1)
+edge_width = 5.0
+glow_color = Color(0.216, 0.863, 1, 0.502)
+glow_size = 10.0
+top_left = Vector2(8, 8)
+top_right = Vector2(8, 8)
+bottom_right = Vector2(8, 8)
+bottom_left = Vector2(8, 8)
+
+[sub_resource type="StyleBox" id="ButtonN"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 22.0
 content_margin_top = 4.0
 content_margin_right = 22.0
 content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.0431, 0.141, 0.322, 0.949)
+fill_bottom = Color(0.0235, 0.0784, 0.18, 0.949)
+edge_top = Color(0.31, 0.863, 1, 1)
+edge_bottom = Color(0.0824, 0.584, 0.91, 1)
+glow_color = Color(0.098, 0.784, 1, 0.251)
+glow_size = 6.0
+top_left = Vector2(16, 24)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 24)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="ButtonH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 22.0
+content_margin_top = 4.0
+content_margin_right = 22.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.0706, 0.227, 0.486, 0.969)
+fill_bottom = Color(0.0392, 0.137, 0.314, 0.969)
+edge_top = Color(0.847, 1, 1, 1)
+edge_bottom = Color(0.271, 0.824, 1, 1)
+edge_width = 3.5
+glow_color = Color(0.216, 0.863, 1, 0.627)
+glow_size = 14.0
+top_left = Vector2(16, 24)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 24)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="ButtonP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 22.0
+content_margin_top = 4.0
+content_margin_right = 22.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.0275, 0.102, 0.235, 0.969)
+fill_bottom = Color(0.0196, 0.0588, 0.141, 0.969)
+edge_top = Color(0.271, 0.824, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+glow_color = Color(0.098, 0.784, 1, 0.251)
+glow_size = 6.0
+top_left = Vector2(16, 24)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 24)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XCard"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.118, 0.282, 0.98)
+fill_bottom = Color(0.0196, 0.0588, 0.157, 0.98)
+edge_top = Color(0.247, 0.722, 0.961, 1)
+edge_bottom = Color(0.118, 0.533, 0.847, 1)
+glow_color = Color(0.098, 0.784, 1, 0.2)
+glow_size = 8.0
+top_left = Vector2(20, 24)
+top_right = Vector2(20, 24)
+bottom_right = Vector2(20, 24)
+bottom_left = Vector2(20, 24)
+
+[sub_resource type="StyleBox" id="XCardBlue"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 14.0
+content_margin_top = 2.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.486, 0.957, 1, 1)
+fill_bottom = Color(0.11, 0.745, 0.957, 1)
+edge_top = Color(0.91, 1, 1, 1)
+edge_bottom = Color(0.91, 1, 1, 1)
+edge_width = 1.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(8, 10)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(8, 10)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XCardBluePill"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 14.0
+content_margin_top = 2.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.486, 0.957, 1, 1)
+fill_bottom = Color(0.11, 0.745, 0.957, 1)
+edge_top = Color(0.91, 1, 1, 1)
+edge_bottom = Color(0.91, 1, 1, 1)
+edge_width = 1.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(8, 10)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(8, 10)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XCardGold"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 44.0
+content_margin_top = 30.0
+content_margin_right = 44.0
+content_margin_bottom = 34.0
+script = ExtResource("shape")
+fill_top = Color(0.0471, 0.137, 0.314, 0.98)
+fill_bottom = Color(0.0196, 0.0588, 0.149, 0.98)
+edge_top = Color(0.549, 0.973, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+edge_width = 4.0
+glow_color = Color(0.098, 0.784, 1, 0.502)
+glow_size = 18.0
+top_left = Vector2(34, 34)
+top_right = Vector2(34, 34)
+bottom_right = Vector2(34, 34)
+bottom_left = Vector2(34, 34)
+
+[sub_resource type="StyleBox" id="XCardGrey"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 14.0
+content_margin_top = 2.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.867, 0.906, 0.973, 1)
+fill_bottom = Color(0.624, 0.698, 0.831, 1)
+edge_top = Color(1, 1, 1, 1)
+edge_bottom = Color(1, 1, 1, 1)
+edge_width = 1.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(8, 10)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(8, 10)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XCardGreyPill"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 14.0
+content_margin_top = 2.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.867, 0.906, 0.973, 1)
+fill_bottom = Color(0.624, 0.698, 0.831, 1)
+edge_top = Color(1, 1, 1, 1)
+edge_bottom = Color(1, 1, 1, 1)
+edge_width = 1.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(8, 10)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(8, 10)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XCardOrange"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 14.0
+content_margin_top = 2.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(1, 0.863, 0.353, 1)
+fill_bottom = Color(0.969, 0.604, 0.0784, 1)
+edge_top = Color(1, 0.953, 0.753, 1)
+edge_bottom = Color(1, 0.953, 0.753, 1)
+edge_width = 1.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(8, 10)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(8, 10)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XCardOrangePill"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 14.0
+content_margin_top = 2.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(1, 0.863, 0.353, 1)
+fill_bottom = Color(0.969, 0.604, 0.0784, 1)
+edge_top = Color(1, 0.953, 0.753, 1)
+edge_bottom = Color(1, 0.953, 0.753, 1)
+edge_width = 1.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(8, 10)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(8, 10)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XCardPurple"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 14.0
+content_margin_top = 2.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.804, 0.635, 1, 1)
+fill_bottom = Color(0.541, 0.294, 0.941, 1)
+edge_top = Color(0.922, 0.863, 1, 1)
+edge_bottom = Color(0.922, 0.863, 1, 1)
+edge_width = 1.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(8, 10)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(8, 10)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XCardPurplePill"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 14.0
+content_margin_top = 2.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(0.804, 0.635, 1, 1)
+fill_bottom = Color(0.541, 0.294, 0.941, 1)
+edge_top = Color(0.922, 0.863, 1, 1)
+edge_bottom = Color(0.922, 0.863, 1, 1)
+edge_width = 1.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(8, 10)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(8, 10)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XCardRed"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 14.0
+content_margin_top = 2.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(1, 0.541, 0.604, 1)
+fill_bottom = Color(0.902, 0.196, 0.306, 1)
+edge_top = Color(1, 0.816, 0.839, 1)
+edge_bottom = Color(1, 0.816, 0.839, 1)
+edge_width = 1.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(8, 10)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(8, 10)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XCardRedPill"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 14.0
+content_margin_top = 2.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+script = ExtResource("shape")
+fill_top = Color(1, 0.541, 0.604, 1)
+fill_bottom = Color(0.902, 0.196, 0.306, 1)
+edge_top = Color(1, 0.816, 0.839, 1)
+edge_bottom = Color(1, 0.816, 0.839, 1)
+edge_width = 1.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(8, 10)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(8, 10)
+bottom_left = Vector2(8, 10)
 
 [sub_resource type="StyleBox" id="GoldButtonN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 22.0
+content_margin_top = 4.0
+content_margin_right = 22.0
+content_margin_bottom = 6.0
 script = ExtResource("shape")
 fill_top = Color(0.31, 0.941, 1, 1)
 fill_bottom = Color(0.0471, 0.714, 0.957, 1)
 edge_top = Color(0.91, 1, 1, 1)
 edge_bottom = Color(0.553, 0.925, 1, 1)
-edge_width = 3.0
 glow_color = Color(0.098, 0.784, 1, 0.439)
 glow_size = 8.0
 gloss = 0.16
@@ -2017,12 +1938,14 @@ top_left = Vector2(16, 24)
 top_right = Vector2(8, 10)
 bottom_right = Vector2(16, 24)
 bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="GoldButtonH"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 22.0
 content_margin_top = 4.0
 content_margin_right = 22.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="GoldButtonH"]
 script = ExtResource("shape")
 fill_top = Color(0.561, 0.973, 1, 1)
 fill_bottom = Color(0.173, 0.776, 1, 1)
@@ -2036,18 +1959,19 @@ top_left = Vector2(16, 24)
 top_right = Vector2(8, 10)
 bottom_right = Vector2(16, 24)
 bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="GoldButtonP"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 22.0
 content_margin_top = 4.0
 content_margin_right = 22.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="GoldButtonP"]
 script = ExtResource("shape")
 fill_top = Color(0.0471, 0.714, 0.957, 1)
 fill_bottom = Color(0.0471, 0.714, 0.957, 1)
 edge_top = Color(0.91, 1, 1, 1)
 edge_bottom = Color(0.553, 0.925, 1, 1)
-edge_width = 3.0
 glow_color = Color(0.098, 0.784, 1, 0.314)
 glow_size = 6.0
 gloss = 0.16
@@ -2055,18 +1979,19 @@ top_left = Vector2(16, 24)
 top_right = Vector2(8, 10)
 bottom_right = Vector2(16, 24)
 bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="GreenButtonN"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 22.0
 content_margin_top = 4.0
 content_margin_right = 22.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="GreenButtonN"]
 script = ExtResource("shape")
 fill_top = Color(0.486, 0.961, 0.541, 1)
 fill_bottom = Color(0.0941, 0.714, 0.282, 1)
 edge_top = Color(0.902, 1, 0.91, 1)
 edge_bottom = Color(0.549, 0.961, 0.627, 1)
-edge_width = 3.0
 glow_color = Color(0.173, 0.878, 0.416, 0.439)
 glow_size = 8.0
 gloss = 0.14
@@ -2074,12 +1999,14 @@ top_left = Vector2(16, 24)
 top_right = Vector2(8, 10)
 bottom_right = Vector2(16, 24)
 bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="GreenButtonH"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 22.0
 content_margin_top = 4.0
 content_margin_right = 22.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="GreenButtonH"]
 script = ExtResource("shape")
 fill_top = Color(0.651, 1, 0.69, 1)
 fill_bottom = Color(0.18, 0.816, 0.376, 1)
@@ -2093,18 +2020,19 @@ top_left = Vector2(16, 24)
 top_right = Vector2(8, 10)
 bottom_right = Vector2(16, 24)
 bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="GreenButtonP"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 22.0
 content_margin_top = 4.0
 content_margin_right = 22.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="GreenButtonP"]
 script = ExtResource("shape")
 fill_top = Color(0.0941, 0.714, 0.282, 1)
 fill_bottom = Color(0.0941, 0.714, 0.282, 1)
 edge_top = Color(0.902, 1, 0.91, 1)
 edge_bottom = Color(0.549, 0.961, 0.627, 1)
-edge_width = 3.0
 glow_color = Color(0.173, 0.878, 0.416, 0.314)
 glow_size = 6.0
 gloss = 0.14
@@ -2112,157 +2040,6 @@ top_left = Vector2(16, 24)
 top_right = Vector2(8, 10)
 bottom_right = Vector2(16, 24)
 bottom_left = Vector2(8, 10)
-content_margin_left = 22.0
-content_margin_top = 4.0
-content_margin_right = 22.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="RedButtonN"]
-script = ExtResource("shape")
-fill_top = Color(0.227, 0.0784, 0.149, 0.969)
-fill_bottom = Color(0.118, 0.0392, 0.0941, 0.969)
-edge_top = Color(0.878, 0.337, 0.416, 1)
-edge_bottom = Color(0.722, 0.227, 0.314, 1)
-edge_width = 3.0
-glow_color = Color(1, 0.22, 0.306, 0.2)
-glow_size = 8.0
-gloss = 0
-top_left = Vector2(16, 24)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 24)
-bottom_left = Vector2(8, 10)
-content_margin_left = 22.0
-content_margin_top = 4.0
-content_margin_right = 22.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="RedButtonH"]
-script = ExtResource("shape")
-fill_top = Color(0.416, 0.11, 0.188, 0.98)
-fill_bottom = Color(0.227, 0.0627, 0.125, 0.98)
-edge_top = Color(1, 0.541, 0.588, 1)
-edge_bottom = Color(1, 0.29, 0.369, 1)
-edge_width = 3.5
-glow_color = Color(1, 0.22, 0.306, 0.549)
-glow_size = 16.0
-gloss = 0
-top_left = Vector2(16, 24)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 24)
-bottom_left = Vector2(8, 10)
-content_margin_left = 22.0
-content_margin_top = 4.0
-content_margin_right = 22.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="RedButtonP"]
-script = ExtResource("shape")
-fill_top = Color(0.165, 0.0549, 0.11, 0.969)
-fill_bottom = Color(0.0941, 0.0314, 0.0706, 0.969)
-edge_top = Color(0.753, 0.267, 0.345, 1)
-edge_bottom = Color(0.627, 0.188, 0.267, 1)
-edge_width = 3.0
-glow_color = Color(1, 0.22, 0.306, 0.2)
-glow_size = 6.0
-gloss = 0
-top_left = Vector2(16, 24)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 24)
-bottom_left = Vector2(8, 10)
-content_margin_left = 22.0
-content_margin_top = 4.0
-content_margin_right = 22.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="TabButtonN"]
-script = ExtResource("shape")
-fill_top = Color(0.0392, 0.11, 0.251, 0.969)
-fill_bottom = Color(0.0235, 0.0588, 0.149, 0.969)
-edge_top = Color(0.165, 0.408, 0.675, 1)
-edge_bottom = Color(0.114, 0.298, 0.525, 1)
-edge_width = 2.5
-glow_color = Color(0, 0, 0, 0)
-glow_size = 0.0
-gloss = 0
-top_left = Vector2(16, 24)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 24)
-bottom_left = Vector2(8, 10)
-content_margin_left = 22.0
-content_margin_top = 4.0
-content_margin_right = 22.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="TabButtonH"]
-script = ExtResource("shape")
-fill_top = Color(0.0706, 0.227, 0.486, 0.969)
-fill_bottom = Color(0.0392, 0.137, 0.314, 0.969)
-edge_top = Color(0.847, 1, 1, 1)
-edge_bottom = Color(0.271, 0.824, 1, 1)
-edge_width = 3.5
-glow_color = Color(0.216, 0.863, 1, 0.627)
-glow_size = 14.0
-gloss = 0
-top_left = Vector2(16, 24)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 24)
-bottom_left = Vector2(8, 10)
-content_margin_left = 22.0
-content_margin_top = 4.0
-content_margin_right = 22.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="TabButtonP"]
-script = ExtResource("shape")
-fill_top = Color(0.0275, 0.102, 0.235, 0.969)
-fill_bottom = Color(0.0196, 0.0588, 0.141, 0.969)
-edge_top = Color(0.271, 0.824, 1, 1)
-edge_bottom = Color(0.0784, 0.706, 1, 1)
-edge_width = 3.0
-glow_color = Color(0.098, 0.784, 1, 0.251)
-glow_size = 6.0
-gloss = 0
-top_left = Vector2(16, 24)
-top_right = Vector2(8, 10)
-bottom_right = Vector2(16, 24)
-bottom_left = Vector2(8, 10)
-content_margin_left = 22.0
-content_margin_top = 4.0
-content_margin_right = 22.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxFlat" id="SlTrack"]
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
-bg_color = Color(0.0863, 0.188, 0.361, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="SlFill"]
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
-bg_color = Color(0.098, 0.847, 1, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="ScBg"]
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
-bg_color = Color(0.0392, 0.11, 0.251, 0.753)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="ScG"]
 content_margin_left = 6.0
@@ -2286,42 +2063,86 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="StyleBoxFlat" id="Tip"]
-content_margin_left = 10.0
-content_margin_top = 10.0
-content_margin_right = 10.0
-content_margin_bottom = 10.0
-bg_color = Color(0.0235, 0.0706, 0.173, 0.961)
+[sub_resource type="StyleBoxFlat" id="ScBg"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.0392, 0.11, 0.251, 0.753)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.184, 0.659, 0.91, 1)
 
-[sub_resource type="StyleBox" id="Editnormal"]
+[sub_resource type="StyleBoxFlat" id="SlFill"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.098, 0.847, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="SlTrack"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.0863, 0.188, 0.361, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBox" id="XKeyCap"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
 script = ExtResource("shape")
-fill_top = Color(0.00784, 0.0314, 0.0863, 1)
-fill_bottom = Color(0.0235, 0.0627, 0.149, 1)
-edge_top = Color(0.424, 0.525, 0.722, 1)
-edge_bottom = Color(0.561, 0.659, 0.847, 1)
+fill_top = Color(0.0784, 0.216, 0.431, 1)
+fill_bottom = Color(0.0392, 0.125, 0.282, 1)
+edge_top = Color(0.435, 0.878, 1, 1)
+edge_bottom = Color(0.118, 0.612, 0.91, 1)
 edge_width = 2.5
 glow_color = Color(0, 0, 0, 0)
 glow_size = 0.0
-gloss = 0
-top_left = Vector2(8, 8)
-top_right = Vector2(8, 8)
-bottom_right = Vector2(8, 8)
-bottom_left = Vector2(8, 8)
+top_left = Vector2(9, 9)
+top_right = Vector2(9, 9)
+bottom_right = Vector2(9, 9)
+bottom_left = Vector2(9, 9)
+
+[sub_resource type="StyleBox" id="XKeyCapGold"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 14.0
+content_margin_top = 4.0
+content_margin_right = 14.0
+content_margin_bottom = 5.0
+script = ExtResource("shape")
+fill_top = Color(1, 0.851, 0.231, 1)
+fill_bottom = Color(1, 0.624, 0.0392, 1)
+edge_top = Color(1, 0.953, 0.651, 1)
+edge_bottom = Color(1, 0.725, 0.18, 1)
+edge_width = 2.0
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(9, 9)
+top_right = Vector2(9, 9)
+bottom_right = Vector2(9, 9)
+bottom_left = Vector2(9, 9)
+
+[sub_resource type="StyleBox" id="Editfocus"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 22.0
 content_margin_top = 4.0
 content_margin_right = 22.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBox" id="Editfocus"]
 script = ExtResource("shape")
 fill_top = Color(0.00784, 0.0314, 0.0863, 1)
 fill_bottom = Color(0.0235, 0.0627, 0.149, 1)
@@ -2330,15 +2151,301 @@ edge_bottom = Color(1, 0.753, 0.165, 1)
 edge_width = 2.5
 glow_color = Color(1, 0.753, 0.165, 0.502)
 glow_size = 10.0
-gloss = 0
 top_left = Vector2(8, 8)
 top_right = Vector2(8, 8)
 bottom_right = Vector2(8, 8)
 bottom_left = Vector2(8, 8)
+
+[sub_resource type="StyleBox" id="Editnormal"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 22.0
 content_margin_top = 4.0
 content_margin_right = 22.0
 content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.00784, 0.0314, 0.0863, 1)
+fill_bottom = Color(0.0235, 0.0627, 0.149, 1)
+edge_top = Color(0.424, 0.525, 0.722, 1)
+edge_bottom = Color(0.561, 0.659, 0.847, 1)
+edge_width = 2.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(8, 8)
+top_right = Vector2(8, 8)
+bottom_right = Vector2(8, 8)
+bottom_left = Vector2(8, 8)
+
+[sub_resource type="StyleBox" id="XPanelContainer"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 30.0
+content_margin_top = 20.0
+content_margin_right = 30.0
+content_margin_bottom = 24.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.118, 0.282, 0.98)
+fill_bottom = Color(0.0196, 0.0588, 0.157, 0.98)
+edge_top = Color(0.549, 0.973, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+edge_width = 4.0
+glow_color = Color(0.098, 0.784, 1, 0.502)
+glow_size = 16.0
+top_left = Vector2(34, 38)
+top_right = Vector2(34, 38)
+bottom_right = Vector2(34, 38)
+bottom_left = Vector2(34, 38)
+
+[sub_resource type="StyleBox" id="XPill"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 22.0
+content_margin_top = 6.0
+content_margin_right = 22.0
+content_margin_bottom = 7.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.11, 0.251, 0.949)
+fill_bottom = Color(0.0196, 0.0588, 0.141, 0.949)
+edge_top = Color(0.184, 0.659, 0.91, 1)
+edge_bottom = Color(0.11, 0.435, 0.722, 1)
+edge_width = 2.5
+glow_color = Color(0.098, 0.784, 1, 0.149)
+glow_size = 6.0
+top_left = Vector2(14, 18)
+top_right = Vector2(14, 18)
+bottom_right = Vector2(14, 18)
+bottom_left = Vector2(14, 18)
+
+[sub_resource type="StyleBox" id="RedButtonN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 22.0
+content_margin_top = 4.0
+content_margin_right = 22.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.227, 0.0784, 0.149, 0.969)
+fill_bottom = Color(0.118, 0.0392, 0.0941, 0.969)
+edge_top = Color(0.878, 0.337, 0.416, 1)
+edge_bottom = Color(0.722, 0.227, 0.314, 1)
+glow_color = Color(1, 0.22, 0.306, 0.2)
+glow_size = 8.0
+top_left = Vector2(16, 24)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 24)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="RedButtonH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 22.0
+content_margin_top = 4.0
+content_margin_right = 22.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.416, 0.11, 0.188, 0.98)
+fill_bottom = Color(0.227, 0.0627, 0.125, 0.98)
+edge_top = Color(1, 0.541, 0.588, 1)
+edge_bottom = Color(1, 0.29, 0.369, 1)
+edge_width = 3.5
+glow_color = Color(1, 0.22, 0.306, 0.549)
+glow_size = 16.0
+top_left = Vector2(16, 24)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 24)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="RedButtonP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 22.0
+content_margin_top = 4.0
+content_margin_right = 22.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.165, 0.0549, 0.11, 0.969)
+fill_bottom = Color(0.0941, 0.0314, 0.0706, 0.969)
+edge_top = Color(0.753, 0.267, 0.345, 1)
+edge_bottom = Color(0.627, 0.188, 0.267, 1)
+glow_color = Color(1, 0.22, 0.306, 0.2)
+glow_size = 6.0
+top_left = Vector2(16, 24)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 24)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XRow"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.129, 0.282, 1)
+fill_bottom = Color(0.0275, 0.0824, 0.184, 1)
+edge_top = Color(0.145, 0.361, 0.62, 1)
+edge_bottom = Color(0.11, 0.29, 0.525, 1)
+edge_width = 2.0
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(16, 24)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 24)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XRowGold"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+script = ExtResource("shape")
+fill_top = Color(0.29, 0.227, 0.0627, 1)
+fill_bottom = Color(0.165, 0.125, 0.0314, 1)
+edge_top = Color(1, 0.886, 0.478, 1)
+edge_bottom = Color(0.941, 0.627, 0.118, 1)
+glow_color = Color(1, 0.69, 0.125, 0.302)
+glow_size = 8.0
+top_left = Vector2(16, 24)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 24)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XRowOn"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+script = ExtResource("shape")
+fill_top = Color(0.0706, 0.251, 0.486, 1)
+fill_bottom = Color(0.0392, 0.157, 0.345, 1)
+edge_top = Color(0.435, 0.902, 1, 1)
+edge_bottom = Color(0.133, 0.706, 1, 1)
+glow_color = Color(0.098, 0.784, 1, 0.302)
+glow_size = 8.0
+top_left = Vector2(16, 24)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 24)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="TabButtonN"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 22.0
+content_margin_top = 4.0
+content_margin_right = 22.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.11, 0.251, 0.969)
+fill_bottom = Color(0.0235, 0.0588, 0.149, 0.969)
+edge_top = Color(0.165, 0.408, 0.675, 1)
+edge_bottom = Color(0.114, 0.298, 0.525, 1)
+edge_width = 2.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(16, 24)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 24)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="TabButtonH"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 22.0
+content_margin_top = 4.0
+content_margin_right = 22.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.0706, 0.227, 0.486, 0.969)
+fill_bottom = Color(0.0392, 0.137, 0.314, 0.969)
+edge_top = Color(0.847, 1, 1, 1)
+edge_bottom = Color(0.271, 0.824, 1, 1)
+edge_width = 3.5
+glow_color = Color(0.216, 0.863, 1, 0.627)
+glow_size = 14.0
+top_left = Vector2(16, 24)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 24)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="TabButtonP"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 22.0
+content_margin_top = 4.0
+content_margin_right = 22.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.0275, 0.102, 0.235, 0.969)
+fill_bottom = Color(0.0196, 0.0588, 0.141, 0.969)
+edge_top = Color(0.271, 0.824, 1, 1)
+edge_bottom = Color(0.0784, 0.706, 1, 1)
+glow_color = Color(0.098, 0.784, 1, 0.251)
+glow_size = 6.0
+top_left = Vector2(16, 24)
+top_right = Vector2(8, 10)
+bottom_right = Vector2(16, 24)
+bottom_left = Vector2(8, 10)
+
+[sub_resource type="StyleBox" id="XTagline"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 40.0
+content_margin_top = 4.0
+content_margin_right = 40.0
+content_margin_bottom = 6.0
+script = ExtResource("shape")
+fill_top = Color(0.0392, 0.11, 0.251, 0.949)
+fill_bottom = Color(0.0196, 0.0588, 0.141, 0.949)
+edge_top = Color(0.184, 0.659, 0.91, 1)
+edge_bottom = Color(0.11, 0.435, 0.722, 1)
+edge_width = 2.5
+glow_color = Color(0.098, 0.784, 1, 0.149)
+glow_size = 8.0
+top_left = Vector2(22, 26)
+top_right = Vector2(22, 26)
+bottom_right = Vector2(22, 26)
+bottom_left = Vector2(22, 26)
+
+[sub_resource type="StyleBoxFlat" id="Tip"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.0235, 0.0706, 0.173, 0.961)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.184, 0.659, 0.91, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBox" id="XWell"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+script = ExtResource("shape")
+fill_top = Color(0.0314, 0.102, 0.243, 1)
+fill_bottom = Color(0.0196, 0.0588, 0.157, 1)
+edge_top = Color(0.141, 0.408, 0.706, 1)
+edge_bottom = Color(0.102, 0.306, 0.565, 1)
+edge_width = 2.5
+glow_color = Color(0, 0, 0, 0)
+glow_size = 0.0
+top_left = Vector2(20, 20)
+top_right = Vector2(20, 20)
+bottom_right = Vector2(20, 20)
+bottom_left = Vector2(20, 20)
 
 [resource]
 default_font = SubResource("FontNav")

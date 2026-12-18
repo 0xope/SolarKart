@@ -1,0 +1,1602 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="1"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/TrackScreen.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/mode_bg.jpg" id="3"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeButton.gd" id="4"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/arrow_back.png" id="5"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/checker.png" id="6"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/target_gold.png" id="7"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeFitLabel.gd" id="8"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/track_tropical.png" id="9"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/arrow_prev.png" id="10"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/arrow_next.png" id="11"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/pin.png" id="12"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/star_on.png" id="13"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/star_off.png" id="14"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/route.png" id="15"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/corner.png" id="16"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/stopwatch.png" id="17"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/medal_bronze.png" id="18"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/medal_silver.png" id="19"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/medal_gold.png" id="20"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/medal_dev.png" id="21"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/trophy.png" id="22"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/chevron.png" id="23"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/trophy_big.png" id="24"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/grid.png" id="25"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/TrackMinimap.gd" id="26"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/target_green.png" id="27"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/laps.png" id="28"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/step_minus.png" id="29"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/step_plus.png" id="30"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/rivals.png" id="31"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/robot.png" id="32"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/thumb_tropical.png" id="33"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/thumb_canyon.png" id="34"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/thumb_frost.png" id="35"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/thumb_downtown.png" id="36"]
+[ext_resource type="Texture2D" path="res://Game/UI/Pixel/thumb_volcano.png" id="37"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/flag.png" id="38"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/chevrons.png" id="39"]
+
+
+[node name="Track" type="Control"]
+texture_filter = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="BackButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -908.0
+offset_top = -522.0
+offset_right = -768.0
+offset_bottom = -426.0
+theme_type_variation = &"ArcBack"
+tooltip_text = "Back"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="BackButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 38.0
+offset_top = 18.0
+offset_right = 102.0
+offset_bottom = 78.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("5")
+
+[node name="CheckerL" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -522.0
+offset_top = -505.0
+offset_right = -370.0
+offset_bottom = -443.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="CheckerR" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 370.0
+offset_top = -505.0
+offset_right = 522.0
+offset_bottom = -443.0
+flip_h = true
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="TitleBanner" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -394.0
+offset_top = -523.0
+offset_right = 394.0
+offset_bottom = -425.0
+mouse_filter = 2
+theme_type_variation = &"ArcBanner"
+
+[node name="Title" type="HBoxContainer" parent="TitleBanner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 22
+
+[node name="First" type="Label" parent="TitleBanner/Title"]
+layout_mode = 2
+theme_type_variation = &"ArcTitle"
+text = "SELECT"
+vertical_alignment = 1
+
+[node name="Second" type="Label" parent="TitleBanner/Title"]
+layout_mode = 2
+theme_type_variation = &"ArcTitleGold"
+text = "TRACK"
+vertical_alignment = 1
+
+[node name="ModePill" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 532.0
+offset_top = -520.0
+offset_right = 924.0
+offset_bottom = -428.0
+mouse_filter = 2
+theme_type_variation = &"ArcPill"
+
+[node name="Icon" type="TextureRect" parent="ModePill"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 40.0
+offset_top = 16.0
+offset_right = 100.0
+offset_bottom = 76.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("7")
+
+[node name="ModeValue" type="Label" parent="ModePill"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 114.0
+offset_top = 0.0
+offset_right = -34.0
+offset_bottom = -2.0
+theme_type_variation = &"ArcHead"
+theme_override_font_sizes/font_size = 32
+text = "MODE: OBJECTIVE"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 32
+unique_name_in_owner = true
+
+[node name="TrackCard" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -908.0
+offset_top = -406.0
+offset_right = 244.0
+offset_bottom = 310.0
+mouse_filter = 2
+theme_type_variation = &"ArcBigPanel"
+
+[node name="Postcard" type="TextureRect" parent="TrackCard"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 168.0
+offset_top = 22.0
+offset_right = 984.0
+offset_bottom = 392.0
+texture_filter = 1
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="LockOverlay" type="Panel" parent="TrackCard"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 168.0
+offset_top = 22.0
+offset_right = 984.0
+offset_bottom = 392.0
+mouse_filter = 2
+theme_type_variation = &"ArcFrame"
+self_modulate = Color(1, 1, 1, 0.55)
+
+[node name="Text" type="Label" parent="TrackCard/LockOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ArcDialogTitle"
+text = "COMING SOON"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PictureFrame" type="Panel" parent="TrackCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 164.0
+offset_top = 18.0
+offset_right = 988.0
+offset_bottom = 396.0
+mouse_filter = 2
+theme_type_variation = &"ArcPicFrame"
+
+[node name="PrevButton" type="Button" parent="TrackCard"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 30.0
+offset_top = 152.0
+offset_right = 138.0
+offset_bottom = 262.0
+theme_type_variation = &"ArcStep"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="TrackCard/PrevButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("10")
+
+[node name="NextButton" type="Button" parent="TrackCard"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 1014.0
+offset_top = 152.0
+offset_right = 1122.0
+offset_bottom = 262.0
+theme_type_variation = &"ArcStep"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="TrackCard/NextButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("11")
+
+[node name="TrackName" type="Label" parent="TrackCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 44.0
+offset_top = 404.0
+offset_right = 800.0
+offset_bottom = 468.0
+theme_type_variation = &"ArcTrackName"
+theme_override_font_sizes/font_size = 60
+text = "TROPICAL RING"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 60
+unique_name_in_owner = true
+
+[node name="Pin" type="TextureRect" parent="TrackCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 44.0
+offset_top = 470.0
+offset_right = 82.0
+offset_bottom = 510.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("12")
+
+[node name="Region" type="Label" parent="TrackCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 96.0
+offset_top = 468.0
+offset_right = 800.0
+offset_bottom = 512.0
+theme_type_variation = &"ArcRegion"
+theme_override_font_sizes/font_size = 36
+text = "SOLAR ISLANDS"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 36
+unique_name_in_owner = true
+
+[node name="Stars" type="HBoxContainer" parent="TrackCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 812.0
+offset_top = 418.0
+offset_right = 1116.0
+offset_bottom = 478.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+unique_name_in_owner = true
+alignment = 2
+
+[node name="Star1" type="TextureRect" parent="TrackCard/Stars"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("13")
+
+[node name="Star2" type="TextureRect" parent="TrackCard/Stars"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("14")
+
+[node name="Star3" type="TextureRect" parent="TrackCard/Stars"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("14")
+
+[node name="Star4" type="TextureRect" parent="TrackCard/Stars"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("14")
+
+[node name="Star5" type="TextureRect" parent="TrackCard/Stars"]
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("14")
+
+[node name="Stats" type="Panel" parent="TrackCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 30.0
+offset_top = 522.0
+offset_right = 1122.0
+offset_bottom = 612.0
+mouse_filter = 2
+theme_type_variation = &"ArcStrip"
+
+[node name="Row" type="HBoxContainer" parent="TrackCard/Stats"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 34.0
+offset_top = 8.0
+offset_right = -34.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Length" type="HBoxContainer" parent="TrackCard/Stats/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Icon" type="TextureRect" parent="TrackCard/Stats/Row/Length"]
+layout_mode = 2
+custom_minimum_size = Vector2(62, 62)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("15")
+
+[node name="Text" type="VBoxContainer" parent="TrackCard/Stats/Row/Length"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = -6
+
+[node name="Caption" type="Label" parent="TrackCard/Stats/Row/Length/Text"]
+layout_mode = 2
+theme_type_variation = &"ArcCaption"
+text = "LENGTH"
+
+[node name="LengthValue" type="Label" parent="TrackCard/Stats/Row/Length/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcValue"
+text = "1.6 KM"
+
+[node name="Divider1" type="ColorRect" parent="TrackCard/Stats/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(2, 0)
+mouse_filter = 2
+color = Color(0.122, 0.361, 0.62, 1)
+
+[node name="Corners" type="HBoxContainer" parent="TrackCard/Stats/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Icon" type="TextureRect" parent="TrackCard/Stats/Row/Corners"]
+layout_mode = 2
+custom_minimum_size = Vector2(62, 62)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("16")
+
+[node name="Text" type="VBoxContainer" parent="TrackCard/Stats/Row/Corners"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = -6
+
+[node name="Caption" type="Label" parent="TrackCard/Stats/Row/Corners/Text"]
+layout_mode = 2
+theme_type_variation = &"ArcCaption"
+text = "CORNERS"
+
+[node name="CornersValue" type="Label" parent="TrackCard/Stats/Row/Corners/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcValue"
+text = "8"
+
+[node name="Divider2" type="ColorRect" parent="TrackCard/Stats/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(2, 0)
+mouse_filter = 2
+color = Color(0.122, 0.361, 0.62, 1)
+
+[node name="Best" type="HBoxContainer" parent="TrackCard/Stats/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Icon" type="TextureRect" parent="TrackCard/Stats/Row/Best"]
+layout_mode = 2
+custom_minimum_size = Vector2(62, 62)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("17")
+
+[node name="Text" type="VBoxContainer" parent="TrackCard/Stats/Row/Best"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = -6
+
+[node name="BestCaption" type="Label" parent="TrackCard/Stats/Row/Best/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcCaption"
+text = "BEST LAP"
+
+[node name="BestValue" type="Label" parent="TrackCard/Stats/Row/Best/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcValue"
+text = "0:00.00"
+theme_override_colors/font_color = Color(0.098, 0.941, 1, 1)
+
+[node name="MedalRow" type="HBoxContainer" parent="TrackCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 30.0
+offset_top = 624.0
+offset_right = 1122.0
+offset_bottom = 698.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+unique_name_in_owner = true
+
+[node name="Bronze" type="HBoxContainer" parent="TrackCard/MedalRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="TrackCard/MedalRow/Bronze"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("18")
+
+[node name="Text" type="VBoxContainer" parent="TrackCard/MedalRow/Bronze"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = -6
+
+[node name="Caption" type="Label" parent="TrackCard/MedalRow/Bronze/Text"]
+layout_mode = 2
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 23
+text = "BRONZE"
+theme_override_colors/font_color = Color(1, 0.635, 0.361, 1)
+
+[node name="Time" type="Label" parent="TrackCard/MedalRow/Bronze/Text"]
+layout_mode = 2
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 28
+text = "0:00.00"
+theme_override_colors/font_color = Color(1, 0.635, 0.361, 1)
+
+[node name="Silver" type="HBoxContainer" parent="TrackCard/MedalRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="TrackCard/MedalRow/Silver"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("19")
+
+[node name="Text" type="VBoxContainer" parent="TrackCard/MedalRow/Silver"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = -6
+
+[node name="Caption" type="Label" parent="TrackCard/MedalRow/Silver/Text"]
+layout_mode = 2
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 23
+text = "SILVER"
+theme_override_colors/font_color = Color(0.863, 0.902, 0.98, 1)
+
+[node name="Time" type="Label" parent="TrackCard/MedalRow/Silver/Text"]
+layout_mode = 2
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 28
+text = "0:00.00"
+theme_override_colors/font_color = Color(0.863, 0.902, 0.98, 1)
+
+[node name="Gold" type="HBoxContainer" parent="TrackCard/MedalRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="TrackCard/MedalRow/Gold"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("20")
+
+[node name="Text" type="VBoxContainer" parent="TrackCard/MedalRow/Gold"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = -6
+
+[node name="Caption" type="Label" parent="TrackCard/MedalRow/Gold/Text"]
+layout_mode = 2
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 23
+text = "GOLD"
+theme_override_colors/font_color = Color(1, 0.824, 0.102, 1)
+
+[node name="Time" type="Label" parent="TrackCard/MedalRow/Gold/Text"]
+layout_mode = 2
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 28
+text = "0:00.00"
+theme_override_colors/font_color = Color(1, 0.824, 0.102, 1)
+
+[node name="Dev" type="HBoxContainer" parent="TrackCard/MedalRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="TrackCard/MedalRow/Dev"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("21")
+
+[node name="Text" type="VBoxContainer" parent="TrackCard/MedalRow/Dev"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = -6
+
+[node name="Caption" type="Label" parent="TrackCard/MedalRow/Dev/Text"]
+layout_mode = 2
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 23
+text = "DEV"
+theme_override_colors/font_color = Color(0.349, 1, 0.851, 1)
+
+[node name="Time" type="Label" parent="TrackCard/MedalRow/Dev/Text"]
+layout_mode = 2
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 28
+text = "0:00.00"
+theme_override_colors/font_color = Color(0.349, 1, 0.851, 1)
+
+[node name="ChallengesButton" type="Button" parent="TrackCard/MedalRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(330, 66)
+size_flags_vertical = 4
+theme_type_variation = &"ArcMore"
+text = "CHALLENGES 0/7"
+script = ExtResource("4")
+fit_size = 28
+
+[node name="Icon" type="TextureRect" parent="TrackCard/MedalRow/ChallengesButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 0.0
+anchor_bottom = 0.5
+offset_left = 20.0
+offset_top = -21.0
+offset_right = 62.0
+offset_bottom = 21.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("22")
+
+[node name="Chevron" type="TextureRect" parent="TrackCard/MedalRow/ChallengesButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -38.0
+offset_top = -12.0
+offset_right = -18.0
+offset_bottom = 12.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("23")
+
+[node name="SetupCard" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 268.0
+offset_top = -406.0
+offset_right = 924.0
+offset_bottom = 310.0
+mouse_filter = 2
+theme_type_variation = &"ArcBigPanel"
+
+[node name="CheckerL" type="TextureRect" parent="SetupCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 40.0
+offset_top = 30.0
+offset_right = 130.0
+offset_bottom = 64.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="CheckerR" type="TextureRect" parent="SetupCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 526.0
+offset_top = 30.0
+offset_right = 616.0
+offset_bottom = 64.0
+flip_h = true
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="Heading" type="HBoxContainer" parent="SetupCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 140.0
+offset_top = 12.0
+offset_right = 516.0
+offset_bottom = 82.0
+mouse_filter = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="SetupCard/Heading"]
+layout_mode = 2
+custom_minimum_size = Vector2(58, 58)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("24")
+
+[node name="Text" type="Label" parent="SetupCard/Heading"]
+layout_mode = 2
+theme_type_variation = &"ArcHead"
+text = "OBJECTIVE"
+vertical_alignment = 1
+
+[node name="MapFrame" type="Panel" parent="SetupCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 30.0
+offset_top = 90.0
+offset_right = 626.0
+offset_bottom = 330.0
+mouse_filter = 2
+theme_type_variation = &"ArcFrame"
+
+[node name="Grid" type="TextureRect" parent="SetupCard/MapFrame"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 4.0
+offset_right = -36.0
+offset_bottom = -4.0
+mouse_filter = 2
+texture = ExtResource("25")
+stretch_mode = 1
+
+[node name="Minimap" type="Control" parent="SetupCard/MapFrame"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = -14.0
+offset_bottom = -10.0
+mouse_filter = 2
+script = ExtResource("26")
+px = 5.0
+
+[node name="Rows" type="VBoxContainer" parent="SetupCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 34.0
+offset_top = 338.0
+offset_right = 622.0
+offset_bottom = 700.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="ModeRow" type="HBoxContainer" parent="SetupCard/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+unique_name_in_owner = true
+
+[node name="Icon" type="TextureRect" parent="SetupCard/Rows/ModeRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("27")
+
+[node name="Caption" type="Label" parent="SetupCard/Rows/ModeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcInfo"
+theme_override_font_sizes/font_size = 28
+text = "OBJECTIVE"
+vertical_alignment = 1
+
+[node name="ModePrev" type="Button" parent="SetupCard/Rows/ModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 4
+theme_type_variation = &"ArcStep"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="SetupCard/Rows/ModeRow/ModePrev"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = -15.0
+offset_bottom = -15.0
+flip_h = true
+modulate = Color(0.247, 0.894, 1, 1)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("23")
+
+[node name="GameModeValue" type="Label" parent="SetupCard/Rows/ModeRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(204, 56)
+size_flags_vertical = 4
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 36
+text = "RACE"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 36
+unique_name_in_owner = true
+
+[node name="ModeNext" type="Button" parent="SetupCard/Rows/ModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 4
+theme_type_variation = &"ArcStep"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="SetupCard/Rows/ModeRow/ModeNext"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = -15.0
+offset_bottom = -15.0
+modulate = Color(0.247, 0.894, 1, 1)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("23")
+
+[node name="ModeLine" type="ColorRect" parent="SetupCard/Rows"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+unique_name_in_owner = true
+mouse_filter = 2
+color = Color(0.122, 0.361, 0.62, 1)
+
+[node name="LapsRow" type="HBoxContainer" parent="SetupCard/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+unique_name_in_owner = true
+
+[node name="Icon" type="TextureRect" parent="SetupCard/Rows/LapsRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("28")
+
+[node name="Caption" type="Label" parent="SetupCard/Rows/LapsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcInfo"
+theme_override_font_sizes/font_size = 28
+text = "LAPS"
+vertical_alignment = 1
+
+[node name="LapsMinus" type="Button" parent="SetupCard/Rows/LapsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 4
+theme_type_variation = &"ArcStep"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="SetupCard/Rows/LapsRow/LapsMinus"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = -15.0
+offset_bottom = -15.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("29")
+
+[node name="LapsValue" type="Label" parent="SetupCard/Rows/LapsRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(204, 56)
+size_flags_vertical = 4
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 48
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 48
+unique_name_in_owner = true
+
+[node name="LapsPlus" type="Button" parent="SetupCard/Rows/LapsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 4
+theme_type_variation = &"ArcStep"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="SetupCard/Rows/LapsRow/LapsPlus"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = -15.0
+offset_bottom = -15.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("30")
+
+[node name="LapsLine" type="ColorRect" parent="SetupCard/Rows"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+mouse_filter = 2
+color = Color(0.122, 0.361, 0.62, 1)
+
+[node name="OpponentsRow" type="HBoxContainer" parent="SetupCard/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+unique_name_in_owner = true
+
+[node name="Icon" type="TextureRect" parent="SetupCard/Rows/OpponentsRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("31")
+
+[node name="Caption" type="Label" parent="SetupCard/Rows/OpponentsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcInfo"
+theme_override_font_sizes/font_size = 28
+text = "OPPONENTS"
+vertical_alignment = 1
+
+[node name="OppMinus" type="Button" parent="SetupCard/Rows/OpponentsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 4
+theme_type_variation = &"ArcStep"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="SetupCard/Rows/OpponentsRow/OppMinus"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = -15.0
+offset_bottom = -15.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("29")
+
+[node name="OppValue" type="Label" parent="SetupCard/Rows/OpponentsRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(204, 56)
+size_flags_vertical = 4
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 48
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 48
+unique_name_in_owner = true
+
+[node name="OppPlus" type="Button" parent="SetupCard/Rows/OpponentsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 4
+theme_type_variation = &"ArcStep"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="SetupCard/Rows/OpponentsRow/OppPlus"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = -15.0
+offset_bottom = -15.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("30")
+
+[node name="AILine" type="ColorRect" parent="SetupCard/Rows"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+unique_name_in_owner = true
+mouse_filter = 2
+color = Color(0.122, 0.361, 0.62, 1)
+
+[node name="AIRow" type="HBoxContainer" parent="SetupCard/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+unique_name_in_owner = true
+
+[node name="Icon" type="TextureRect" parent="SetupCard/Rows/AIRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("32")
+
+[node name="Caption" type="Label" parent="SetupCard/Rows/AIRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcInfo"
+theme_override_font_sizes/font_size = 28
+text = "AI RIVALS"
+vertical_alignment = 1
+
+[node name="AIPrev" type="Button" parent="SetupCard/Rows/AIRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 4
+theme_type_variation = &"ArcStep"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="SetupCard/Rows/AIRow/AIPrev"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = -15.0
+offset_bottom = -15.0
+flip_h = true
+modulate = Color(0.247, 0.894, 1, 1)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("23")
+
+[node name="AIValue" type="Label" parent="SetupCard/Rows/AIRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(204, 56)
+size_flags_vertical = 4
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 30
+text = "AUTO AMATEUR"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 30
+unique_name_in_owner = true
+
+[node name="AINext" type="Button" parent="SetupCard/Rows/AIRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(56, 56)
+size_flags_vertical = 4
+theme_type_variation = &"ArcStep"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="SetupCard/Rows/AIRow/AINext"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = -15.0
+offset_bottom = -15.0
+modulate = Color(0.247, 0.894, 1, 1)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("23")
+
+[node name="Thumbs" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -908.0
+offset_top = 328.0
+offset_right = 244.0
+offset_bottom = 474.0
+mouse_filter = 2
+theme_override_constants/separation = 18
+unique_name_in_owner = true
+
+[node name="Thumb1" type="Button" parent="Thumbs"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcThumbOn"
+script = ExtResource("4")
+
+[node name="Picture" type="TextureRect" parent="Thumbs/Thumb1"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = -18.0
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+texture = ExtResource("33")
+
+[node name="Lock" type="Label" parent="Thumbs/Thumb1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ArcCaption"
+text = "LOCKED"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
+[node name="Thumb2" type="Button" parent="Thumbs"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcThumb"
+script = ExtResource("4")
+
+[node name="Picture" type="TextureRect" parent="Thumbs/Thumb2"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = -18.0
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+texture = ExtResource("34")
+
+[node name="Lock" type="Label" parent="Thumbs/Thumb2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ArcCaption"
+text = "LOCKED"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
+[node name="Thumb3" type="Button" parent="Thumbs"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcThumb"
+script = ExtResource("4")
+
+[node name="Picture" type="TextureRect" parent="Thumbs/Thumb3"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = -18.0
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+texture = ExtResource("35")
+
+[node name="Lock" type="Label" parent="Thumbs/Thumb3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ArcCaption"
+text = "LOCKED"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
+[node name="Thumb4" type="Button" parent="Thumbs"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcThumb"
+script = ExtResource("4")
+
+[node name="Picture" type="TextureRect" parent="Thumbs/Thumb4"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = -18.0
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+texture = ExtResource("36")
+
+[node name="Lock" type="Label" parent="Thumbs/Thumb4"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ArcCaption"
+text = "LOCKED"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
+[node name="Thumb5" type="Button" parent="Thumbs"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcThumb"
+script = ExtResource("4")
+
+[node name="Picture" type="TextureRect" parent="Thumbs/Thumb5"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = -18.0
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+texture = ExtResource("37")
+
+[node name="Lock" type="Label" parent="Thumbs/Thumb5"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ArcCaption"
+text = "LOCKED"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
+[node name="StartButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 268.0
+offset_top = 328.0
+offset_right = 924.0
+offset_bottom = 474.0
+theme_type_variation = &"ArcStart"
+text = "START RACE"
+script = ExtResource("4")
+fit_size = 64
+
+[node name="Flag" type="TextureRect" parent="StartButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 0.0
+anchor_bottom = 0.5
+offset_left = 52.0
+offset_top = -46.0
+offset_right = 170.0
+offset_bottom = 44.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("38")
+
+[node name="Chevrons" type="TextureRect" parent="StartButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -102.0
+offset_top = -27.0
+offset_right = -42.0
+offset_bottom = 23.0
+modulate = Color(0.04, 0.08, 0.19, 1)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("39")

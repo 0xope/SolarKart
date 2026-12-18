@@ -1,0 +1,594 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="1"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/LeaderboardScreen.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/mode_bg.jpg" id="3"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeButton.gd" id="4"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/arrow_back.png" id="5"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/checker.png" id="6"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/coin.png" id="7"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeFitLabel.gd" id="8"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/globe.png" id="9"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/calendar.png" id="10"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/trophy.png" id="11"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/avatar.png" id="12"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/rank_racer.png" id="13"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/trophy_big.png" id="14"]
+
+
+[node name="Leaderboard" type="Control"]
+texture_filter = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="BackButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -908.0
+offset_top = -522.0
+offset_right = -768.0
+offset_bottom = -426.0
+theme_type_variation = &"ArcBack"
+tooltip_text = "Back"
+script = ExtResource("4")
+
+[node name="Icon" type="TextureRect" parent="BackButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 38.0
+offset_top = 18.0
+offset_right = 102.0
+offset_bottom = 78.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("5")
+
+[node name="CheckerL" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -488.0
+offset_top = -505.0
+offset_right = -336.0
+offset_bottom = -443.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="CheckerR" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 336.0
+offset_top = -505.0
+offset_right = 488.0
+offset_bottom = -443.0
+flip_h = true
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="TitleBanner" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -523.0
+offset_right = 360.0
+offset_bottom = -425.0
+mouse_filter = 2
+theme_type_variation = &"ArcBanner"
+
+[node name="Title" type="HBoxContainer" parent="TitleBanner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 3
+
+[node name="First" type="Label" parent="TitleBanner/Title"]
+layout_mode = 2
+theme_type_variation = &"ArcTitle"
+text = "LEADER"
+vertical_alignment = 1
+
+[node name="Second" type="Label" parent="TitleBanner/Title"]
+layout_mode = 2
+theme_type_variation = &"ArcTitleGold"
+text = "BOARD"
+vertical_alignment = 1
+
+[node name="Currency" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 586.0
+offset_top = -520.0
+offset_right = 924.0
+offset_bottom = -428.0
+mouse_filter = 2
+theme_type_variation = &"ArcCurrency"
+
+[node name="Icon" type="TextureRect" parent="Currency"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 34.0
+offset_top = 14.0
+offset_right = 98.0
+offset_bottom = 78.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("7")
+
+[node name="CoinValue" type="Label" parent="Currency"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 108.0
+offset_top = 0.0
+offset_right = -40.0
+offset_bottom = -2.0
+theme_type_variation = &"ArcBalance"
+theme_override_font_sizes/font_size = 42
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 42
+unique_name_in_owner = true
+
+[node name="Tabs" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -908.0
+offset_top = -406.0
+offset_right = 320.0
+offset_bottom = -334.0
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="GlobalTab" type="Button" parent="Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 32
+text = "ALL TIME"
+script = ExtResource("4")
+icon = ExtResource("9")
+expand_icon = true
+theme_override_constants/icon_max_width = 44
+
+[node name="FriendsTab" type="Button" parent="Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 32
+text = "THIS WEEK"
+script = ExtResource("4")
+icon = ExtResource("10")
+expand_icon = true
+theme_override_constants/icon_max_width = 44
+
+[node name="WeeklyTab" type="Button" parent="Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 32
+text = "LAST WEEK"
+script = ExtResource("4")
+icon = ExtResource("11")
+expand_icon = true
+theme_override_constants/icon_max_width = 44
+
+[node name="Table" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -908.0
+offset_top = -320.0
+offset_right = 320.0
+offset_bottom = 390.0
+mouse_filter = 2
+
+[node name="Col" type="VBoxContainer" parent="Table"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Head" type="HBoxContainer" parent="Table/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Pos" type="Label" parent="Table/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(110, 0)
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 28
+text = "#"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Gap" type="Control" parent="Table/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(108, 0)
+mouse_filter = 2
+
+[node name="Player" type="Label" parent="Table/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 28
+text = "PLAYER"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Rank" type="Label" parent="Table/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(270, 0)
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 28
+text = "RANK"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="PointsHeader" type="Label" parent="Table/Col/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 28
+text = "TOTAL POINTS"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Edge" type="Control" parent="Table/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(26, 0)
+mouse_filter = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Table/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Table/Col/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="MeRow" type="PanelContainer" parent="Table/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 76)
+mouse_filter = 2
+theme_type_variation = &"RowOn"
+unique_name_in_owner = true
+
+[node name="Row" type="HBoxContainer" parent="Table/Col/MeRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="YourRank" type="Label" parent="Table/Col/MeRow/Row"]
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 26
+text = "YOUR RANK"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="MyPos" type="Label" parent="Table/Col/MeRow/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(90, 0)
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 40
+text = "-"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Avatar" type="TextureRect" parent="Table/Col/MeRow/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(50, 50)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("12")
+
+[node name="MyName" type="Label" parent="Table/Col/MeRow/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcInfo"
+theme_override_font_sizes/font_size = 30
+text = "RACER"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 30
+unique_name_in_owner = true
+
+[node name="MyRankIcon" type="TextureRect" parent="Table/Col/MeRow/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+size_flags_vertical = 4
+unique_name_in_owner = true
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("13")
+
+[node name="MyRank" type="Label" parent="Table/Col/MeRow/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+theme_override_font_sizes/font_size = 28
+text = "RACER"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="MyPoints" type="Label" parent="Table/Col/MeRow/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(200, 0)
+theme_override_font_sizes/font_size = 36
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="TopPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 344.0
+offset_top = -406.0
+offset_right = 924.0
+offset_bottom = 390.0
+mouse_filter = 2
+
+[node name="Col" type="VBoxContainer" parent="TopPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Head" type="Label" parent="TopPanel/Col"]
+layout_mode = 2
+theme_type_variation = &"ArcHead"
+theme_override_font_sizes/font_size = 46
+text = "TOP PLAYER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Trophy" type="TextureRect" parent="TopPanel/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 250)
+size_flags_vertical = 3
+texture = ExtResource("14")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="TopName" type="Label" parent="TopPanel/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcTrackName"
+theme_override_font_sizes/font_size = 52
+text = "-"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 52
+unique_name_in_owner = true
+
+[node name="RankRow" type="HBoxContainer" parent="TopPanel/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="TopRankIcon" type="TextureRect" parent="TopPanel/Col/RankRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+unique_name_in_owner = true
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("13")
+
+[node name="TopRank" type="Label" parent="TopPanel/Col/RankRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 36
+text = "RACER"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="TopPoints" type="Label" parent="TopPanel/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcTitleGold"
+theme_override_font_sizes/font_size = 58
+text = "-"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 58
+unique_name_in_owner = true
+
+[node name="Pool" type="PanelContainer" parent="TopPanel/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Pill"
+
+[node name="Col" type="VBoxContainer" parent="TopPanel/Col/Pool"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -4
+
+[node name="Title" type="Label" parent="TopPanel/Col/Pool/Col"]
+layout_mode = 2
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 26
+text = "WEEKLY PRIZES SOON"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PoolText" type="Label" parent="TopPanel/Col/Pool/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcInfo"
+theme_override_font_sizes/font_size = 30
+text = "RESETS IN --"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("8")
+max_size = 30
+unique_name_in_owner = true
+
+[node name="Ticker" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -660.0
+offset_top = 406.0
+offset_right = 660.0
+offset_bottom = 472.0
+mouse_filter = 2
+theme_type_variation = &"ArcLeader"
+
+[node name="Row" type="HBoxContainer" parent="Ticker"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="FlagL" type="TextureRect" parent="Ticker/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(90, 34)
+size_flags_vertical = 4
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="Text" type="Label" parent="Ticker/Row"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 32
+text = "ONLY ONLINE MATCHES SCORE  •  WEEKLY PRIZES NOT LIVE YET"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="FlagR" type="TextureRect" parent="Ticker/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(90, 34)
+size_flags_vertical = 4
+flip_h = true
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("6")

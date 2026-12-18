@@ -7,13 +7,48 @@
 [ext_resource type="Texture2D" uid="uid://bhjqy2uht44c" path="res://Game/UI/Arcade/icons/arrow_back.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://c1ufb0i5hqgpi" path="res://Game/UI/Arcade/icons/checker.png" id="6"]
 [ext_resource type="Texture2D" uid="uid://furvsvh8daq" path="res://Game/UI/Arcade/logo_hd.png" id="7"]
-[ext_resource type="Texture2D" uid="uid://b2r76knssd78r" path="res://Game/UI/Pixel/image 1.png" id="8_xpwsl"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/mode_free.png" id="8_xpwsl"]
 [ext_resource type="Texture2D" uid="uid://dcu5mca6hp1wb" path="res://Game/UI/Arcade/icons/check.png" id="9"]
 [ext_resource type="Texture2D" uid="uid://deg841o6yj6qt" path="res://Game/UI/Arcade/icons/triangle.png" id="10"]
-[ext_resource type="Texture2D" uid="uid://c2o1vcaoku72i" path="res://Game/UI/Pixel/image 2.png" id="11_j5nbk"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/mode_online.png" id="11_j5nbk"]
 [ext_resource type="Texture2D" uid="uid://dxlqcxusg4mg1" path="res://Game/UI/Arcade/icons/trophy.png" id="12"]
 [ext_resource type="Texture2D" uid="uid://d2ss4w68wgbnf" path="res://Game/UI/Arcade/icons/crown.png" id="13"]
 [ext_resource type="Texture2D" uid="uid://cknjwe1m7cumd" path="res://Game/UI/Arcade/icons/bars.png" id="14"]
+[ext_resource type="Shader" path="res://Game/Shaders/SlantMask.gdshader" id="15"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeShape.gd" id="16"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeFitLabel.gd" id="17"]
+
+[sub_resource type="ShaderMaterial" id="ArtMask"]
+shader = ExtResource("15")
+shader_parameter/slant = 0.117
+
+[sub_resource type="StyleBox" id="FrameFree"]
+script = ExtResource("16")
+fill_top = Color(0, 0, 0, 0)
+fill_bottom = Color(0.02, 0.06, 0.16, 0.35)
+edge_top = Color(0.49, 0.965, 1, 1)
+edge_bottom = Color(0.0706, 0.784, 1, 1)
+edge_width = 3.0
+glow_color = Color(0.098, 0.784, 1, 0.45)
+glow_size = 10.0
+top_left = Vector2(42, 304)
+top_right = Vector2(4, 4)
+bottom_right = Vector2(42, 304)
+bottom_left = Vector2(4, 4)
+
+[sub_resource type="StyleBox" id="FrameOnline"]
+script = ExtResource("16")
+fill_top = Color(0, 0, 0, 0)
+fill_bottom = Color(0.08, 0.04, 0.0, 0.3)
+edge_top = Color(1, 0.88, 0.35, 1)
+edge_bottom = Color(1, 0.6, 0.08, 1)
+edge_width = 3.0
+glow_color = Color(1, 0.7, 0.15, 0.45)
+glow_size = 10.0
+top_left = Vector2(42, 304)
+top_right = Vector2(4, 4)
+bottom_right = Vector2(42, 304)
+bottom_left = Vector2(4, 4)
 
 [node name="Mode" type="Control" unique_id=803290603]
 texture_filter = 2
@@ -43,10 +78,10 @@ stretch_mode = 6
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-offset_left = 36.0
-offset_top = 30.0
-offset_right = 176.0
-offset_bottom = 126.0
+offset_left = 44.0
+offset_top = 18.0
+offset_right = 184.0
+offset_bottom = 114.0
 tooltip_text = "Back"
 theme_type_variation = &"ArcBack"
 script = ExtResource("4")
@@ -155,48 +190,64 @@ theme_type_variation = &"ArcCard"
 texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
-offset_left = 50.0
-offset_top = 44.0
-offset_right = 378.0
-offset_bottom = 385.0
+offset_left = 34.0
+offset_top = 40.0
+offset_right = 394.0
+offset_bottom = 352.0
+material = SubResource("ArtMask")
 mouse_filter = 2
 texture = ExtResource("8_xpwsl")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 0
+
+[node name="ArtFrame" type="Panel" parent="FreeCard"]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 34.0
+offset_top = 40.0
+offset_right = 394.0
+offset_bottom = 352.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("FrameFree")
 
 [node name="Title" type="Label" parent="FreeCard" unique_id=1071975725]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 402.0
+offset_left = 420.0
 offset_top = 34.0
-offset_right = 850.0
+offset_right = 852.0
 offset_bottom = 96.0
 theme_type_variation = &"ArcCardTitle"
 theme_override_font_sizes/font_size = 44
 text = "FREE RACE"
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("17")
+max_size = 44
 
 [node name="Description" type="Label" parent="FreeCard" unique_id=1654054516]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 402.0
-offset_top = 100.0
-offset_right = 846.0
-offset_bottom = 180.0
+offset_left = 420.0
+offset_top = 98.0
+offset_right = 858.0
+offset_bottom = 148.0
 theme_type_variation = &"ArcCardText"
 theme_override_font_sizes/font_size = 26
 text = "Practice and improve your skills."
 vertical_alignment = 1
-autowrap_mode = 2
+clip_text = true
+script = ExtResource("17")
+max_size = 26
 
 [node name="FeatureIcon1" type="TextureRect" parent="FreeCard" unique_id=105651675]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
-offset_left = 402.0
-offset_top = 198.0
-offset_right = 450.0
-offset_bottom = 246.0
+offset_left = 420.0
+offset_top = 170.0
+offset_right = 464.0
+offset_bottom = 214.0
 mouse_filter = 2
 texture = ExtResource("9")
 expand_mode = 1
@@ -205,23 +256,26 @@ stretch_mode = 5
 [node name="Feature1" type="Label" parent="FreeCard" unique_id=1777234864]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 466.0
-offset_top = 198.0
-offset_right = 820.0
-offset_bottom = 246.0
+offset_left = 482.0
+offset_top = 168.0
+offset_right = 826.0
+offset_bottom = 216.0
 theme_type_variation = &"ArcCardText"
 theme_override_font_sizes/font_size = 26
-text = "No SGA  required"
+text = "No SGA required"
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("17")
+max_size = 26
 
 [node name="FeatureIcon2" type="TextureRect" parent="FreeCard" unique_id=529922912]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
-offset_left = 402.0
-offset_top = 258.0
-offset_right = 450.0
-offset_bottom = 306.0
+offset_left = 420.0
+offset_top = 232.0
+offset_right = 464.0
+offset_bottom = 276.0
 mouse_filter = 2
 texture = ExtResource("9")
 expand_mode = 1
@@ -230,23 +284,26 @@ stretch_mode = 5
 [node name="Feature2" type="Label" parent="FreeCard" unique_id=957309662]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 466.0
-offset_top = 258.0
-offset_right = 820.0
-offset_bottom = 306.0
+offset_left = 482.0
+offset_top = 230.0
+offset_right = 826.0
+offset_bottom = 278.0
 theme_type_variation = &"ArcCardText"
 theme_override_font_sizes/font_size = 26
 text = "No rewards given"
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("17")
+max_size = 26
 
 [node name="FeatureIcon3" type="TextureRect" parent="FreeCard" unique_id=577081179]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
-offset_left = 402.0
-offset_top = 318.0
-offset_right = 450.0
-offset_bottom = 366.0
+offset_left = 420.0
+offset_top = 294.0
+offset_right = 464.0
+offset_bottom = 338.0
 mouse_filter = 2
 texture = ExtResource("9")
 expand_mode = 1
@@ -255,14 +312,17 @@ stretch_mode = 5
 [node name="Feature3" type="Label" parent="FreeCard" unique_id=1969821114]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 466.0
-offset_top = 318.0
-offset_right = 820.0
-offset_bottom = 366.0
+offset_left = 482.0
+offset_top = 292.0
+offset_right = 826.0
+offset_bottom = 340.0
 theme_type_variation = &"ArcCardText"
 theme_override_font_sizes/font_size = 26
 text = "Just have fun"
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("17")
+max_size = 26
 
 [node name="FreeButton" type="Button" parent="FreeCard" unique_id=1535727430]
 unique_name_in_owner = true
@@ -308,49 +368,65 @@ theme_type_variation = &"ArcCard"
 texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
-offset_left = 50.0
-offset_top = 44.0
-offset_right = 378.0
-offset_bottom = 385.0
+offset_left = 34.0
+offset_top = 40.0
+offset_right = 394.0
+offset_bottom = 352.0
+material = SubResource("ArtMask")
 mouse_filter = 2
 texture = ExtResource("11_j5nbk")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 0
+
+[node name="ArtFrame" type="Panel" parent="CompeteCard"]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 34.0
+offset_top = 40.0
+offset_right = 394.0
+offset_bottom = 352.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("FrameOnline")
 
 [node name="Title" type="Label" parent="CompeteCard" unique_id=392322646]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 402.0
+offset_left = 420.0
 offset_top = 34.0
-offset_right = 850.0
+offset_right = 852.0
 offset_bottom = 96.0
 theme_type_variation = &"ArcCardTitle"
 theme_override_font_sizes/font_size = 44
 text = "SGA ONCHAIN RACE"
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("17")
+max_size = 44
 
 [node name="Description" type="Label" parent="CompeteCard" unique_id=199083310]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 402.0
-offset_top = 100.0
-offset_right = 846.0
-offset_bottom = 180.0
+offset_left = 420.0
+offset_top = 98.0
+offset_right = 858.0
+offset_bottom = 148.0
 theme_type_variation = &"ArcCardText"
 theme_override_font_sizes/font_size = 26
 text = "Race up to 5 real players online.
 "
 vertical_alignment = 1
-autowrap_mode = 2
+clip_text = true
+script = ExtResource("17")
+max_size = 26
 
 [node name="FeatureIcon1" type="TextureRect" parent="CompeteCard" unique_id=2144229907]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
-offset_left = 402.0
-offset_top = 198.0
-offset_right = 450.0
-offset_bottom = 246.0
+offset_left = 420.0
+offset_top = 170.0
+offset_right = 464.0
+offset_bottom = 214.0
 mouse_filter = 2
 texture = ExtResource("12")
 expand_mode = 1
@@ -359,23 +435,26 @@ stretch_mode = 5
 [node name="Feature1" type="Label" parent="CompeteCard" unique_id=1250009593]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 466.0
-offset_top = 198.0
-offset_right = 820.0
-offset_bottom = 246.0
+offset_left = 482.0
+offset_top = 168.0
+offset_right = 826.0
+offset_bottom = 216.0
 theme_type_variation = &"ArcCardText"
 theme_override_font_sizes/font_size = 26
 text = "Massive SGA prizes"
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("17")
+max_size = 26
 
 [node name="FeatureIcon2" type="TextureRect" parent="CompeteCard" unique_id=505683262]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
-offset_left = 402.0
-offset_top = 258.0
-offset_right = 450.0
-offset_bottom = 306.0
+offset_left = 420.0
+offset_top = 232.0
+offset_right = 464.0
+offset_bottom = 276.0
 mouse_filter = 2
 texture = ExtResource("13")
 expand_mode = 1
@@ -384,23 +463,26 @@ stretch_mode = 5
 [node name="Feature2" type="Label" parent="CompeteCard" unique_id=2092733310]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 466.0
-offset_top = 258.0
-offset_right = 820.0
-offset_bottom = 306.0
+offset_left = 482.0
+offset_top = 230.0
+offset_right = 826.0
+offset_bottom = 278.0
 theme_type_variation = &"ArcCardText"
 theme_override_font_sizes/font_size = 26
 text = "Real online players"
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("17")
+max_size = 26
 
 [node name="FeatureIcon3" type="TextureRect" parent="CompeteCard" unique_id=1322274733]
 texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
-offset_left = 402.0
-offset_top = 318.0
-offset_right = 450.0
-offset_bottom = 366.0
+offset_left = 420.0
+offset_top = 294.0
+offset_right = 464.0
+offset_bottom = 338.0
 mouse_filter = 2
 texture = ExtResource("14")
 expand_mode = 1
@@ -409,14 +491,17 @@ stretch_mode = 5
 [node name="Feature3" type="Label" parent="CompeteCard" unique_id=2009820429]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 466.0
-offset_top = 318.0
-offset_right = 820.0
-offset_bottom = 366.0
+offset_left = 482.0
+offset_top = 292.0
+offset_right = 826.0
+offset_bottom = 340.0
 theme_type_variation = &"ArcCardText"
 theme_override_font_sizes/font_size = 26
 text = "Same kart stats"
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("17")
+max_size = 26
 
 [node name="CompeteButton" type="Button" parent="CompeteCard" unique_id=1283316407]
 unique_name_in_owner = true

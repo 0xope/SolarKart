@@ -285,7 +285,10 @@ func _show_state(animate: bool) -> void:
 	%ClaimButton.disabled = pending <= 0 or _waiting
 	UIKit.clear(%ActivityRows)
 	if PlayerData.activity.is_empty():
-		%ActivityRows.add_child(UIKit.colored("NO ACTIVITY YET", 24, UIKit.DIM, HORIZONTAL_ALIGNMENT_CENTER))
+		var none := UIKit.colored("NO ACTIVITY YET  -  YOUR CLAIMS AND REWARDS SHOW UP HERE", 24, UIKit.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+		none.size_flags_vertical = Control.SIZE_EXPAND_FILL      # centred in the empty panel
+		none.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		%ActivityRows.add_child(none)
 	for i in PlayerData.activity.size():
 		var a: Dictionary = PlayerData.activity[i]
 		var p := UIKit.panel(&"Row")

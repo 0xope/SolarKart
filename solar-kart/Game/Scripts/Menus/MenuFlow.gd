@@ -138,17 +138,44 @@ func show_screen(key: String) -> void:
 	await inn.finished
 	_busy = false
 
-func show_toast(text: String) -> void:
-	_toast_label.text = text
+## Short message under the title banner: one line, an icon that fits the message,
+## text shrinks (never wraps) so the panel stays inside the screen.
+var _toast_tw: Tween
+var _toast_y := NAN
+
+func show_toast(text: String, icon := "") -> void:
+	if icon == "":
+		var up := text.to_upper()
+		icon = "robot" if (up.begins_with("AI") or up.contains(" AI") or up.begins_with("AUTO")) else ("lock" if up.contains("SOON") or up.contains("LOCKED") else ("check" if up.contains("SAVED") or up.contains("WELCOME") else "info"))
+	(%ToastIcon as TextureRect).texture = load("res://Game/UI/Arcade/icons/%s.png" % icon)
+	_toast_label.text = text.to_upper()
+	var font := _toast_label.get_theme_font("font")
+	var room := get_viewport().get_visible_rect().size.x - 2.0 * 44.0 - 160.0     # screen margins, icon, padding
+	var fs := 30
+	while fs > 18 and font.get_string_size(_toast_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		fs -= 1
+	_toast_label.add_theme_font_size_override("font_size", fs)
+	if _toast_tw != null and _toast_tw.is_valid():
+		_toast_tw.kill()
+	if is_nan(_toast_y):
+		_toast_y = _toast.position.y
+	_toast.reset_size()
 	_toast.visible = true
-	_toast.modulate.a = 1.0
+	_toast.modulate.a = 0.0
+	await get_tree().process_frame
 	_toast.pivot_offset = _toast.size * 0.5
-	_toast.scale = Vector2(0.8, 0.8)
+	var y0 := _toast_y
+	_toast.position.y = y0 - 24.0
 	var tw := create_tween()
-	tw.tween_property(_toast, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(1.6)
-	tw.tween_property(_toast, "modulate:a", 0.0, 0.3)
-	tw.tween_callback(_toast.hide)
+	_toast_tw = tw
+	tw.set_parallel(true)
+	tw.tween_property(_toast, "modulate:a", 1.0, 0.16)
+	tw.tween_property(_toast, "position:y", y0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_interval(2.0 if text.length() < 40 else 2.8)
+	tw.chain().tween_property(_toast, "modulate:a", 0.0, 0.3)
+	tw.chain().tween_callback(func():
+		_toast.hide()
+		_toast.position.y = y0)
 
 func _start_race(scene_path: String) -> void:
 	if _busy:

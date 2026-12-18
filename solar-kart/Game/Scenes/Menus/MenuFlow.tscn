@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://Game/Scenes/Menus/TitleScreen.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://b3xlq3025ma6a" path="res://Game/Scenes/Menus/ModeScreen.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://Game/Scenes/Menus/TrackScreen.tscn" id="6"]
-[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="7"]
+[ext_resource type="Theme" uid="uid://bbbo3paiivl51" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="7"]
 [ext_resource type="PackedScene" path="res://Game/Scenes/Menus/LeaderboardScreen.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://Game/Scenes/Menus/GarageScreen.tscn" id="21"]
 [ext_resource type="PackedScene" path="res://Game/Scenes/Menus/ShopScreen.tscn" id="22"]
@@ -14,6 +14,28 @@
 [ext_resource type="PackedScene" path="res://Game/Scenes/Menus/HowToPlayScreen.tscn" id="24"]
 [ext_resource type="PackedScene" path="res://Game/Scenes/Menus/SettingsScreen.tscn" id="25"]
 [ext_resource type="PackedScene" path="res://Game/Scenes/Menus/ProfileScreen.tscn" id="26"]
+
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeShape.gd" id="toast_shape"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/info.png" id="toast_info"]
+
+[sub_resource type="StyleBox" id="ToastStyle"]
+script = ExtResource("toast_shape")
+fill_top = Color(0.051, 0.137, 0.314, 0.97)
+fill_bottom = Color(0.0235, 0.0706, 0.169, 0.97)
+edge_top = Color(1, 0.88, 0.35, 1)
+edge_bottom = Color(1, 0.62, 0.1, 1)
+edge_width = 3.0
+glow_color = Color(1, 0.72, 0.15, 0.5)
+glow_size = 16.0
+gloss = 0.0
+top_left = Vector2(22, 28)
+top_right = Vector2(22, 28)
+bottom_right = Vector2(22, 28)
+bottom_left = Vector2(22, 28)
+content_margin_left = 40.0
+content_margin_top = 12.0
+content_margin_right = 44.0
+content_margin_bottom = 12.0
 
 [node name="MenuFlow" type="Node" unique_id=41144331]
 script = ExtResource("1")
@@ -76,25 +98,43 @@ layout_mode = 1
 visible = false
 layout_mode = 1
 
-[node name="Toast" type="PanelContainer" parent="UI/Root" unique_id=2116162427]
+[node name="Toast" type="PanelContainer" parent="UI/Root"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -480.0
-offset_top = 128.0
-offset_right = 480.0
-offset_bottom = 200.0
+offset_left = -240.0
+offset_top = 132.0
+offset_right = 240.0
+offset_bottom = 204.0
+grow_horizontal = 2
 mouse_filter = 2
-theme_type_variation = &"Pill"
+theme_override_styles/panel = SubResource("ToastStyle")
 
-[node name="ToastLabel" type="Label" parent="UI/Root/Toast" unique_id=2039944316]
+[node name="Row" type="HBoxContainer" parent="UI/Root/Toast"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ToastIcon" type="TextureRect" parent="UI/Root/Toast/Row"]
+unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("toast_info")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ToastLabel" type="Label" parent="UI/Root/Toast/Row"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"GoldLabel"
-theme_override_font_sizes/font_size = 32
+theme_type_variation = &"ArcName"
+theme_override_font_sizes/font_size = 30
 text = "COMING SOON"
 horizontal_alignment = 1
 vertical_alignment = 1

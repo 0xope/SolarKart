@@ -127,7 +127,9 @@ func _cycle_ai(dir: int) -> void:
 	BotDirector.set_mode(BotDirector.MODES[wrapi(i + dir, 0, BotDirector.MODES.size())])
 	_refresh_ai()
 	if BotDirector.mode == "auto":
-		toast.emit("AUTO: THE AI LEARNS FROM YOUR RESULTS")
+		toast.emit("AI RIVALS: AUTO  -  THEY LEARN FROM YOUR RESULTS")
+	else:
+		toast.emit("AI RIVALS: %s  -  FIXED LEVEL" % BotDirector.mode.to_upper())
 	UIKit.punch(%AIValue)
 
 func _refresh_ai() -> void:

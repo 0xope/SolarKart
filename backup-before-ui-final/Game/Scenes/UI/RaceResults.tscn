@@ -1,0 +1,1190 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="1"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/checker.png" id="2"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeFitLabel.gd" id="3"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/crown_gold.png" id="4"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ResultAvatar.gd" id="5"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/crown_silver.png" id="6"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/crown_bronze.png" id="7"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/trophy_big.png" id="8"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/stopwatch.png" id="9"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/gauge.png" id="10"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/star_on.png" id="11"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/trophy.png" id="12"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeButton.gd" id="13"]
+
+[node name="RaceResults" type="Control"]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+mouse_filter = 2
+
+[node name="Dim" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.00784, 0.0392, 0.141, 0.6)
+
+[node name="CheckerL" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -488.0
+offset_top = -505.0
+offset_right = -336.0
+offset_bottom = -443.0
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("2")
+
+[node name="CheckerR" type="TextureRect" parent="."]
+flip_h = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 336.0
+offset_top = -505.0
+offset_right = 488.0
+offset_bottom = -443.0
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("2")
+
+[node name="TitleBanner" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -523.0
+offset_right = 360.0
+offset_bottom = -425.0
+mouse_filter = 2
+theme_type_variation = &"ArcBanner"
+
+[node name="Title" type="HBoxContainer" parent="TitleBanner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="First" type="Label" parent="TitleBanner/Title"]
+layout_mode = 2
+theme_type_variation = &"ArcTitle"
+text = "RACE"
+vertical_alignment = 1
+
+[node name="Second" type="Label" parent="TitleBanner/Title"]
+layout_mode = 2
+theme_type_variation = &"ArcTitleGold"
+text = "RESULTS"
+vertical_alignment = 1
+
+[node name="Headline" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -440.0
+offset_top = -410.0
+offset_right = 440.0
+offset_bottom = -354.0
+mouse_filter = 2
+theme_type_variation = &"ArcTagline"
+
+[node name="HeadlineText" type="Label" parent="Headline"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 0.0
+offset_right = -40.0
+offset_bottom = -2.0
+theme_type_variation = &"ArcTaglineText"
+theme_override_font_sizes/font_size = 34
+text = "YOU FINISHED 1ST!"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 34
+unique_name_in_owner = true
+
+[node name="Standings" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -908.0
+offset_top = -334.0
+offset_right = 240.0
+offset_bottom = 344.0
+mouse_filter = 2
+theme_type_variation = &"ArcBigPanel"
+
+[node name="Col" type="VBoxContainer" parent="Standings"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 22.0
+offset_right = -40.0
+offset_bottom = -28.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+unique_name_in_owner = true
+
+[node name="Head" type="HBoxContainer" parent="Standings/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Pos" type="Label" parent="Standings/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 26
+text = "#"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Gap1" type="Label" parent="Standings/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(112, 0)
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 26
+text = ""
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Racer" type="Label" parent="Standings/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 26
+text = "RACER"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Time" type="Label" parent="Standings/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 26
+text = "TIME"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Gap" type="Label" parent="Standings/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 0)
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 26
+text = "GAP"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Edge" type="Control" parent="Standings/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(18, 0)
+mouse_filter = 2
+
+[node name="Line" type="ColorRect" parent="Standings/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+mouse_filter = 2
+color = Color(0.122, 0.361, 0.62, 1)
+
+[node name="Rows" type="VBoxContainer" parent="Standings/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+unique_name_in_owner = true
+
+[node name="Row1" type="PanelContainer" parent="Standings/Col/Rows"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 84)
+mouse_filter = 2
+theme_type_variation = &"ArcSlot"
+
+[node name="H" type="HBoxContainer" parent="Standings/Col/Rows/Row1"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Pos" type="Label" parent="Standings/Col/Rows/Row1/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+theme_type_variation = &"ArcSlotNumber"
+theme_override_font_sizes/font_size = 44
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Crown" type="TextureRect" parent="Standings/Col/Rows/Row1/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(46, 40)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("4")
+
+[node name="Avatar" type="Control" parent="Standings/Col/Rows/Row1/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5")
+letter = "R"
+
+[node name="Name" type="Label" parent="Standings/Col/Rows/Row1/H"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcName"
+theme_override_font_sizes/font_size = 36
+text = "RACER"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Time" type="Label" parent="Standings/Col/Rows/Row1/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 36
+text = "0:00.00"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Gap" type="Label" parent="Standings/Col/Rows/Row1/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 0)
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 28
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 28
+
+[node name="Row2" type="PanelContainer" parent="Standings/Col/Rows"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 84)
+mouse_filter = 2
+theme_type_variation = &"ArcSlot"
+
+[node name="H" type="HBoxContainer" parent="Standings/Col/Rows/Row2"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Pos" type="Label" parent="Standings/Col/Rows/Row2/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+theme_type_variation = &"ArcSlotNumber"
+theme_override_font_sizes/font_size = 44
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Crown" type="TextureRect" parent="Standings/Col/Rows/Row2/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(46, 40)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="Avatar" type="Control" parent="Standings/Col/Rows/Row2/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5")
+letter = "R"
+
+[node name="Name" type="Label" parent="Standings/Col/Rows/Row2/H"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcName"
+theme_override_font_sizes/font_size = 36
+text = "RACER"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Time" type="Label" parent="Standings/Col/Rows/Row2/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 36
+text = "0:00.00"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Gap" type="Label" parent="Standings/Col/Rows/Row2/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 0)
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 28
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 28
+
+[node name="Row3" type="PanelContainer" parent="Standings/Col/Rows"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 84)
+mouse_filter = 2
+theme_type_variation = &"ArcSlot"
+
+[node name="H" type="HBoxContainer" parent="Standings/Col/Rows/Row3"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Pos" type="Label" parent="Standings/Col/Rows/Row3/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+theme_type_variation = &"ArcSlotNumber"
+theme_override_font_sizes/font_size = 44
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Crown" type="TextureRect" parent="Standings/Col/Rows/Row3/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(46, 40)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("7")
+
+[node name="Avatar" type="Control" parent="Standings/Col/Rows/Row3/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5")
+letter = "R"
+
+[node name="Name" type="Label" parent="Standings/Col/Rows/Row3/H"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcName"
+theme_override_font_sizes/font_size = 36
+text = "RACER"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Time" type="Label" parent="Standings/Col/Rows/Row3/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 36
+text = "0:00.00"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Gap" type="Label" parent="Standings/Col/Rows/Row3/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 0)
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 28
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 28
+
+[node name="Row4" type="PanelContainer" parent="Standings/Col/Rows"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 84)
+mouse_filter = 2
+theme_type_variation = &"ArcSlot"
+
+[node name="H" type="HBoxContainer" parent="Standings/Col/Rows/Row4"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Pos" type="Label" parent="Standings/Col/Rows/Row4/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+theme_type_variation = &"ArcSlotNumber"
+theme_override_font_sizes/font_size = 44
+text = "4"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Crown" type="TextureRect" parent="Standings/Col/Rows/Row4/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(46, 40)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("7")
+
+[node name="Avatar" type="Control" parent="Standings/Col/Rows/Row4/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5")
+letter = "R"
+
+[node name="Name" type="Label" parent="Standings/Col/Rows/Row4/H"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcName"
+theme_override_font_sizes/font_size = 36
+text = "RACER"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Time" type="Label" parent="Standings/Col/Rows/Row4/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 36
+text = "0:00.00"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Gap" type="Label" parent="Standings/Col/Rows/Row4/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 0)
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 28
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 28
+
+[node name="Row5" type="PanelContainer" parent="Standings/Col/Rows"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 84)
+mouse_filter = 2
+theme_type_variation = &"ArcSlot"
+visible = false
+
+[node name="H" type="HBoxContainer" parent="Standings/Col/Rows/Row5"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Pos" type="Label" parent="Standings/Col/Rows/Row5/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+theme_type_variation = &"ArcSlotNumber"
+theme_override_font_sizes/font_size = 44
+text = "5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Crown" type="TextureRect" parent="Standings/Col/Rows/Row5/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(46, 40)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("7")
+
+[node name="Avatar" type="Control" parent="Standings/Col/Rows/Row5/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5")
+letter = "R"
+
+[node name="Name" type="Label" parent="Standings/Col/Rows/Row5/H"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcName"
+theme_override_font_sizes/font_size = 36
+text = "RACER"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Time" type="Label" parent="Standings/Col/Rows/Row5/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 36
+text = "0:00.00"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Gap" type="Label" parent="Standings/Col/Rows/Row5/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 0)
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 28
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 28
+
+[node name="Row6" type="PanelContainer" parent="Standings/Col/Rows"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 84)
+mouse_filter = 2
+theme_type_variation = &"ArcSlot"
+visible = false
+
+[node name="H" type="HBoxContainer" parent="Standings/Col/Rows/Row6"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Pos" type="Label" parent="Standings/Col/Rows/Row6/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+theme_type_variation = &"ArcSlotNumber"
+theme_override_font_sizes/font_size = 44
+text = "6"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Crown" type="TextureRect" parent="Standings/Col/Rows/Row6/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(46, 40)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("7")
+
+[node name="Avatar" type="Control" parent="Standings/Col/Rows/Row6/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5")
+letter = "R"
+
+[node name="Name" type="Label" parent="Standings/Col/Rows/Row6/H"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcName"
+theme_override_font_sizes/font_size = 36
+text = "RACER"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Time" type="Label" parent="Standings/Col/Rows/Row6/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 36
+text = "0:00.00"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Gap" type="Label" parent="Standings/Col/Rows/Row6/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 0)
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 28
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 28
+
+[node name="YouCard" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 264.0
+offset_top = -334.0
+offset_right = 908.0
+offset_bottom = 344.0
+mouse_filter = 2
+theme_type_variation = &"ArcBigPanel"
+
+[node name="Col" type="VBoxContainer" parent="YouCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 22.0
+offset_right = -36.0
+offset_bottom = -28.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Head" type="HBoxContainer" parent="YouCard/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="FlagL" type="TextureRect" parent="YouCard/Col/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(72, 28)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("2")
+
+[node name="Caption" type="Label" parent="YouCard/Col/Head"]
+layout_mode = 2
+theme_type_variation = &"ArcHead"
+theme_override_font_sizes/font_size = 40
+text = "YOUR RESULT"
+vertical_alignment = 1
+
+[node name="FlagR" type="TextureRect" parent="YouCard/Col/Head"]
+flip_h = true
+layout_mode = 2
+custom_minimum_size = Vector2(72, 28)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("2")
+
+[node name="Hero" type="HBoxContainer" parent="YouCard/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 172)
+mouse_filter = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="Trophy" type="TextureRect" parent="YouCard/Col/Hero"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(164, 164)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("8")
+
+[node name="PlaceCol" type="VBoxContainer" parent="YouCard/Col/Hero"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -10
+alignment = 1
+
+[node name="Place" type="Label" parent="YouCard/Col/Hero/PlaceCol"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcTitleGold"
+theme_override_font_sizes/font_size = 120
+text = "1ST"
+vertical_alignment = 1
+
+[node name="OfRacers" type="Label" parent="YouCard/Col/Hero/PlaceCol"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 28
+text = "OF 4 RACERS"
+vertical_alignment = 1
+
+[node name="TimeRow" type="HBoxContainer" parent="YouCard/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="YouCard/Col/TimeRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 48)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("9")
+
+[node name="MyTime" type="Label" parent="YouCard/Col/TimeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 48
+text = "2:05.40"
+vertical_alignment = 1
+
+[node name="Line" type="ColorRect" parent="YouCard/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+mouse_filter = 2
+color = Color(0.122, 0.361, 0.62, 1)
+
+[node name="InfoLine1" type="Label" parent="YouCard/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 38)
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 30
+text = "AI LEVEL UP!  PRO"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 30
+unique_name_in_owner = true
+
+[node name="InfoLine2" type="Label" parent="YouCard/Col"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 26
+text = "CHALLENGE DONE: WINNER"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 26
+unique_name_in_owner = true
+
+[node name="Push" type="Control" parent="YouCard/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Stats" type="GridContainer" parent="YouCard/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+columns = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="Stat1" type="Panel" parent="YouCard/Col/Stats"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 92)
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"ArcStrip"
+
+[node name="H" type="HBoxContainer" parent="YouCard/Col/Stats/Stat1"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 6.0
+offset_right = -14.0
+offset_bottom = -6.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="YouCard/Col/Stats/Stat1/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("9")
+
+[node name="Text" type="VBoxContainer" parent="YouCard/Col/Stats/Stat1/H"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -6
+alignment = 1
+
+[node name="Caption" type="Label" parent="YouCard/Col/Stats/Stat1/H/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 30)
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 24
+text = "BEST LAP"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 24
+
+[node name="Value" type="Label" parent="YouCard/Col/Stats/Stat1/H/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 42)
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 36
+text = "0:46.28"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Stat2" type="Panel" parent="YouCard/Col/Stats"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 92)
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"ArcStrip"
+
+[node name="H" type="HBoxContainer" parent="YouCard/Col/Stats/Stat2"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 6.0
+offset_right = -14.0
+offset_bottom = -6.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="YouCard/Col/Stats/Stat2/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("10")
+
+[node name="Text" type="VBoxContainer" parent="YouCard/Col/Stats/Stat2/H"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -6
+alignment = 1
+
+[node name="Caption" type="Label" parent="YouCard/Col/Stats/Stat2/H/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 30)
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 24
+text = "TOP SPEED"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 24
+
+[node name="Value" type="Label" parent="YouCard/Col/Stats/Stat2/H/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 42)
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 36
+text = "92 KM/H"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Stat3" type="Panel" parent="YouCard/Col/Stats"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 92)
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"ArcStrip"
+
+[node name="H" type="HBoxContainer" parent="YouCard/Col/Stats/Stat3"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 6.0
+offset_right = -14.0
+offset_bottom = -6.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="YouCard/Col/Stats/Stat3/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("11")
+
+[node name="Text" type="VBoxContainer" parent="YouCard/Col/Stats/Stat3/H"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -6
+alignment = 1
+
+[node name="Caption" type="Label" parent="YouCard/Col/Stats/Stat3/H/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 30)
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 24
+text = "XP"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 24
+
+[node name="Value" type="Label" parent="YouCard/Col/Stats/Stat3/H/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 42)
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 36
+text = "+120"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="Stat4" type="Panel" parent="YouCard/Col/Stats"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 92)
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"ArcStrip"
+
+[node name="H" type="HBoxContainer" parent="YouCard/Col/Stats/Stat4"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 6.0
+offset_right = -14.0
+offset_bottom = -6.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="YouCard/Col/Stats/Stat4/H"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("12")
+
+[node name="Text" type="VBoxContainer" parent="YouCard/Col/Stats/Stat4/H"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -6
+alignment = 1
+
+[node name="Caption" type="Label" parent="YouCard/Col/Stats/Stat4/H/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 30)
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 24
+text = "CHALLENGES"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 24
+
+[node name="Value" type="Label" parent="YouCard/Col/Stats/Stat4/H/Text"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 42)
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 36
+text = "2/7"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 36
+
+[node name="StatusBar" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -908.0
+offset_top = 374.0
+offset_right = 190.0
+offset_bottom = 458.0
+mouse_filter = 2
+theme_type_variation = &"ArcTagline"
+
+[node name="Row" type="HBoxContainer" parent="StatusBar"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 0.0
+offset_right = -30.0
+offset_bottom = 0.0
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="FlagL" type="TextureRect" parent="StatusBar/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(76, 30)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("2")
+
+[node name="StatusText" type="Label" parent="StatusBar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcTaglineText"
+theme_override_font_sizes/font_size = 30
+text = "FREE RACE  •  UNRANKED"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3")
+max_size = 30
+unique_name_in_owner = true
+
+[node name="FlagR" type="TextureRect" parent="StatusBar/Row"]
+flip_h = true
+layout_mode = 2
+custom_minimum_size = Vector2(76, 30)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("2")
+
+[node name="MenuButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 214.0
+offset_top = 366.0
+offset_right = 534.0
+offset_bottom = 466.0
+theme_type_variation = &"ArcCancel"
+theme_override_font_sizes/font_size = 34
+text = "MAIN MENU"
+script = ExtResource("13")
+
+[node name="AgainButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 558.0
+offset_top = 366.0
+offset_right = 908.0
+offset_bottom = 466.0
+theme_type_variation = &"ArcCtaFree"
+theme_override_font_sizes/font_size = 40
+text = "RACE AGAIN"
+script = ExtResource("13")
+fit_size = 40

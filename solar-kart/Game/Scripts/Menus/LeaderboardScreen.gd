@@ -17,6 +17,7 @@ var _tick := 0.0
 var _press_pos := Vector2.ZERO
 
 func _setup() -> void:
+	(%Scroll as Control).resized.connect(_fit_rows)
 	var tabs := [%GlobalTab, %FriendsTab, %WeeklyTab]
 	for i in tabs.size():
 		(tabs[i] as Button).text = TAB_TEXT[i]
@@ -61,6 +62,7 @@ func _on_board(data: Dictionary) -> void:
 		%Rows.add_child(row)
 		UIKit.pop_in(row, 0.03 * mini(i, 12))
 	%Scroll.scroll_vertical = 0
+	_fit_rows.call_deferred()
 	%TopRankIcon.visible = not rows.is_empty()
 	%TopRank.visible = not rows.is_empty()
 	if rows.is_empty():
@@ -112,6 +114,18 @@ func _on_board(data: Dictionary) -> void:
 		%MyRank.text = UIKit.RANKS[my_rank]["text"]
 		%MyRank.add_theme_color_override("font_color", UIKit.RANKS[my_rank]["color"])
 		%MyPoints.text = UIKit.fmt(int(me.get("points", 0)))
+
+## Rows share the list's height exactly, so no row is ever cut in half at the bottom.
+func _fit_rows() -> void:
+	var room: float = (%Scroll as Control).size.y
+	var rows: Array = (%Rows as Node).get_children().filter(func(c): return c is PanelContainer)
+	if room <= 0.0 or rows.is_empty():
+		return
+	var sep := float((%Rows as VBoxContainer).get_theme_constant("separation"))
+	var n := maxi(1, floori((room + sep) / (66.0 + sep)))
+	var h := floorf((room - sep * float(n - 1)) / float(n))
+	for r in rows:
+		(r as Control).custom_minimum_size.y = h
 
 func _make_row(i: int, r: Dictionary, weekly: bool) -> PanelContainer:
 	var is_me := bool(r.get("me", false))

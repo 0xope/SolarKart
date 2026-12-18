@@ -128,6 +128,12 @@ func _initialize_race() -> void:
 
 	if _kart != null:
 		_start_grid_transform = _kart.global_transform
+		# Player on grid slot 0 (pole, right-hand side) on every track, whatever the
+		# track scene says. Online races move the player to the server's slot later.
+		if _track_path != null and _track_path.has_method("grid_transform") and _kart.has_method("reset_to_transform"):
+			_start_grid_transform = _grid_transform(0)
+			_kart.reset_to_transform(_start_grid_transform)
+			_snap_camera()
 		_last_valid_respawn_transform = _start_grid_transform
 		if _kart.has_method("set_controls_enabled"):
 			_kart.set_controls_enabled(false)
@@ -645,6 +651,7 @@ func online_setup(slot: int) -> void:
 	_last_valid_respawn_transform = _start_grid_transform
 	if _kart.has_method("reset_to_transform"):
 		_kart.reset_to_transform(_start_grid_transform)
+		_snap_camera()
 	_player_s = _project_s(_kart.global_position)
 	_respawn_s = _player_s
 	for r in _racers:
@@ -964,6 +971,11 @@ func _respawn_transform() -> Transform3D:
 	var f := 0.0 if seg.length() < 0.001 else clampf((target - _cl_cum[idx]) / seg.length(), 0.0, 1.0)
 	var pos := a + seg * f
 	return Transform3D(Basis(Vector3.UP, atan2(-seg.x, -seg.z)), Vector3(pos.x, 0.0, pos.z))
+
+## Camera jumps straight behind the kart after the kart was moved (no swoop across the grid).
+func _snap_camera() -> void:
+	if _camera != null and _camera.has_method("_snap_to_target"):
+		_camera.call_deferred("_snap_to_target")
 
 func _grid_transform(slot: int) -> Transform3D:
 	if _track_path != null and _track_path.has_method("grid_transform"):
