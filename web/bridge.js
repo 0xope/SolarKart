@@ -353,23 +353,25 @@ async function shopPurchase(data, mode = 'sign') {
     send('shop_progress', { item_id: item, text: 'APPROVE THE PAYMENT IN YOUR WALLET' });
     let paid;
     let signed = null;
+    const progress = (text) => send('shop_progress', { item_id: item, text });
+    const repair = { done: false };          // repair the wallet link at most once per purchase
     if (adapter.signTransaction && mode === 'sign') {
       // The wallet only signs; our server sends it on the game's network. (When the wallet
       // sends it itself, it uses ITS network: a wallet on mainnet fails a devnet payment
       // with "Transaction simulation failed".)
       try {
-        signed = await adapter.signTransaction(unsigned, chain);
+        signed = await withWalletRepair((a) => a.signTransaction(unsigned, chain), progress, repair);
       } catch (e) {
-        if (isCancel(e) || !adapter.signAndSendTransaction) throw e;
+        if (isCancel(e) || /^SWITCHACCOUNT:/.test(e?.message || '') || !state.adapter?.signAndSendTransaction) throw e;
         console.warn('Solar Kart: the wallet could not sign only, it will send the payment itself.', e);
-        send('shop_progress', { item_id: item, text: 'ONE MORE TIME: APPROVE IN YOUR WALLET' });
+        progress('ONE MORE TIME: APPROVE IN YOUR WALLET');
       }
     }
     if (signed) {
-      send('shop_progress', { item_id: item, text: 'SENDING PAYMENT...' });
+      progress('SENDING PAYMENT...');
       paid = await api({ action: 'submit', order: order.order, tx: bytesToBase64(signed) });
     } else {
-      const sig = await adapter.signAndSendTransaction(unsigned, chain);
+      const sig = await withWalletRepair((a) => a.signAndSendTransaction(unsigned, chain), progress, repair);
       send('shop_progress', { item_id: item, text: 'CHECKING PAYMENT...' });
       paid = await api({ action: 'pay', order: order.order, signature: typeof sig === 'string' ? sig : base58(sig) });
     }
@@ -385,11 +387,48 @@ async function shopPurchase(data, mode = 'sign') {
 
 const isCancel = (e) => e?.code === 4001 || /reject|denied|cancel|declin/i.test(String((e && e.message) || e));
 
+/** The wallet lost track of the account our site is linked to (e.g. Backpack: "invariant
+ *  violation: UserKeyring not found <id>"; others: "account not found", "no account").
+ *  Our sign-in is fine; the wallet's own link to this site is stale. */
+const isLostAccount = (e) => /keyring|account not found|unknown account|no account|not found/i.test(String((e && e.message) || e)) && !isCancel(e);
+
+/** Runs a wallet request; if the wallet lost its link to the account, repairs it once:
+ *  drop the stale link, ask the wallet to connect again (one wallet popup / approval),
+ *  check it is still the signed-in account, then retry. */
+async function withWalletRepair(request, progress = () => {}, once = { done: false }) {
+  try {
+    return await request(state.adapter);
+  } catch (e) {
+    if (!isLostAccount(e) || !state.def || once.done) throw e;
+    once.done = true;
+    console.warn('Solar Kart: the wallet lost its link to this site; reconnecting it.', e);
+    progress('RECONNECTING YOUR WALLET: APPROVE IN THE WALLET');
+    const old = state.adapter;
+    state.adapter = null;                      // (its account-change listener now ignores it)
+    try { await old?.disconnect(); } catch (_) { /* already gone */ }
+    const fresh = await waitForAdapter(state.def, 1500);
+    if (!fresh) throw e;
+    const address = await fresh.connect(false);
+    if (address !== state.address) throw new Error(`SWITCHACCOUNT:${address}`);
+    state.adapter = fresh;
+    watchAccount(fresh);
+    progress('APPROVE THE PAYMENT IN YOUR WALLET');
+    return await request(fresh);
+  }
+}
+
 /** Short, player-friendly payment errors. Raw wallet / network text (stack-like messages,
  *  internal names, long keys) never reaches the player; it goes to the console instead. */
 function payError(e) {
   const m = String((e && e.message) || e);
   if (isCancel(e)) return 'PAYMENT CANCELLED';
+  // Reconnected, but the wallet is now on a different account than the one signed in.
+  const sw = m.match(/^SWITCHACCOUNT:(\S+)/);
+  if (sw) return `YOUR WALLET IS ON ${short(sw[1])}. SWITCH IT TO ${short(state.address)}, THEN TRY AGAIN`;
+  if (/keyring/i.test(m)) {
+    console.warn('Solar Kart: wallet error', m);
+    return 'OPEN YOUR WALLET, UNLOCK IT AND PICK YOUR ACCOUNT, THEN TRY AGAIN';
+  }
   // A wallet looking for an account it doesn't have: it is set to another account.
   const key = (m.match(/[1-9A-HJ-NP-Za-km-z]{32,44}/) || [])[0];
   if (/not found|unknown account|no account|invariant/i.test(m)) {
@@ -409,7 +448,7 @@ function payError(e) {
   console.warn('Solar Kart: payment error', m);
   return 'PAYMENT FAILED. TRY AGAIN';
 }
-const short = (a) => (a && a.length > 10 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a || '');
+const short = (a) => (a && a.length > 10 ? `${a.slice(0, 4)}...${a.slice(-4)}` : a || '');
 
 /** Real boards from api/leaderboard.js (filled by the race server's match results). */
 async function leaderboard(data) {

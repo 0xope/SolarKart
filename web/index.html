@@ -158,6 +158,9 @@
     let asked = false;
     function goFullscreen() {
       if (asked || !phone) return;
+      // Browsers only allow fullscreen from a fresh tap on this page. If this tap doesn't
+      // count (it was used up, or it landed in the game frame), wait for the next one.
+      if (navigator.userActivation && !navigator.userActivation.isActive) return;
       asked = true;
       const el = document.documentElement;
       const req = el.requestFullscreen || el.webkitRequestFullscreen;
@@ -171,6 +174,7 @@
       try {
         const w = game.contentWindow;
         w.addEventListener('pointerup', goFullscreen, { passive: true });
+        window.addEventListener('pointerup', goFullscreen, { passive: true });   // taps on the page itself (popups)
         w.addEventListener('touchend', goFullscreen, { passive: true });
         // no long-press menu / selection inside the game frame either
         w.document.documentElement.style.webkitTouchCallout = 'none';
