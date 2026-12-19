@@ -8,7 +8,7 @@ extends CanvasLayer
 ##   Top-right: coins pill (next to pause), minimap
 ##   Bottom-left : live speed gauge + nitro bar
 ##   Bottom-right: big race position
-##   Centre: countdown, banners, WRONG WAY; bottom-centre drift meter
+##   Centre: countdown, banners, WRONG WAY; bottom-centre BOOST! flash
 ##   Speed lines on a layer UNDER the pixel filter so they get pixelated too.
 
 # Neon Circuit palette (Game/UI/NeonUI.gd): cyan = you, magenta = rivals/laps, gold = money.
@@ -23,7 +23,6 @@ const GREEN := NeonUI.GREEN
 const MUTED := NeonUI.MUTED
 const OUTLINE := NeonUI.INK
 const BOT_COLORS := NeonUI.RIVALS
-const TIER_COLORS := NeonUI.TIERS
 const GAUGE_MAX_KMH := 200.0
 const SKIN := preload("res://Game/UI/RaceHud/RaceHudSkin.gd")   # pixel panels, numerals, icons
 const LAP_RED := Color("FF4A55")
@@ -171,7 +170,6 @@ var _rm: Node
 var _kart: Node
 var _slow_t := 0.0
 var _hint_state := ""
-var _drift_tier_shown := -1
 var _gauge_sig := Vector4(-1, -1, -1, -1)
 var _rows: Array = []
 var _minimap: MiniMap
@@ -190,9 +188,6 @@ var _count: TextureRect
 var _banner: Label
 var _popup: Label
 var _wrong: Label
-var _drift_panel: PanelContainer
-var _drift_label: Label
-var _pips: Array = []
 var _turbo_label: Label
 var _lines: SpeedLines
 var _map_min := Vector2.ZERO
@@ -234,11 +229,17 @@ func _style(border: Color, bg: Color = NAVY) -> StyleBoxFlat:
 	s.content_margin_bottom = 8
 	return s
 
+## outline 0 = plain text, for labels that sit on a dark HUD panel. An outlined label
+## is drawn in two passes that can't be batched (20 outlined labels = 40 draw calls,
+## 20 plain ones = 1), and on a dark plate the outline isn't visible anyway.
+## Text floating over the 3D world (place, banners, WRONG WAY) keeps its outline.
 func _label(text: String, font_size: int, col: Color, outline: int = 6) -> Label:
 	var l := Label.new()
 	l.text = text
 	# Small captions use the upright body font; everything else the heavy italic.
-	l.label_settings = NeonUI.label_settings(font_size, col, maxi(2, outline / 2), font_size <= 20)
+	l.label_settings = NeonUI.label_settings(font_size, col, maxi(2, outline / 2) if outline > 0 else 0, font_size <= 20)
+	if outline <= 0:
+		l.label_settings.shadow_color.a = 0.0
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # panels are nearest-filtered, text is not
 	return l
@@ -302,8 +303,8 @@ func _build_ui() -> void:
 	race.add_child(rh)
 	var lap_box := VBoxContainer.new()
 	lap_box.add_theme_constant_override("separation", -6)
-	lap_box.add_child(_label("LAP", 24, LAP_RED, 6))
-	_lap_value = _label("1/3", 50, Color.WHITE, 8)
+	lap_box.add_child(_label("LAP", 24, LAP_RED, 0))
+	_lap_value = _label("1/3", 50, Color.WHITE, 0)
 	lap_box.add_child(_lap_value)
 	rh.add_child(lap_box)
 	var rule := ColorRect.new()
@@ -313,10 +314,10 @@ func _build_ui() -> void:
 	rh.add_child(rule)
 	var time_box := VBoxContainer.new()
 	time_box.add_theme_constant_override("separation", -2)
-	time_box.add_child(_label("TIME", 24, CYAN, 6))
-	_time_value = _label("00:00.00", 38, Color.WHITE, 6)
+	time_box.add_child(_label("TIME", 24, CYAN, 0))
+	_time_value = _label("00:00.00", 38, Color.WHITE, 0)
 	time_box.add_child(_time_value)
-	_last_value = _label("LAST --:--.--", 21, Color("C6D6F2"), 4)
+	_last_value = _label("LAST --:--.--", 21, Color("C6D6F2"), 0)
 	time_box.add_child(_last_value)
 	rh.add_child(time_box)
 
@@ -338,13 +339,13 @@ func _build_ui() -> void:
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 10)
 		row_panel.add_child(hb)
-		var place := _label("1ST", 24, Color.WHITE)
+		var place := _label("1ST", 24, Color.WHITE, 0)
 		place.custom_minimum_size = Vector2(58, 0)
 		var chip := SKIN.picture("hud_helmet", Vector2.ZERO, Vector2(36, 36))
 		chip.custom_minimum_size = Vector2(36, 36)
-		var nm := _label("NAME", 24, Color.WHITE)
+		var nm := _label("NAME", 24, Color.WHITE, 0)
 		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var lap := _label("1/3", 21, Color("C6D6F2"), 4)
+		var lap := _label("1/3", 21, Color("C6D6F2"), 0)
 		hb.add_child(place)
 		hb.add_child(chip)
 		hb.add_child(nm)
@@ -368,7 +369,7 @@ func _build_ui() -> void:
 	icon.custom_minimum_size = Vector2(36, 36)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ch.add_child(icon)
-	_coin_label = _label("0", 38, GOLD, 6)
+	_coin_label = _label("0", 38, GOLD, 0)
 	ch.add_child(_coin_label)
 	_coin_box = coins
 	# Free races earn no SGA, so the counter only shows in online matches.
@@ -391,22 +392,22 @@ func _build_ui() -> void:
 	_anchor(_gauge, 0.0, 1.0, 40, -310, 380, -40)
 	root.add_child(_gauge)
 	_gameplay_nodes.append(_gauge)
-	_speed_label = _label("0", 68, Color.WHITE, 10)
+	_speed_label = _label("0", 68, Color.WHITE, 0)
 	_speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_speed_label.position = Vector2(0, 62)
 	_speed_label.size = Vector2(340, 80)
 	_gauge.add_child(_speed_label)
-	var kmh := _label("KM/H", 23, Color("DCE8FF"), 6)
+	var kmh := _label("KM/H", 23, Color("DCE8FF"), 0)
 	kmh.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	kmh.position = Vector2(0, 134)
 	kmh.size = Vector2(340, 26)
 	_gauge.add_child(kmh)
 	var bolt := SKIN.picture("hud_bolt", Vector2(20, 180), Vector2(30, 36))
 	_gauge.add_child(bolt)
-	var nitro_lbl := _label("NITRO", 22, Color.WHITE, 6)
+	var nitro_lbl := _label("NITRO", 22, Color.WHITE, 0)
 	nitro_lbl.position = Vector2(54, 182)
 	_gauge.add_child(nitro_lbl)
-	_nitro_hint = _label(nitro_hint(), 21, MUTED, 6)
+	_nitro_hint = _label(nitro_hint(), 21, MUTED, 0)
 	_nitro_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_nitro_hint.position = Vector2(120, 183)
 	_nitro_hint.size = Vector2(198, 24)
@@ -452,26 +453,8 @@ func _build_ui() -> void:
 	_wrong.visible = false
 	root.add_child(_wrong)
 
-	# --- Bottom-centre: drift meter + mini-turbo flash
-	_drift_panel = _panel()
-	_anchor(_drift_panel, 0.5, 1.0, -170, -130, 170, -60)
-	_drift_panel.modulate.a = 0.0
-	root.add_child(_drift_panel)
-	_gameplay_nodes.append(_drift_panel)
-	var dh := HBoxContainer.new()
-	dh.add_theme_constant_override("separation", 10)
-	dh.alignment = BoxContainer.ALIGNMENT_CENTER
-	_drift_panel.add_child(dh)
-	_drift_label = _label("DRIFT", 28, Color.WHITE)
-	dh.add_child(_drift_label)
-	for i in 3:
-		var pip := ColorRect.new()
-		pip.custom_minimum_size = Vector2(58, 18)
-		pip.color = Color(1, 1, 1, 0.1)
-		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		dh.add_child(pip)
-		_pips.append(pip)
-	_turbo_label = _label("MINI-TURBO!", 44, MAGENTA, 10)
+	# --- Bottom-centre: boost pad flash
+	_turbo_label = _label("BOOST!", 44, MAGENTA, 10)
 	_turbo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_anchor(_turbo_label, 0.5, 1.0, -300, -210, 300, -145)
 	_turbo_label.visible = false
@@ -600,7 +583,7 @@ func _process(delta: float) -> void:
 		_update_position(standings)
 		_update_minimap(standings)
 	_update_gauge(delta)
-	_update_drift()
+	_update_turbo()
 	_wrong.visible = _ww_active and _racing()
 	if _wrong.visible:
 		_wrong.modulate.a = 0.55 + 0.45 * sin(_time * 12.0)
@@ -750,18 +733,9 @@ func _update_gauge(delta: float) -> void:
 	_lines.intensity = lerpf(_lines.intensity, maxf(boost, top_speed), 8.0 * delta)
 	_lines.step(delta)
 
-func _update_drift() -> void:
-	if _kart == null or not _kart.has_method("is_drifting"):
+func _update_turbo() -> void:
+	if _kart == null or not _kart.has_method("mini_turbo_active"):
 		return
-	var drifting: bool = _kart.is_drifting()
-	var tier: int = _kart.drift_tier()
-	_drift_panel.modulate.a = move_toward(_drift_panel.modulate.a, 1.0 if drifting else 0.0, 0.15)
-	if tier != _drift_tier_shown:          # colours only change with the tier
-		_drift_tier_shown = tier
-		for i in _pips.size():
-			var pip: ColorRect = _pips[i]
-			pip.color = TIER_COLORS[i] if tier > i else Color(1, 1, 1, 0.1)
-		_drift_label.label_settings.font_color = TIER_COLORS[tier - 1] if tier > 0 else Color.WHITE
 	var turbo: bool = _kart.mini_turbo_active()
 	if turbo and not _was_turbo:
 		_turbo_label.visible = true

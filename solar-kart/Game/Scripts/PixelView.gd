@@ -78,11 +78,15 @@ func _exit_tree() -> void:
 		RenderingServer.frame_pre_draw.disconnect(_sync)
 
 ## Square pixels on any screen shape: always GRID_H rows, columns follow the aspect.
+## AUTO quality "saver" (still too slow on LOW): 3/4 of the rows, same look, chunkier.
 func _resize() -> void:
+	if _world == null or _post == null:      # not set up yet (_ready sizes it)
+		return
+	var rows := roundi(GRID_H * GameSettings.SAVER_SCALE) if GameSettings.saving() else GRID_H
 	var s := get_tree().root.get_visible_rect().size
-	var w := clampi(roundi(GRID_H * s.x / maxf(s.y, 1.0)), 320, 1600)
-	_world.size = Vector2i(w, GRID_H)
-	_post.size = Vector2i(w, GRID_H)
+	var w := clampi(roundi(rows * s.x / maxf(s.y, 1.0)), 240, 1600)
+	_world.size = Vector2i(w, rows)
+	_post.size = Vector2i(w, rows)
 
 ## Copy the game's camera (after all scripts moved it, just before drawing).
 func _sync() -> void:

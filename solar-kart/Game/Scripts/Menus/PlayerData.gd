@@ -150,9 +150,11 @@ static var sga_claimed := 0
 static var sga_pending := 0
 
 ## SGA is the only currency. Online matches earn it (placing bonus + pickups); it waits
-## here until the player presses CLAIM, then it lands in their wallet on-chain.
-## TEST: kept on this device. Before mainnet the race server must hand out prizes (sga_pending).
-const LOCAL_SGA_PRIZES := true
+## until the player presses CLAIM, then it lands in their wallet on-chain.
+## The SERVER decides it: the race server reports each match to the website, which
+## credits the winnings (web/lib/earnings.js). sga_pending = what the website says can be
+## claimed. (true = old test mode: winnings kept on this device, which anyone could edit.)
+const LOCAL_SGA_PRIZES := false
 static var sga_unclaimed := 0
 
 ## What the CLAIM button can send right now.
@@ -170,6 +172,7 @@ static var local_log: Array = []   # [{"kind": match|claim|buy|spend, "text", "a
 static var server_log: Array = []  # same shape, from the page (kinds claim / buy only)
 static var server_claimed := -1    # SGA claimed, from the server (-1 = not known)
 static var data_is_live := false  # true once real data arrived from the web page
+static var server_owned := false  # true once the website's owned list arrived (it replaces the save)
 
 # Career (local, saved in user://player.cfg)
 static var stats := {"races": 0, "wins": 0, "podiums": 0, "coins": 0, "xp": 0, "streak": 0, "best_streak": 0, "best": {},
@@ -206,7 +209,7 @@ static func ensure_loaded() -> void:
 		_sanitize_loadout()
 		return
 	race_coins = 0      # old currency, no longer used
-	sga_unclaimed = int(cfg.get_value("wallet", "sga_unclaimed", 0))
+	sga_unclaimed = int(cfg.get_value("wallet", "sga_unclaimed", 0)) if LOCAL_SGA_PRIZES else 0
 	# (saves from before the history existed: start "earned" at what is waiting to be claimed)
 	sga_earned = int(cfg.get_value("wallet", "sga_earned", sga_unclaimed))
 	sga_claimed = int(cfg.get_value("wallet", "sga_claimed", 0))
@@ -453,7 +456,10 @@ static func award_match_sga(place: int, grabbed: int, online: bool) -> int:
 		return 0
 	var bonus := int(FINISH_COINS[place - 1]) if place >= 1 and place <= FINISH_COINS.size() else FINISH_COINS_OTHER
 	var gain := maxi(0, grabbed) + bonus
-	sga_unclaimed += gain
+	if LOCAL_SGA_PRIZES:
+		sga_unclaimed += gain
+	else:
+		sga_pending += gain      # shown at once; the website's own number replaces it on the next refresh
 	sga_earned += gain
 	last_coins = gain
 	var where := str(TRACK_NAMES.get(NetProto.track_key(GameSession.track_scene), ""))
@@ -712,14 +718,39 @@ static func apply_wallet_state(s: Dictionary) -> void:
 		server_log = []
 		server_claimed = -1
 	_rebuild_activity()
-	if s.has("owned"):
-		# The host page is the source of truth for what was paid for.
-		for id in s["owned"]:
-			if is_upgrade_id(str(id)):
-				apply_upgrade_id(str(id))
-			else:
-				owned[str(id)] = true
-		_sanitize_loadout()
+	if s.has("owned") and s["owned"] is Array:
+		apply_server_owned(s["owned"])
+
+## The website's list of what this wallet paid for (shop items, bundles, upgrade ids) is the
+## truth: it REPLACES this device's record, so editing the save file gains nothing.
+## Free items (price 0) and the starter karts stay owned as always.
+static func apply_server_owned(ids: Array) -> void:
+	var o := {"horn_classic": true}
+	var up := {}
+	for raw in ids:
+		var id := str(raw)
+		if is_upgrade_id(id):
+			var u := parse_upgrade(id)
+			if u.is_empty():
+				continue
+			var k := str(u["kart"])
+			if not up.has(k):
+				up[k] = [0, 0, 0, 0]
+			up[k][int(u["stat"])] = maxi(int(up[k][int(u["stat"])]), int(u["level"]))
+			continue
+		var it := item(id)
+		if it.is_empty():
+			continue
+		o[id] = true
+		for sub in it.get("items", []):
+			o[str(sub)] = true
+	var changed := o != owned or up != upgrades
+	owned = o
+	upgrades = up
+	server_owned = true
+	_sanitize_loadout()
+	if changed:
+		save()
 
 ## Adds a line to this device's wallet history (newest first) and keeps the totals.
 static func log_activity(kind: String, text: String, amount: int) -> void:

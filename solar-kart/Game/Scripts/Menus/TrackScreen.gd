@@ -2,6 +2,8 @@ extends Control
 
 ## Track select: postcard carousel + live pixel map + race setup.
 ## Track list lives in TRACKS; add a new track by adding an entry.
+## "corners" = real bends of each road (a hairpin counts as one), counted from the
+## race's own road data (Game/Data/Tracks/*.json) on 19 Dec 2026.
 ## Everything you see is in TrackScreen.tscn (look: Game/UI/Arcade/ArcadeMenu.tres).
 
 signal navigate(screen: String)
@@ -11,15 +13,15 @@ signal start_race(scene_path: String)
 const PIX := "res://Game/UI/Pixel/"
 const ICONS := "res://Game/UI/Arcade/icons/"
 const TRACKS := [
-	{"name": "TROPICAL RING", "region": "SOLAR ISLANDS", "art": "tropical", "stars": 1, "length": "1.6 KM", "corners": 8, "locked": false,
+	{"name": "TROPICAL RING", "region": "SOLAR ISLANDS", "art": "tropical", "stars": 1, "length": "1.6 KM", "corners": 6, "locked": false,
 	 "scene": "res://Game/Scenes/TropicalTrack.tscn", "json": "res://Game/Assets/enviroment/Tracks/KartRing/KartRing.json"},
-	{"name": "SUNSET CANYON", "region": "RED DESERT", "art": "canyon", "stars": 2, "length": "2.0 KM", "corners": 9, "locked": false,
+	{"name": "SUNSET CANYON", "region": "RED DESERT", "art": "canyon", "stars": 2, "length": "2.0 KM", "corners": 10, "locked": false,
 	 "scene": "res://Game/Scenes/CanyonTrack.tscn", "json": "res://Game/Assets/enviroment/Tracks/SunsetCanyon/SunsetCanyon.json"},
-	{"name": "FROST PEAK", "region": "ICE VALLEY", "art": "frost", "stars": 3, "length": "2.7 KM", "corners": 17, "locked": false,
+	{"name": "FROST PEAK", "region": "ICE VALLEY", "art": "frost", "stars": 3, "length": "2.7 KM", "corners": 9, "locked": false,
 	 "scene": "res://Game/Scenes/FrostTrack.tscn", "json": "res://Game/Assets/enviroment/Tracks/FrostPeak/FrostPeak.json"},
-	{"name": "DOWNTOWN DASH", "region": "SOLAR CITY", "art": "downtown", "stars": 4, "length": "2.3 KM", "corners": 14, "locked": false,
+	{"name": "DOWNTOWN DASH", "region": "SOLAR CITY", "art": "downtown", "stars": 4, "length": "2.3 KM", "corners": 13, "locked": false,
 	 "scene": "res://Game/Scenes/DowntownTrack.tscn", "json": "res://Game/Assets/enviroment/Tracks/DowntownDash/DowntownDash.json"},
-	{"name": "VOLCANO RUSH", "region": "EMBER PEAK", "art": "volcano", "stars": 5, "length": "2.9 KM", "corners": 20, "locked": false,
+	{"name": "VOLCANO RUSH", "region": "EMBER PEAK", "art": "volcano", "stars": 5, "length": "2.9 KM", "corners": 17, "locked": false,
 	 "scene": "res://Game/Scenes/VolcanoTrack.tscn", "json": "res://Game/Assets/enviroment/Tracks/VolcanoRush/VolcanoRush.json"},
 ]
 
@@ -98,7 +100,10 @@ func _select(i: int) -> void:
 	%Postcard.modulate = Color(0.45, 0.45, 0.55) if locked else Color.WHITE
 	%StartButton.disabled = locked
 	%StartButton.text = "LOCKED" if locked else "START RACE"
-	%Minimap.set_track(t["json"], locked)
+	# the map draws the race's own road (same data the online server uses),
+	# falling back to the track's design file
+	var road := "res://Game/Data/Tracks/%s.json" % str(t["scene"]).get_file().get_basename()
+	%Minimap.set_track(road if FileAccess.file_exists(road) else str(t["json"]), locked)
 	_refresh_ai()
 	var thumbs := %Thumbs.get_children()
 	for k in thumbs.size():

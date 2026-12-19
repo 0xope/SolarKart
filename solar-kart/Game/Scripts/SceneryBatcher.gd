@@ -53,7 +53,234 @@ static func batch(scene_root: Node) -> int:
 			continue
 		_merge(scenery, list)
 		merged += list.size()
+	merged += _regroup_multimeshes(scenery, animated)
+	merged += _merge_static_meshes(scenery, animated)
 	return merged
+
+# ------------------------------------------------------------------ baked maps
+## The redesigned maps are baked into a few big scenes, but split into many small
+## pieces: Tropical has 81 tree chunks of ~7 trees, Canyon 78 cactus chunks, and
+## 20-60 rock / terrain / trackside pieces each. Every piece is a draw call.
+
+const BIG_CELL := 250.0            # metres per merged area: same draw calls as bigger areas, keeps culling
+
+## Pass 2: small MultiMesh chunks of the same mesh -> one MultiMesh per BIG_CELL area.
+## Each instance keeps its own transform, colour and custom data, so wind sway and
+## per-tree tints look exactly the same.
+static func _regroup_multimeshes(scenery: Node3D, animated: Dictionary) -> int:
+	var groups := {}
+	for n in scenery.find_children("*", "MultiMeshInstance3D", true, false):
+		var mmi := n as MultiMeshInstance3D
+		var mm := mmi.multimesh
+		if mm == null or mm.mesh == null or mm.instance_count == 0 or mm.visible_instance_count >= 0 \
+				or mmi.get_child_count() > 0 or mmi.get_script() != null or not mmi.is_visible_in_tree() \
+				or String(mmi.name).begins_with("Batch_") or not _plain_parents(mmi, scenery, animated) \
+				or mm.transform_format != MultiMesh.TRANSFORM_3D or mmi.transparency > 0.0:
+			continue
+		var c := mmi.global_transform * mm.get_aabb().get_center()
+		var key := "%d|%d|%d|%d|%d|%d|%d|%.1f|%.1f|%d|%d" % [
+			mm.mesh.get_instance_id(),
+			mmi.material_override.get_instance_id() if mmi.material_override != null else 0,
+			int(mm.use_colors), int(mm.use_custom_data), mmi.cast_shadow, mmi.layers,
+			mmi.visibility_range_fade_mode, mmi.visibility_range_begin, mmi.visibility_range_end,
+			floori(c.x / BIG_CELL), floori(c.z / BIG_CELL)]
+		if not groups.has(key):
+			groups[key] = []
+		(groups[key] as Array).append(mmi)
+	var done := 0
+	for key in groups:
+		var list: Array = groups[key]
+		if list.size() < 2:
+			continue
+		var first: MultiMeshInstance3D = list[0]
+		var src: MultiMesh = first.multimesh
+		var center := Vector3.ZERO
+		var total := 0
+		for m in list:
+			center += (m as MultiMeshInstance3D).global_position
+			total += (m as MultiMeshInstance3D).multimesh.instance_count
+		center /= float(list.size())
+		var out := MultiMesh.new()
+		out.transform_format = MultiMesh.TRANSFORM_3D
+		out.use_colors = src.use_colors
+		out.use_custom_data = src.use_custom_data
+		out.mesh = src.mesh
+		out.instance_count = total
+		var to_local := Transform3D(Basis.IDENTITY, center).affine_inverse()
+		var i := 0
+		var radius := 0.0
+		for m in list:
+			var mmi := m as MultiMeshInstance3D
+			var mm := mmi.multimesh
+			var xf := to_local * mmi.global_transform
+			for k in mm.instance_count:
+				var t := xf * mm.get_instance_transform(k)
+				out.set_instance_transform(i, t)
+				if src.use_colors:
+					out.set_instance_color(i, mm.get_instance_color(k))
+				if src.use_custom_data:
+					out.set_instance_custom_data(i, mm.get_instance_custom_data(k))
+				radius = maxf(radius, t.origin.length())
+				i += 1
+		var res := MultiMeshInstance3D.new()
+		res.name = "Batch_%s" % first.name
+		res.multimesh = out
+		res.material_override = first.material_override
+		res.cast_shadow = first.cast_shadow
+		res.layers = first.layers
+		res.gi_mode = first.gi_mode
+		_copy_range(first, res, radius)
+		scenery.add_child(res)
+		res.global_transform = Transform3D(Basis.IDENTITY, center)
+		res.reset_physics_interpolation()
+		for m in list:
+			(m as Node).get_parent().remove_child(m)
+			(m as Node).queue_free()
+		done += list.size()
+	return done
+
+## Pass 3: static meshes that share a material (terrain chunks, rocks, cacti, trackside
+## blocks, buildings) -> one mesh per material per BIG_CELL area. Only materials whose
+## vertex shader doesn't depend on the object's own position are merged (IslandVoxel,
+## Facade, plain materials); swaying plants, water and lava keep their pieces.
+const _VERTEX_SENSITIVE := ["VERTEX", "MODEL_MATRIX", "NODE_POSITION", "INSTANCE_", "MODELVIEW"]
+const MAX_MERGED_VERTS := 120000
+
+static func _merge_static_meshes(scenery: Node3D, animated: Dictionary) -> int:
+	var groups := {}
+	for n in scenery.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or mi.get_child_count() > 0 or mi.get_script() != null or not mi.is_visible_in_tree() \
+				or mi.skin != null or mi.transparency > 0.0 or mi.material_overlay != null \
+				or (mi.mesh is ArrayMesh and (mi.mesh as ArrayMesh).get_blend_shape_count() > 0) or not _plain_parents(mi, scenery, animated):
+			continue
+		var mats: Array = []
+		var ok := true
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(s)
+			if (mi.mesh is ArrayMesh and (mi.mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES) or not _merge_safe(m):
+				ok = false
+				break
+			mats.append(m)
+		if not ok:
+			continue
+		var c := mi.global_transform * mi.get_aabb().get_center()
+		var key := "%d|%d|%d|%.1f|%.1f|%d|%d|%s" % [mi.cast_shadow, mi.layers, mi.visibility_range_fade_mode,
+			mi.visibility_range_begin, mi.visibility_range_end, floori(c.x / BIG_CELL), floori(c.z / BIG_CELL),
+			",".join(mats.map(func(m): return str(m.get_instance_id() if m != null else 0)))]
+		if not groups.has(key):
+			groups[key] = []
+		(groups[key] as Array).append(mi)
+	var done := 0
+	for key in groups:
+		var list: Array = groups[key]
+		if list.size() < 2:
+			continue
+		var first: MeshInstance3D = list[0]
+		var center := Vector3.ZERO
+		for m in list:
+			center += (m as MeshInstance3D).global_position
+		center /= float(list.size())
+		var to_local := Transform3D(Basis.IDENTITY, center).affine_inverse()
+		var verts := 0
+		var radius := 0.0
+		var am := ArrayMesh.new()
+		for s in first.mesh.get_surface_count():
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for m in list:
+				var mi := m as MeshInstance3D
+				var xf := to_local * mi.global_transform
+				st.append_from(mi.mesh, s, xf)
+				verts += (mi.mesh as ArrayMesh).surface_get_array_len(s) if mi.mesh is ArrayMesh else 100
+				radius = maxf(radius, (xf * mi.get_aabb()).get_center().length() + mi.get_aabb().size.length() * 0.5)
+			st.commit(am)
+			am.surface_set_material(s, first.get_active_material(s))
+		if verts > MAX_MERGED_VERTS:
+			continue                       # too big to rebuild at load time: leave as it is
+		var res := MeshInstance3D.new()
+		res.name = "Merged_%s" % first.name
+		res.mesh = am
+		res.cast_shadow = first.cast_shadow
+		res.layers = first.layers
+		res.gi_mode = first.gi_mode
+		_copy_range(first, res, radius)
+		scenery.add_child(res)
+		res.global_transform = Transform3D(Basis.IDENTITY, center)
+		res.reset_physics_interpolation()
+		for m in list:
+			(m as Node).get_parent().remove_child(m)
+			(m as Node).queue_free()
+		done += list.size()
+	return done
+
+static func _merge_safe(m: Material) -> bool:
+	if m == null:
+		return true
+	if m is BaseMaterial3D:
+		var b := m as BaseMaterial3D
+		# object-space triplanar mapping would shift once the pieces are merged
+		return b.billboard_mode == BaseMaterial3D.BILLBOARD_DISABLED and not (b.uv1_triplanar and not b.uv1_world_triplanar)
+	if m is ShaderMaterial and (m as ShaderMaterial).shader != null:
+		var code := (m as ShaderMaterial).shader.code
+		var at := code.find("void vertex()")
+		if at < 0:
+			return true
+		var body := code.substr(at, _block_end(code, at) - at)
+		for k in _VERTEX_SENSITIVE:
+			if body.contains(k):
+				return false
+		return true
+	return false
+
+static func _block_end(code: String, from: int) -> int:
+	var open := code.find("{", from)
+	if open < 0:
+		return code.length()
+	var depth := 0
+	for i in range(open, code.length()):
+		var ch := code[i]
+		if ch == "{":
+			depth += 1
+		elif ch == "}":
+			depth -= 1
+			if depth == 0:
+				return i + 1
+	return code.length()
+
+## Each baked map has an "...Ambient.gd" script on its root that animates only these
+## groups (clouds turning, boats / trains / birds, floating islands, smoke, far peaks,
+## flags). Everything else under it is static and safe to merge.
+const _AMBIENT_MOVES := ["Clouds", "Movers", "SkyIslands", "Smoke", "Distance", "Snowfall", "KartSnow", "Embers"]
+
+static func _plain_parents(n: Node, scenery: Node, animated: Dictionary) -> bool:
+	if String(n.name).begins_with("Flag"):
+		return false
+	var p := n.get_parent()
+	var below := n
+	while p != null and p != scenery:
+		if animated.has(p) or not p.get_groups().is_empty() or String(p.name).begins_with("Flag"):
+			return false
+		if p.get_script() != null:
+			var ambient := p.get_parent() == scenery and str((p.get_script() as Script).resource_path).ends_with("Ambient.gd")
+			if not ambient or String(below.name) in _AMBIENT_MOVES:
+				return false
+		below = p
+		p = p.get_parent()
+	return p == scenery
+
+## View distance measured to the merged piece: widened by its size, so nothing
+## vanishes earlier than before (at most a little later).
+static func _copy_range(src: GeometryInstance3D, dst: GeometryInstance3D, radius: float) -> void:
+	if src.has_meta("q_far") and float(src.get_meta("q_far")) > 0.0:   # quality scaling (GameSettings) keeps working
+		dst.set_meta("q_far", float(src.get_meta("q_far")) + radius)
+	if src.visibility_range_end > 0.0:
+		dst.visibility_range_end = src.visibility_range_end + radius
+		dst.visibility_range_end_margin = src.visibility_range_end_margin
+	if src.visibility_range_begin > 0.0:
+		dst.visibility_range_begin = maxf(0.0, src.visibility_range_begin - radius)
+		dst.visibility_range_begin_margin = src.visibility_range_begin_margin
+	dst.visibility_range_fade_mode = src.visibility_range_fade_mode
 
 static func _batchable(mi: MeshInstance3D, scenery: Node, animated: Dictionary) -> bool:
 	if mi.mesh == null or mi.get_child_count() > 0 or mi.get_script() != null:
@@ -106,6 +333,8 @@ static func _merge(scenery: Node3D, list: Array) -> void:
 	# View distance: measured to the chunk now, so widen it by the chunk's size.
 	# Props never vanish earlier than before (at most a little later).
 	var mesh_r := first.mesh.get_aabb().size.length() * 0.5
+	if first.has_meta("q_far") and float(first.get_meta("q_far")) > 0.0:
+		mmi.set_meta("q_far", float(first.get_meta("q_far")) + radius + mesh_r)
 	if first.visibility_range_end > 0.0:
 		mmi.visibility_range_end = first.visibility_range_end + radius + mesh_r
 		mmi.visibility_range_end_margin = first.visibility_range_end_margin

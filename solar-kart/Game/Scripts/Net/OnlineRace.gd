@@ -32,7 +32,7 @@ var _lost_panel: Control
 func setup(rm: RaceManager, kart: Node3D) -> void:
 	_rm = rm
 	_kart = kart
-	PadSlot.apply()                     # the kart just added drift/horn: point them at this window's pad
+	PadSlot.apply()                     # the kart just added horn: point them at this window's pad
 	_apply_perf()
 	_build_overlay()
 	_net = NetClient.shared(get_tree())
@@ -46,7 +46,7 @@ func setup(rm: RaceManager, kart: Node3D) -> void:
 	_net.reconnected.connect(_on_reconnected)
 	_rm.online_setup(_net.my_slot)
 	for p in _net.players:
-		_ensure_remote(int(p.get("id", -1)), String(p.get("name", "?")), int(p.get("slot", 0)))
+		_ensure_remote(int(p.get("id", -1)), String(p.get("name", "?")), int(p.get("slot", 0)), p.get("look", {}))
 	if _net.go_at_ms > 0:
 		_release()                      # we loaded late: the race already has its GO time
 	else:
@@ -107,9 +107,9 @@ func _physics_process(delta: float) -> void:
 	var fwd := -_kart.global_transform.basis.z
 	var yaw := atan2(-fwd.x, -fwd.z)
 	var spd := float(_kart.call("forward_speed")) if _kart.has_method("forward_speed") else 0.0
-	_net.send_state(_kart.global_position, yaw, spd, _sim_t)
+	_net.send_state(_kart.global_position, yaw, spd, _sim_t, _rm.coins if _rm != null else -1)
 
-func _ensure_remote(id: int, display_name: String, slot: int) -> RemoteKart:
+func _ensure_remote(id: int, display_name: String, slot: int, look: Variant = {}) -> RemoteKart:
 	if id == _net.my_id or id < 0:
 		return null
 	if _remotes.has(id):
@@ -117,7 +117,7 @@ func _ensure_remote(id: int, display_name: String, slot: int) -> RemoteKart:
 	var rk := RemoteKart.new()
 	rk.name = "Remote_%d" % id
 	_rm.get_parent().add_child(rk)
-	rk.setup(id, display_name, slot)
+	rk.setup(id, display_name, slot, NetProto.clean_look(look))
 	_rm.register_remote(rk, display_name, slot)
 	_remotes[id] = rk
 	return rk

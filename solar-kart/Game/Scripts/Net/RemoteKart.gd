@@ -35,12 +35,16 @@ var _interval := 0.05              # smoothed time between samples (s)
 var _delay := 0.12                 # current playback delay (s), eased towards the target
 var _render_t := -1.0              # playback clock on the sender's timeline
 
-func setup(id: int, display_name: String, slot: int) -> void:
+## look: that player's kart / skin / trail / glow (NetProto.clean_look), {} = default kart.
+func setup(id: int, display_name: String, slot: int, look := {}) -> void:
 	player_id = id
 	racer_name = display_name
 	var packed := load(MODEL) as PackedScene
 	if packed != null:
-		add_child(packed.instantiate())
+		var m := packed.instantiate()
+		m.name = "KartModel"
+		add_child(m)
+	_dress(look)
 	var tag := Label3D.new()
 	tag.text = display_name
 	tag.font_size = 56
@@ -55,6 +59,26 @@ func setup(id: int, display_name: String, slot: int) -> void:
 
 var _tag: Label3D
 var away := false
+var _trail: Node3D
+
+## Shows the cosmetics that player bought: their kart, paint, trail and underglow.
+func _dress(look: Dictionary) -> void:
+	if look.is_empty():
+		return
+	var kart := str(look.get("kart", ""))
+	var model := get_node_or_null("KartModel") as Node3D
+	if kart != "":
+		model = KartStyler.swap_model(self, kart)
+	if model != null:
+		KartStyler.apply_paint(model, KartStyler.paint_for(look))
+		KartStyler.batch(model, true)   # online karts move as one piece: ~9 draws instead of 42
+	_trail = KartStyler.make_trail(str(look.get("trail", "")))
+	if _trail != null:
+		_trail.position = Vector3(0, 0.3, KartStyler.rear_z(kart))
+		add_child(_trail)
+	var glow := KartStyler.make_glow(str(look.get("glow", "")))
+	if glow != null:
+		add_child(glow)
 
 ## The player lost their connection and is reconnecting: show a see-through ghost.
 func set_away(on: bool) -> void:
@@ -161,6 +185,8 @@ func net_velocity() -> Vector3:
 
 func _process(delta: float) -> void:
 	_update_engine_audio(delta)
+	if _trail != null:
+		_trail.set("emitting", _engine_speed > 7.0 and not away)
 	if _buf.is_empty():
 		return
 	# Playback delay: one send interval + enough room for the measured jitter.

@@ -165,7 +165,23 @@ func send_loaded() -> void:
 ## sim_t: the sender's own simulation clock (seconds) for this sample. Other
 ## players replay our kart on THIS clock, so uneven network / server timing
 ## never shows up as stutter on their screen.
-func send_state(pos: Vector3, yaw: float, speed: float, sim_t := -1.0) -> void:
+## Our equipped kart / skin / trail / glow, for the other players' screens.
+static func _my_look() -> Dictionary:
+	var out := {}
+	for k in NetProto.LOOK_KEYS:
+		var v := str(PlayerData.equipped.get(k, ""))
+		if v != "" and PlayerData.is_owned(v):
+			out[k] = v
+	return out
+
+## The kart we race with and its upgrade levels [speed, accel, nitro, handling]. The race
+## server checks them against what the wallet really bought (web/api/inventory.js).
+static func _my_kit() -> Dictionary:
+	var kart := str(PlayerData.equipped.get("kart", "red_fury"))
+	return {"kart": kart, "up": PlayerData.upgrade_levels(kart).duplicate()}
+
+## grabbed: pickups so far this match (the website pays SGA for them, server-capped).
+func send_state(pos: Vector3, yaw: float, speed: float, sim_t := -1.0, grabbed := -1) -> void:
 	if not is_open():
 		return
 	var d := {
@@ -176,6 +192,8 @@ func send_state(pos: Vector3, yaw: float, speed: float, sim_t := -1.0) -> void:
 	}
 	if sim_t >= 0.0:
 		d["c"] = snappedf(sim_t, 0.001)
+	if grabbed >= 0:
+		d["g"] = grabbed
 	_ws.send_text(NetProto.encode(d))
 
 func _process(delta: float) -> void:
@@ -224,7 +242,9 @@ func _process(delta: float) -> void:
 				_last_rx_ms = Time.get_ticks_msec()
 				var hello := {"t": "hello", "ver": NetProto.VERSION,
 					"name": _hello_name, "ticket": _ticket, "room": _want_room, "create": _want_create,
-					"auth": PlayerData.session_token}     # wallet sign-in: ranked on the leaderboard
+					"auth": PlayerData.session_token,     # wallet sign-in: ranked on the leaderboard
+					"look": _my_look(),                   # what the others see us drive
+					"kit": _my_kit()}                     # upgrade levels: the race server checks them
 				if resuming:
 					hello["resume"] = my_key
 				_ws.send_text(NetProto.encode(hello))

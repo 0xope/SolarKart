@@ -19,10 +19,10 @@ const TIP_TIME := 3.2
 
 ## Per-track mood: accent colour + one-line pitch + a track-specific tip.
 const THEMES := {
-	"tropical": {"accent": Color(0.35, 1.0, 0.55), "pitch": "Palm-lined island loop with wide, fast corners. The perfect place to learn to drift.",
-		"tip": ["ico_drift", "ISLAND LINE", "Wide sweepers reward long drifts - hold it through the bend for purple sparks."]},
-	"canyon": {"accent": Color(1.0, 0.55, 0.2), "pitch": "Fast mesa speedway with long straights and one nasty hairpin. Sand drifts eat your speed.",
-		"tip": ["ico_cone", "DODGE THE DRIFTS", "Sand patches cover half the road - aim for the clean lane beside them."]},
+	"tropical": {"accent": Color(0.35, 1.0, 0.55), "pitch": "Palm-lined island loop with wide, fast corners. The perfect place to learn the racing line.",
+		"tip": ["ico_wheel", "ISLAND LINE", "Wide sweepers reward a smooth line - stay on the gas through the bend."]},
+	"canyon": {"accent": Color(1.0, 0.55, 0.2), "pitch": "Fast mesa speedway with long straights and one nasty hairpin. Sand patches eat your speed.",
+		"tip": ["ico_cone", "DODGE THE SAND", "Sand patches cover half the road - aim for the clean lane beside them."]},
 	"downtown": {"accent": Color(1.0, 0.8, 0.2), "pitch": "Street race through Solar City. Ninety-degree corners, a tight chicane and boost pads on the boulevards.",
 		"tip": ["ico_bolt", "HIT THE PADS", "Yellow chevrons give a free speed burst. Then brake early for the corners."]},
 	"volcano": {"accent": Color(1.0, 0.35, 0.1), "pitch": "The final test: five hairpins in a row, the narrowest road and lava pools that drag you to a crawl.",

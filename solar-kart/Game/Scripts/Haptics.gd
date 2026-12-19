@@ -4,7 +4,7 @@ extends Node
 ## Controller rumble (DualShock / DualSense / Xbox / Switch Pro) that feels
 ## like a console game, not a buzz:
 ##   - one-shot PULSES with an attack/decay envelope (crashes, boosts, coins...)
-##   - continuous LAYERS that blend underneath (gravel, sand, lava, drifting,
+##   - continuous LAYERS that blend underneath (gravel, sand, lava,
 ##     nitro) and fade out by themselves if nobody refreshes them
 ##   - two motors used on purpose: STRONG (left, heavy, low thud) for impacts,
 ##     WEAK (right, light, high buzz) for texture, ticks and engine feel
@@ -22,7 +22,6 @@ const PRESETS := {
 	"nitro_cell": [[0.3, 0.05, 0.0, 0.08, 0.0], [0.25, 0.0, 0.0, 0.06, 0.1]],
 	"boost": [[0.55, 0.35, 0.06, 0.45, 0.0]],
 	"boost_pad": [[0.7, 0.45, 0.02, 0.35, 0.0]],
-	"drift_tier": [[0.4, 0.0, 0.0, 0.06, 0.0]],
 	"respawn": [[0.25, 0.1, 0.1, 0.35, 0.0], [0.0, 0.5, 0.0, 0.14, 0.45]],
 	"countdown": [[0.25, 0.0, 0.0, 0.07, 0.0]],
 	"go": [[0.6, 0.7, 0.0, 0.3, 0.0]],

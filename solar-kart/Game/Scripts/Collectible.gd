@@ -32,6 +32,7 @@ var _flying := false
 var _fly_speed := 0.0
 var _respawn_left := 0.0
 var _find_cd := 0.0
+var _sleep := 0.0                  # far away: seconds until the next distance check
 var _rm: Node
 # Shared by every coin / nitro cell: one texture, one material per type, one
 # quad (instead of ~60 copies built one pixel at a time while the track loads).
@@ -50,6 +51,8 @@ func _ready() -> void:
 		_visual.position.y = hover_height
 	var area := get_node_or_null("Area3D") as Area3D
 	if area != null:
+		area.collision_layer = 0          # nothing needs to find coins: one-way sensor (cheaper physics)
+		area.monitorable = false
 		area.body_entered.connect(_on_body_entered)
 		_collision_shape = area.get_node_or_null("CollisionShape3D") as CollisionShape3D
 		if _collision_shape != null:
@@ -57,24 +60,71 @@ func _ready() -> void:
 			sphere.radius = pickup_radius
 			_collision_shape.shape = sphere
 			_collision_shape.position = Vector3(0, 1.2, 0)
+	_merge_visual()
 	_build_halo()
 	_set_view_distance()
 
 ## Coins further than this are under a pixel or two (and in the fog), so the
 ## GPU skips them. Keeps ~150 extra draw calls off the screen on long straights.
+## LOW (phones) draws them a bit less far: still ~5 s of warning at top speed.
 const VIEW_DIST := 260.0
+const VIEW_DIST_LOW := 170.0
 
 func _set_view_distance() -> void:
+	var dist := VIEW_DIST_LOW if GameSettings.level() == 0 else VIEW_DIST
 	if _halo != null:
-		_halo.visibility_range_end = VIEW_DIST + 40.0
+		_halo.visibility_range_end = dist + 40.0
 	if _visual == null:
 		return
 	for n in _visual.find_children("*", "GeometryInstance3D", true, false):
 		var g := n as GeometryInstance3D
 		if g.visibility_range_end <= 0.0:
-			g.visibility_range_end = VIEW_DIST
+			g.visibility_range_end = dist
 	if _visual is GeometryInstance3D and (_visual as GeometryInstance3D).visibility_range_end <= 0.0:
-		(_visual as GeometryInstance3D).visibility_range_end = VIEW_DIST
+		(_visual as GeometryInstance3D).visibility_range_end = dist
+
+## A coin is two meshes (disc + star) and a nitro cell three, each its own draw call.
+## Pieces with the same material become one mesh, built once per pickup type and
+## shared by every copy on the track (~40 fewer draw calls on a busy straight).
+static var _merged := {}
+
+func _merge_visual() -> void:
+	if _visual == null:
+		return
+	var parts: Array = []
+	for c in _visual.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null and (c as MeshInstance3D).material_override == null:
+			parts.append(c)
+	if parts.size() < 2:
+		return
+	var key := scene_file_path if scene_file_path != "" else str(int(collectible_type))
+	var am: ArrayMesh = _merged.get(key)
+	if am == null:
+		var tools := {}
+		var order: Array = []
+		for p in parts:
+			var mi := p as MeshInstance3D
+			for s in mi.mesh.get_surface_count():
+				var mat := mi.get_active_material(s)
+				if not tools.has(mat):
+					var st := SurfaceTool.new()
+					st.begin(Mesh.PRIMITIVE_TRIANGLES)
+					tools[mat] = st
+					order.append(mat)
+				(tools[mat] as SurfaceTool).append_from(mi.mesh, s, mi.transform)
+		am = ArrayMesh.new()
+		for mat in order:
+			(tools[mat] as SurfaceTool).commit(am)
+			am.surface_set_material(am.get_surface_count() - 1, mat)
+		_merged[key] = am
+	var out := MeshInstance3D.new()
+	out.name = "Merged"
+	out.mesh = am
+	out.cast_shadow = (parts[0] as MeshInstance3D).cast_shadow
+	_visual.add_child(out)
+	for p in parts:
+		_visual.remove_child(p)
+		(p as Node).queue_free()
 
 func _color() -> Color:
 	return Color(1.0, 0.82, 0.15) if collectible_type == CollectibleType.SOLAR_COIN else Color(0.2, 0.85, 1.0)
@@ -122,8 +172,16 @@ func _process(delta: float) -> void:
 		if _find_cd <= 0.0:
 			_find_cd = 1.0
 			_kart = get_tree().root.find_child("PlayerKart", true, false) as Node3D
-	if not _flying and _kart != null and _kart.global_position.distance_squared_to(global_position) > FAR_SQ:
-		return                            # far away: nobody can see it bob, skip the work
+	if not _flying and _kart != null:
+		if _sleep > 0.0:
+			_sleep -= delta               # still asleep: no distance check this frame
+			return
+		var d2 := _kart.global_position.distance_squared_to(global_position)
+		if d2 > FAR_SQ:
+			# Far away: nobody can see it bob. A kart can't close the gap faster than
+			# ~70 m/s, so check again only when it could possibly be near.
+			_sleep = clampf((sqrt(d2) - sqrt(FAR_SQ)) / 70.0, 0.05, 1.5)
+			return
 
 	if not _flying:
 		_visual.position.y = hover_height + sin(_time * float_speed) * float_height
@@ -193,6 +251,7 @@ func _collect(body: Node) -> void:
 		_spawn_text(body, pos, "+NITRO", _color())
 
 func reset_collectible() -> void:
+	_sleep = 0.0
 	_collected = false
 	_flying = false
 	_fly_speed = 0.0

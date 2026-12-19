@@ -90,9 +90,9 @@ const FEATURES := {
 	"skin_solar": ["COLOUR-SHIFT PEARL", "GOLD SWEEP + GOLD FLAKES", "PULSING GOLD TRIM"],
 	"skin_magma": ["GLOWING EMBER FLAKES", "PULSING LAVA TRIM"],
 	"skin_glacier": ["ICY EDGE LIGHT", "FROST SPARKLE"],
-	"trail_rainbow": ["TWIN FLOWING RAINBOWS", "RAINBOW SPARKS", "FOLLOWS EVERY DRIFT"],
-	"trail_gold": ["TWIN SHIMMERING GOLD RIBBONS", "FALLING GOLD DUST", "FOLLOWS EVERY DRIFT"],
-	"trail_fire": ["TWIN FLAME RIBBONS", "RISING EMBERS", "FOLLOWS EVERY DRIFT"],
+	"trail_rainbow": ["TWIN FLOWING RAINBOWS", "RAINBOW SPARKS", "FOLLOWS EVERY TURN"],
+	"trail_gold": ["TWIN SHIMMERING GOLD RIBBONS", "FALLING GOLD DUST", "FOLLOWS EVERY TURN"],
+	"trail_fire": ["TWIN FLAME RIBBONS", "RISING EMBERS", "FOLLOWS EVERY TURN"],
 	"trail_neon": ["PINK + CYAN NEON WAVES", "NEON SPARKS"],
 	"trail_plasma": ["CRACKLING PLASMA RIBBONS", "ENERGY MOTES"],
 	"trail_ice": ["TWIN FROST RIBBONS", "ICE CRYSTALS"],
@@ -225,11 +225,116 @@ static func _strip_extras(n: Node) -> void:
 		else:
 			_strip_extras(c)
 
+# ------------------------------------------------------------------ draw-call saver
+## Karts are built from ~42 small pieces, and each piece costs a draw call (4 karts on
+## screen = ~170 draws, the biggest cost on phones). batch() merges the pieces that move
+## together into one mesh with one surface per material: Red Fury 42 -> ~19 draws for the
+## player (wheels still spin and steer), ~9 for AI / online karts (rigid = whole kart moves
+## as one). The original pieces stay, hidden, so lookups by name keep working, and
+## batch() can run again after a repaint (it undoes the last batch first).
+const _ANIMATED := ["Body", "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR",
+	"Wheel_FL_Spin", "Wheel_FR_Spin", "Wheel_RL_Spin", "Wheel_RR_Spin"]
+
+static func batch(model: Node3D, rigid := false) -> void:
+	if model == null:
+		return
+	unbatch(model)
+	model.set_meta("sk_batched", rigid)
+	var groups := {}
+	for n in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or not mi.visible or mi.has_meta("sk_batch") or mi.material_override != null \
+				or mi.skeleton != NodePath("") and mi.get_node_or_null(mi.skeleton) is Skeleton3D \
+				or (mi.mesh is ArrayMesh and (mi.mesh as ArrayMesh).get_blend_shape_count() > 0) or not _visible_up_to(mi, model):
+			continue
+		var anchor := _batch_anchor(mi, model, rigid)
+		if not groups.has(anchor):
+			groups[anchor] = []
+		(groups[anchor] as Array).append(mi)
+	for anchor in groups:
+		var parts: Array = groups[anchor]
+		if parts.size() < 2:
+			continue
+		var tools := {}           # material -> SurfaceTool
+		var order: Array = []
+		for p in parts:
+			var mi := p as MeshInstance3D
+			var xf := _rel(mi, anchor)
+			for s in mi.mesh.get_surface_count():
+				if (mi.mesh is ArrayMesh and (mi.mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES):
+					continue
+				var mat := mi.get_active_material(s)
+				if not tools.has(mat):
+					var st := SurfaceTool.new()
+					st.begin(Mesh.PRIMITIVE_TRIANGLES)
+					tools[mat] = st
+					order.append(mat)
+				(tools[mat] as SurfaceTool).append_from(mi.mesh, s, xf)
+		var am := ArrayMesh.new()
+		for mat in order:
+			(tools[mat] as SurfaceTool).commit(am)
+			am.surface_set_material(am.get_surface_count() - 1, mat)
+		var out := MeshInstance3D.new()
+		out.name = "SKBatch"
+		out.mesh = am
+		out.set_meta("sk_batch", true)
+		var first := parts[0] as MeshInstance3D
+		out.cast_shadow = first.cast_shadow
+		out.layers = first.layers
+		(anchor as Node).add_child(out)
+		for p in parts:
+			(p as MeshInstance3D).visible = false
+			(p as MeshInstance3D).set_meta("sk_hidden", true)
+
+static func unbatch(model: Node) -> void:
+	if model == null:
+		return
+	if model.has_meta("sk_batched"):
+		model.remove_meta("sk_batched")
+	for n in model.find_children("SKBatch*", "MeshInstance3D", true, false):
+		n.get_parent().remove_child(n)
+		n.queue_free()
+	for n in model.find_children("*", "MeshInstance3D", true, false):
+		if n.has_meta("sk_hidden"):
+			(n as MeshInstance3D).visible = true
+			n.remove_meta("sk_hidden")
+
+## The nearest parent that the game moves on its own (body lean, wheel spin / steer).
+static func _batch_anchor(mi: Node, model: Node3D, rigid: bool) -> Node3D:
+	if rigid:
+		return model
+	var p := mi.get_parent()
+	while p != null and p != model:
+		if String(p.name) in _ANIMATED:
+			return p as Node3D
+		p = p.get_parent()
+	return model
+
+## Transform of n in the space of anchor (works before the kart is in the tree).
+static func _rel(n: Node3D, anchor: Node) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var p: Node = n
+	while p != null and p != anchor:
+		if p is Node3D:
+			xf = (p as Node3D).transform * xf
+		p = p.get_parent()
+	return xf
+
+static func _visible_up_to(n: Node, anchor: Node) -> bool:
+	var p := n
+	while p != null and p != anchor:
+		if p is Node3D and not (p as Node3D).visible:
+			return false
+		p = p.get_parent()
+	return true
+
 # ------------------------------------------------------------------ paint
 ## Repaints a kart model. Empty id = factory paint.
 static func apply_paint(root: Node, paint_id: String) -> void:
 	var cid := chassis_of(root)
 	_paint(root, PAINTS.get(paint_id, []), paint_id, cid, CHASSIS[cid])
+	if root.has_meta("sk_batched") and root is Node3D:     # merged kart: merge again with the new paint
+		batch(root as Node3D, bool(root.get_meta("sk_batched")))
 
 static func _norm(s: String) -> String:
 	return s.replace(".", "_").to_lower()
@@ -242,6 +347,8 @@ static func _has_name(list: Array, nm: String) -> bool:
 	return false
 
 static func _paint(n: Node, p: Array, paint_id: String, cid: String, spec: Dictionary) -> void:
+	if n.has_meta("sk_batch"):
+		return
 	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
 		var mi := n as MeshInstance3D
 		if not mi.has_meta("sk_names"):
@@ -599,3 +706,4 @@ static func style_bot(bot: Node3D, rng: RandomNumberGenerator) -> void:
 	var ids := PAINTS.keys()
 	ids.append("")
 	apply_paint(model, str(ids[rng.randi() % ids.size()]))
+	batch(model, true)          # AI karts move as one piece: whole kart in ~9 draws

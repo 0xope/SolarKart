@@ -8,7 +8,7 @@ extends Node
 ##   - MODES: Time Trial (no bots), Elimination (last place out every lap),
 ##     Coin Rush (2-minute coin hunt), or a normal Race
 ##   - LAP MEDALS + lap splits against your best
-##   - CHALLENGES (tracked live: crashes, drift time, nitro use, coins)
+##   - CHALLENGES (tracked live: crashes, nitro use, coins)
 ## Results go to FreeRaceData only - never to coins / XP / stats / leaderboard.
 
 const HUD_SKIN := preload("res://Game/UI/RaceHud/RaceHudSkin.gd")
@@ -34,7 +34,6 @@ var _laps: Array = []
 var _splits: Array = []
 var _best_lap_before := 0.0
 # challenge tracking
-var _drift_time := 0.0
 var _nitro_used := false
 var _crash_base := 0
 # elimination
@@ -85,7 +84,6 @@ func _on_race_started() -> void:
 	_lap_start = 0.0
 	_laps.clear()
 	_splits.clear()
-	_drift_time = 0.0
 	_nitro_used = false
 	_crash_base = int(_kart.get("wall_hits")) if "wall_hits" in _kart else 0
 	_elim_round = 0
@@ -155,8 +153,6 @@ func _physics_process(delta: float) -> void:
 		_rec_t = 0.0
 		_record_sample()
 	# challenge tracking
-	if _kart.has_method("is_drifting") and bool(_kart.call("is_drifting")):
-		_drift_time += delta
 	var nitro: Variant = _kart.get("nitro")
 	if nitro != null and is_instance_valid(nitro) and nitro.has_method("is_active") and nitro.is_active():
 		_nitro_used = true
@@ -271,8 +267,8 @@ func on_finish(place: int, total: int, race_time: float, coins: int, forced: boo
 			ids.append("no_nitro")
 	if finished_clean and crashes == 0:
 		ids.append("clean")
-	if _drift_time >= 20.0:
-		ids.append("drift")
+	if mode == "race" and coins >= 25:
+		ids.append("coins")
 	if int(res["medal"]) >= 0 and int(res["medal"]) <= 1 and mode != "coin_rush":
 		ids.append("gold")
 	if mode == "elimination" and place == 1 and not eliminated:

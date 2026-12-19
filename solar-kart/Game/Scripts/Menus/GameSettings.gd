@@ -20,6 +20,10 @@ const PARTICLES := [0.35, 0.6, 1.0]
 ## each one still costs a draw call, which is what makes browsers slow. 0 = no limit.
 const SMALL_CULL := [38.0, 60.0, 0.0]
 const SMALL_SIZE := 2.5
+## Track scenery view distance per level (trees, cacti, trackside props, cars...).
+## The world is drawn 360 pixels high, so far props are a pixel or two: LOW / MED
+## stop drawing them sooner (fewer draw calls and triangles on phones).
+const SCENERY_RANGE := [0.55, 0.8, 1.0]
 
 static var _loaded := false
 
@@ -33,6 +37,12 @@ const BUS_BASE := {"Music": -6.0, "SFX": 0.0, "Engine": -3.0, "UI": -3.0, "Ambie
 static var pixel_filter := true
 static var quality := AUTO          # 0 low, 1 med, 2 high, 3 auto
 static var auto_level := -1         # level AUTO is using right now (PerfGuard moves it)
+## AUTO only: still too slow on LOW -> "saver": the world is drawn at 3/4 size
+## (270 pixel rows instead of 360, same pixel-art look, chunkier) and scenery stops
+## a little sooner. Set by PerfGuard, never by hand.
+static var saver := false
+const SAVER_SCALE := 0.75
+const SAVER_RANGE := 0.4
 static var _scene_pixelated := false
 static var _resize_hooked := false
 static var fullscreen := true
@@ -173,11 +183,15 @@ static func level() -> int:
 static func render_scale() -> float:
 	var q := level()
 	var tree := Engine.get_main_loop() as SceneTree
+	var k := SAVER_SCALE if saving() else 1.0
 	if pixel_filter and _scene_pixelated and tree != null:
 		var h := float(tree.root.size.y)
 		if h > 1.0:
-			return clampf(PIXEL_H * PIXEL_OVERSAMPLE[q] / h, 0.25, 1.0)
-	return QUALITY_SCALE[q]
+			return clampf(PIXEL_H * PIXEL_OVERSAMPLE[q] * k / h, 0.2, 1.0)
+	return QUALITY_SCALE[q] * k
+
+static func saving() -> bool:
+	return saver and quality == AUTO and level() == 0
 
 static func apply_scale() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -196,6 +210,9 @@ static func apply_scene(root: Node) -> void:
 	_apply_pixel(root)
 	_apply_quality(root)
 	apply_scale()
+	for v in root.find_children("PixelView", "", true, false):   # world picture size follows the saver step
+		if v.has_method("_resize") and v.is_inside_tree():
+			v.call("_resize")
 
 static func _set_pixel_view(rect: CanvasItem, on: bool) -> void:
 	var host := rect.get_parent()
@@ -268,6 +285,7 @@ static func _apply_quality(root: Node) -> void:
 			p.set_meta("q_amount", p.amount)
 		p.amount = maxi(1, int(float(int(p.get_meta("q_amount"))) * PARTICLES[q]))
 	_apply_small_cull(root, q)
+	_apply_scenery_range(root, q)
 
 ## Distance limit for small meshes (see SMALL_CULL). Objects that already have their own
 ## visibility range are left alone; the original range is kept so a level change undoes it.
@@ -285,6 +303,17 @@ static func _apply_small_cull(root: Node, q: int) -> void:
 			g.visibility_range_end = 0.0
 			continue
 		g.visibility_range_end = cut * clampf(d, 0.6, 1.6)      # bigger things stay a bit longer
+
+static func _apply_scenery_range(root: Node, q: int) -> void:
+	var f: float = SAVER_RANGE if saving() else SCENERY_RANGE[q]
+	for s in root.find_children("Scenery", "Node3D", true, false):
+		for n in s.find_children("*", "GeometryInstance3D", true, false):
+			var g := n as GeometryInstance3D
+			if not g.has_meta("q_far"):
+				g.set_meta("q_far", g.visibility_range_end)
+			var far := float(g.get_meta("q_far"))
+			if far > 0.0:
+				g.visibility_range_end = far * f
 
 static func _is_player_part(n: Node) -> bool:
 	var p := n

@@ -6,8 +6,8 @@ const TiltInput := preload("res://Game/Scripts/TiltInput.gd")
 ## TouchControls.tscn (move the buttons there):
 ##   Steer        left / right arrows (hidden while TILT STEERING works)
 ##   LeftTilt     TILT STEERING on: the left thumb only brakes
-##   RightAuto    AUTO GAS on (default): the kart accelerates by itself; drift (big), nitro, brake
-##   RightManual  AUTO GAS off: hold GAS (big), brake, nitro, drift
+##   RightAuto    AUTO GAS on (default): the kart accelerates by itself; nitro (big), brake
+##   RightManual  AUTO GAS off: hold GAS (big), brake, nitro
 ## Each button has an invisible hit shape bigger than its picture (hit_big / hit_small /
 ## hit_steer in the scene), so a slightly missed thumb still counts.
 ## On touch devices the bottom HUD widgets are lifted so thumbs don't cover them.

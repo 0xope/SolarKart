@@ -48,40 +48,23 @@ extends CharacterBody3D
 @export var steer_response := 9.0     # how fast steering ramps in (higher = snappier)
 @export var steer_return := 14.0      # how fast steering re-centres
 
-@export_group("Drift (realistic)")
-@export var drift_min_speed := 13.0
-@export var slide_grip_throttle := 2.6   # rear grip while sliding on throttle (lower = longer slides)
-@export var slide_grip_coast := 6.5      # lift off the gas -> tyres bite, car straightens
-@export var handbrake_grip := 1.4        # rear grip with the handbrake held
-@export var handbrake_decel := 9.0
-@export var slide_turn_mult := 1.5       # steering authority while sideways
-@export var throttle_oversteer := 1.1    # throttle swings the tail further out
+@export_group("Slides (ice only)")
 @export var yaw_response := 6.0          # rotational inertia (lower = heavier car)
 @export var slide_scrub := 2.5           # speed lost while sideways
 @export var max_slip_angle := 1.05       # ~60 deg before the car resists spinning
-@export var drift_tier_times := PackedFloat32Array([0.9, 1.9, 3.0])   # blue / orange / purple sparks
-@export var drift_boost_times := PackedFloat32Array([0.5, 0.9, 1.4])  # mini-turbo length per tier
-@export var drift_boost_mult := 1.18
+@export var boost_pad_mult := 1.18       # top-speed lift while a boost pad burst runs
 
 @export_group("Coins")
 @export var coin_speed_bonus := 0.012    # +1.2% top speed per coin
 @export var max_coin_bonus := 10
 
 var _raw_steer := 0.0
-var _drifting := false
-var _drift_dir := 0.0
-var _drift_time := 0.0
-var _drift_tier := 0
 var _mt_time := 0.0
-var _spark_timer := 0.0
 var _body_yaw := 0.0
 var _model_node: Node3D
-var _mt_tier := 0
 var _track_path: Node
 var _track_path_checked := false
 var _yaw_rate := 0.0
-var _slide_exit := 0.0
-var _brake_window := 0.0
 var _coin_bonus := 0
 
 @onready var nitro: NitroController = $NitroController
@@ -181,7 +164,6 @@ func _ready() -> void:
 	_cache_visual_nodes()
 	_build_fx_particles()
 	_model_node = get_node_or_null("KartModel") as Node3D
-	_ensure_drift_action()
 	GameSettings.ensure_loaded()
 	GameSettings.apply_scene(get_tree().root)
 	PerfGuard.attach(get_tree().current_scene)   # quality AUTO: keeps the FPS up
@@ -197,6 +179,7 @@ func _apply_loadout() -> void:
 	var model := KartStyler.swap_model(self, kart_id)
 	if model != null:
 		KartStyler.apply_paint(model, KartStyler.paint_for(lo))
+		KartStyler.batch(model)         # fewer draw calls; wheels still spin and steer
 	# Online races: same handling for everyone (looks stay, stats don't change).
 	if KartStyler.chassis_for(kart_id) == "sand_hopper" and not GameSession.online:
 		max_forward_speed *= 0.95
@@ -277,7 +260,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_road_surface()
 	_read_inputs(delta)
-	_update_drift(delta)
+	_mt_time = maxf(0.0, _mt_time - delta)   # boost pad burst
 	_update_steering_rotation(delta)
 	_update_speed(delta)
 	_update_nitro(delta)
@@ -341,19 +324,6 @@ func _read_inputs(delta: float) -> void:
 	_throttle_input = accel - brk
 
 func _update_steering_rotation(delta: float) -> void:
-	if _drifting:
-		# Sliding: the car rotates with inertia while its velocity keeps going
-		# the way it was travelling -> real oversteer / countersteer feel.
-		var throttle := clampf(_throttle_input, 0.0, 1.0)
-		var tail := clampf(absf(_lateral_speed) / 6.0, 0.0, 1.0)
-		var target := -_steer_input * turn_rate * slide_turn_mult
-		target += signf(_lateral_speed) * throttle_oversteer * throttle * tail
-		var slip_angle := atan2(absf(_lateral_speed), maxf(absf(_forward_speed), 0.1))
-		if slip_angle > max_slip_angle:
-			target -= signf(_lateral_speed) * (slip_angle - max_slip_angle) * 6.0   # resist spinning out
-		_yaw_rate = move_toward(_yaw_rate, target, yaw_response * turn_rate * delta)
-		_rotate_keep_velocity(_yaw_rate * delta)
-		return
 	if absf(_forward_speed) < 0.3:
 		_yaw_rate = 0.0
 		return
@@ -384,8 +354,7 @@ func _rotate_keep_velocity(angle: float) -> void:
 
 func _update_speed(delta: float) -> void:
 	var accelerating := Input.is_action_pressed("accelerate")
-	# While sliding, brake + gas together is a power-slide, not a stop.
-	var braking := Input.is_action_pressed("brake") and not (_drifting and accelerating)
+	var braking := Input.is_action_pressed("brake")
 	# On ice the tyres spin / lock: less drive and less stopping power.
 	var traction := lerpf(1.0, ice_traction, _ice_amount())
 
@@ -409,17 +378,12 @@ func _update_speed(delta: float) -> void:
 		_forward_speed = move_toward(_forward_speed, 0.0, coast_deceleration * delta)
 		_forward_speed *= (1.0 - 0.08 * delta)
 
-	if _drifting:
-		if Input.is_action_pressed("drift"):
-			_forward_speed = move_toward(_forward_speed, 0.0, handbrake_decel * delta)
-		var sideways := clampf(absf(_lateral_speed) / 8.0, 0.0, 1.0)
-		_forward_speed = move_toward(_forward_speed, 0.0, slide_scrub * sideways * delta)
 	if _offroad_depth > 0.0:
 		_forward_speed = move_toward(_forward_speed, 0.0, off_road_drag * _offroad_depth * delta)
 	if hazard_speed_mult < 1.0 and _forward_speed > max_forward_speed * hazard_speed_mult:
 		# sand / lava bite: pull the kart down to the patch's speed cap
 		_forward_speed = move_toward(_forward_speed, max_forward_speed * hazard_speed_mult, off_road_drag * 3.0 * delta)
-	if not _drifting and absf(_steer_input) > sharp_steer_threshold and absf(_forward_speed) > steering_full_speed * 0.5:
+	if absf(_steer_input) > sharp_steer_threshold and absf(_forward_speed) > steering_full_speed * 0.5:
 		_forward_speed = move_toward(_forward_speed, 0.0, turn_drag * delta)
 
 func _update_nitro(delta: float) -> void:
@@ -436,21 +400,11 @@ func _apply_velocity(delta: float) -> void:
 	var target_slip := 0.0
 	var grip := lateral_grip
 	var slip_ratio := clampf(absf(_forward_speed) / max_forward_speed, 0.0, 1.0)
-	if _drifting:
-		# Rear tyres have lost traction: very low grip, sideways speed lingers.
-		if Input.is_action_pressed("drift"):
-			grip = handbrake_grip
-		elif _throttle_input > 0.2:
-			grip = slide_grip_throttle
-		else:
-			grip = slide_grip_coast
-		var cap := absf(_forward_speed) * 1.4 + 2.0
-		_lateral_speed = clampf(_lateral_speed, -cap, cap)
-	elif absf(_steer_input) > 0.1 and absf(_forward_speed) > 10.0:
+	if absf(_steer_input) > 0.1 and absf(_forward_speed) > 10.0:
 		target_slip = -_steer_input * max_lateral_slip * slip_ratio
 	grip *= track_grip
 	var ice := _ice_amount()
-	if ice > 0.0 and not _drifting:
+	if ice > 0.0:
 		# The travel direction swings back toward the nose (speed is mostly kept,
 		# ice has little friction); only a little speed scrubs off while sideways.
 		if _forward_speed > 4.0:
@@ -604,14 +558,10 @@ static func _fx_meshes() -> void:
 		_fx_box = BoxMesh.new()
 		_fx_box.size = Vector3(0.14, 0.14, 0.14)
 
-## Tyre dust and drift sparks: two particle emitters per kart, built once.
-## (They used to spawn up to ~75 nodes + materials a second while drifting,
-## each its own draw call - heavy on phones and in the browser.) Same look:
-## dust puffs grow x1.8 and fade in 0.25 s, sparks fly up/back and fade in 0.22 s.
+## Tyre dust: one particle emitter per kart, built once (cheap on phones and
+## in the browser). Dust puffs grow x1.8 and fade in 0.25 s.
 var _dust: CPUParticles3D
-var _sparks_fx: CPUParticles3D
 var _hit_fx: CPUParticles3D
-var _spark_scale_tier := -1
 
 func _build_fx_particles() -> void:
 	_fx_meshes()
@@ -624,18 +574,12 @@ func _build_fx_particles() -> void:
 	_dust.scale_amount_min = 1.8
 	_dust.scale_amount_max = 1.8
 	_dust.scale_amount_curve = grow
-	_sparks_fx = _fx_emitter(_fx_box, 6 if low else 12, 0.22,
-		PackedVector3Array([Vector3(-0.8, 0.25, 1.5), Vector3(0.8, 0.25, 1.5)]))
 	_hit_fx = _fx_emitter(_fx_box, 6 if low else 14, 0.38, PackedVector3Array([Vector3.ZERO]))
 	_hit_fx.one_shot = true
 	_hit_fx.explosiveness = 1.0
 	_hit_fx.spread = 55.0
 	_hit_fx.gravity = Vector3(0.0, -14.0, 0.0)
 	_hit_fx.top_level = true
-	_sparks_fx.direction = Vector3(0.0, 0.66, 0.75)
-	_sparks_fx.spread = 35.0
-	_sparks_fx.initial_velocity_min = 4.0
-	_sparks_fx.initial_velocity_max = 5.5
 
 ## Sent with every visible hit, for map effects (Ice Peak's snow burst). Nothing listens on other maps.
 signal wall_hit(at: Vector3, normal: Vector3, impact: float)
@@ -716,7 +660,7 @@ func respawn_at(target_transform: Transform3D) -> void:
 	if nitro != null and nitro.is_active():
 		nitro.reset()
 	reset_physics_interpolation()
-	_cancel_drift()
+	_clear_boost()
 
 	_spawn_respawn_vfx(target_transform.origin)
 
@@ -786,13 +730,12 @@ func reset_to_transform(t: Transform3D) -> void:
 	if nitro != null:
 		nitro.reset()
 	reset_physics_interpolation()
-	_cancel_drift()
+	_clear_boost()
 
 func set_controls_enabled(enabled: bool) -> void:
 	_controls_enabled = enabled
 	if not enabled:
-		_cancel_drift()
-	if not enabled:
+		_clear_boost()
 		_forward_speed = 0.0
 		_lateral_speed = 0.0
 		velocity = Vector3.ZERO
@@ -800,7 +743,7 @@ func set_controls_enabled(enabled: bool) -> void:
 func _effective_max_speed() -> float:
 	var n_mult := nitro.speed_multiplier_value() if nitro != null else 1.0
 	if _mt_time > 0.0:
-		n_mult = maxf(n_mult, drift_boost_mult)
+		n_mult = maxf(n_mult, boost_pad_mult)
 	var coin_mult := 1.0 + coin_speed_bonus * float(_coin_bonus)
 	return max_forward_speed * _surface_speed_multiplier * n_mult * coin_mult * hazard_speed_mult
 
@@ -830,125 +773,17 @@ func forward_speed() -> float:
 func is_nitro_active() -> bool:
 	return (nitro != null and nitro.is_active()) or _mt_time > 0.0
 
-# ------------------------------------------------------------------ drift
+# ------------------------------------------------------------------ boost pad
 
-func _ensure_drift_action() -> void:
-	if InputMap.has_action("drift"):
-		return
-	InputMap.add_action("drift", 0.5)
-	var key := InputEventKey.new()
-	key.physical_keycode = KEY_SHIFT
-	InputMap.action_add_event("drift", key)
-	var pad := InputEventJoypadButton.new()
-	pad.button_index = JOY_BUTTON_RIGHT_SHOULDER
-	InputMap.action_add_event("drift", pad)
-
-func _update_drift(delta: float) -> void:
-	_mt_time = maxf(0.0, _mt_time - delta)
-	var handbrake := Input.is_action_pressed("drift")
-	var accel := Input.is_action_pressed("accelerate")
-	var brake := Input.is_action_pressed("brake")
-	if Input.is_action_just_pressed("brake") and _forward_speed > drift_min_speed:
-		_brake_window = 0.45
-	_brake_window = maxf(0.0, _brake_window - delta)
-	var steering := absf(_raw_steer) > 0.35
-	if not _drifting:
-		if _forward_speed > drift_min_speed and steering and _is_on_road:
-			if handbrake:
-				_start_slide(1.25)   # handbrake: tail snaps out
-			elif accel and (brake or (_brake_window > 0.0 and Input.is_action_just_pressed("accelerate"))):
-				_start_slide(0.9)    # brake-tap / brake+gas: weight-shift slide
-		return
-
-	var lat := absf(_lateral_speed)
-	if lat > 0.3:
-		_drift_dir = signf(_lateral_speed)
-	if handbrake or lat > 1.2:
-		_slide_exit = 0.0
-	else:
-		_slide_exit += delta
-	if _slide_exit > 0.2 or absf(_forward_speed) < drift_min_speed * 0.5:
-		_end_drift()
-		return
-	# Reward: longer and wider slides charge the mini-turbo faster.
-	_drift_time += delta * clampf(lat / 6.0, 0.3, 1.5)
-	var tier := 0
-	for i in drift_tier_times.size():
-		if _drift_time >= drift_tier_times[i]:
-			tier = i + 1
-	if tier != _drift_tier and tier > _drift_tier:
-		Haptics.play("drift_tier", 0.8 + 0.25 * float(tier))
-	if tier != _drift_tier:
-		_drift_tier = tier
-		if audio_manager != null and audio_manager.has_method("play_ui_click"):
-			audio_manager.play_ui_click()
-	_update_drift_sparks(lat > 2.0)
-
-func _start_slide(kick: float) -> void:
-	_drifting = true
-	_drift_time = 0.0
-	_drift_tier = 0
-	_slide_exit = 0.0
-	_drift_dir = -signf(_raw_steer)
-	_yaw_rate = -signf(_raw_steer) * turn_rate * kick
-	_body_pitch_velocity += 0.5
-
-func _end_drift() -> void:
-	_update_drift_sparks(false)
-	if _drift_tier > 0:
-		Haptics.pulse(0.35 + 0.15 * float(_drift_tier), 0.2 + 0.15 * float(_drift_tier), 0.25 + 0.1 * float(_drift_tier), 0.04)
-		var idx := mini(_drift_tier, drift_boost_times.size()) - 1
-		_mt_time = drift_boost_times[idx]
-		_mt_tier = _drift_tier
-		if nitro != null:
-			nitro.add_charge(6.0 * float(_drift_tier))   # drifting refills nitro
-		_shake_camera(0.15 + 0.08 * float(_drift_tier))
-		_forward_speed += 2.0 * float(_drift_tier)
-		_body_pitch_velocity -= 1.4
-		if audio_manager != null and audio_manager.has_method("play_nitro"):
-			audio_manager.play_nitro()
-	_drifting = false
-	_drift_tier = 0
-	_drift_time = 0.0
-
-func _cancel_drift() -> void:
-	_update_drift_sparks(false)
-	_drifting = false
-	_drift_tier = 0
-	_drift_time = 0.0
+## Stops a boost-pad burst and straightens the body (respawn, reset, controls off).
+func _clear_boost() -> void:
 	_mt_time = 0.0
 	_yaw_rate = 0.0
-	_slide_exit = 0.0
 	_body_yaw = 0.0
 	if _model_node != null:
 		_model_node.rotation.y = 0.0
 
-func _drift_color() -> Color:
-	match _drift_tier:
-		1: return Color(0.3, 0.75, 1.0)
-		2: return Color(1.0, 0.6, 0.15)
-		3: return Color(0.85, 0.4, 1.0)
-	return Color(1.0, 1.0, 0.9)
-
-func _update_drift_sparks(on: bool) -> void:
-	if _sparks_fx == null:
-		return
-	if on:
-		_sparks_fx.color = _drift_color()
-		if _spark_scale_tier != _drift_tier:
-			_spark_scale_tier = _drift_tier
-			var sc := 1.0 + 0.35 * float(_drift_tier)
-			_sparks_fx.scale_amount_min = sc
-			_sparks_fx.scale_amount_max = sc
-	_sparks_fx.emitting = on
-
 ## HUD helpers
-func is_drifting() -> bool:
-	return _drifting
-
-func drift_tier() -> int:
-	return _drift_tier
-
 func mini_turbo_active() -> bool:
 	return _mt_time > 0.0
 
@@ -957,13 +792,10 @@ func boost_level() -> float:
 	var n := nitro.boost_level() if nitro != null else 0.0
 	return maxf(n, 1.0 if _mt_time > 0.0 else 0.0)
 
-## Flame tint: cyan for nitro, spark colour for a mini-turbo.
+## Flame tint: cyan for nitro, blue for a boost pad.
 func boost_color() -> Color:
 	if nitro != null and nitro.boost_level() > 0.05:
 		return Color(0.45, 0.85, 1.0)
-	match _mt_tier:
-		2: return Color(1.0, 0.6, 0.15)
-		3: return Color(0.85, 0.4, 1.0)
 	return Color(0.3, 0.75, 1.0)
 
 func _shake_camera(amount: float) -> void:
@@ -974,7 +806,7 @@ func _shake_camera(amount: float) -> void:
 	if cam != null and cam.has_method("apply_shake"):
 		cam.apply_shake(amount)
 
-## Boost pad (HazardZone): short mini-turbo burst, same feel as a drift boost.
+## Boost pad (HazardZone): short turbo burst.
 func apply_boost_pad(seconds := 0.9) -> void:
 	Haptics.play("boost_pad")
 	_mt_time = maxf(_mt_time, seconds)
@@ -1060,7 +892,7 @@ func _update_kart_contacts(delta: float) -> void:
 	# side-by-side rubbing: a continuous grind instead of machine-gun pulses
 	Haptics.layer("rub", 0.3 * rub, 0.12 * rub)
 
-## Continuous rumble under everything: road surface, hazards, drifting,
+## Continuous rumble under everything: road surface, hazards,
 ## nitro and wall scraping. Refreshed every frame, fades out by itself.
 func _update_rumble(_delta: float) -> void:
 	var spd := clampf(absf(_forward_speed) / max_forward_speed, 0.0, 1.0)
@@ -1083,12 +915,6 @@ func _update_rumble(_delta: float) -> void:
 		sw = 0.04 + 0.12 * clampf(absf(_lateral_speed) / 6.0, 0.0, 1.0)
 		ss = 0.0
 	Haptics.layer("surface", sw, ss)
-	# drifting: tyre judder that grows with the spark tier
-	if _drifting:
-		var lat := clampf(absf(_lateral_speed) / 8.0, 0.0, 1.0)
-		Haptics.layer("drift", (0.1 + 0.06 * float(_drift_tier)) * lat + 0.03 * sin(t * 50.0), 0.04 * float(_drift_tier))
-	else:
-		Haptics.layer("drift", 0.0, 0.0)
 	# nitro / mini-turbo: high engine buzz
 	var boost := boost_level()
 	Haptics.layer("boost", 0.16 * boost, 0.05 * boost)

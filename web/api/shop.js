@@ -6,12 +6,14 @@
 // Pays for a shop item / garage upgrade in SGA (the test coin on devnet). The player's wallet
 // signs and sends a plain payment to the treasury (with a memo naming the order); the server
 // then checks that payment on-chain. Players with no SOL get a small top-up from the treasury.
-// Test version: every paid item costs SHOP_PRICE (default 1). Ownership is kept by the game.
+// Test version: every paid item costs SHOP_PRICE (default 1). Ownership is saved on the server
+// (lib/inventory.js): the game and the race server read it from there.
 import { json, readJson } from '../lib/http.js';
 import { readToken, makeToken } from '../lib/tokens.js';
 import { isSolanaAddress, decodeBase58 } from '../lib/base58.js';
 import { randomBytes } from 'node:crypto';
 import { addHistory } from '../lib/history.js';
+import { addOwned } from '../lib/inventory.js';
 
 const ITEM_RE = /^[a-z0-9_]{1,48}$/;
 const ORDER_TTL_S = 120;
@@ -79,8 +81,9 @@ export default async function handler(req, res) {
       if (!/^[A-Za-z0-9+/=]{100,2000}$/.test(raw)) return json(res, 400, { error: 'BAD PAYMENT' });
       const signature = await pay.sendSignedPayment({ rpcUrl, txBytes: Buffer.from(raw, 'base64'), wallet });
       await pay.checkPayment({ rpcUrl, signature, wallet, mintAddress: mint, treasuryTokenAccount: o.dst, rawAmount: o.raw, memo: o.memo });
-      await addHistory(wallet, 'buy', o.item, -Number(o.price || 0), signature);   // RECENT ACTIVITY (text = item id)
-      return json(res, 200, { ok: true, item: o.item, price: o.price, signature });
+      const saved = await addOwned(wallet, o.item, signature);                       // OWNED (server)
+      await addHistory(wallet, 'buy', o.item, -Number(o.price || 0), signature);   // RECENT ACTIVITY (text = item id; also a backup ownership record)
+      return json(res, 200, { ok: true, item: o.item, price: o.price, signature, saved });
     }
 
     if (body.action === 'pay') {
@@ -89,8 +92,9 @@ export default async function handler(req, res) {
       const signature = String(body.signature || '');
       if (!/^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(signature)) return json(res, 400, { error: 'BAD PAYMENT' });
       await pay.checkPayment({ rpcUrl, signature, wallet, mintAddress: mint, treasuryTokenAccount: o.dst, rawAmount: o.raw, memo: o.memo });
-      await addHistory(wallet, 'buy', o.item, -Number(o.price || 0), signature);   // RECENT ACTIVITY (text = item id)
-      return json(res, 200, { ok: true, item: o.item, price: o.price, signature });
+      const saved = await addOwned(wallet, o.item, signature);                       // OWNED (server)
+      await addHistory(wallet, 'buy', o.item, -Number(o.price || 0), signature);   // RECENT ACTIVITY (text = item id; also a backup ownership record)
+      return json(res, 200, { ok: true, item: o.item, price: o.price, signature, saved });
     }
     return json(res, 400, { error: 'Bad request' });
   } catch (e) {

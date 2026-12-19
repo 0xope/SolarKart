@@ -19,7 +19,10 @@ Object.assign(globalThis, {
   localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) },
   location: { href: ORIGIN + '/', origin: ORIGIN, host: 'solarkart.vercel.app' },
   history: { replaceState() {} },
-  fetch: async () => ({ ok: true, json: async () => ({ sol: 1, sga: 7, network: 'devnet' }) }),
+  fetch: async (u) => ({ ok: true, json: async () => (
+    String(u).startsWith('/api/inventory') ? { items: ['skin_gold', 'upg_red_fury_speed_2'] }
+      : String(u).startsWith('/api/history') ? { claimed: 0, spent: 0, pending: 42, activity: [] }
+        : { sol: 1, sga: 7, network: 'devnet' }) }),
 });
 Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Desktop Chrome', platform: 'Win32', maxTouchPoints: 0 }, configurable: true });
 
@@ -52,6 +55,8 @@ assert.equal(st.address, ADDRESS);
 assert.equal(st.wallet, 'phantom');
 assert.equal(st.sga, 7);
 assert.ok(silentCalls >= 1, 'tried a quiet reconnect');
+assert.deepEqual(st.owned, ['skin_gold', 'upg_red_fury_speed_2'], 'owned list from the server reaches the game');
+assert.equal(st.pending, 42, 'server winnings reach the game');
 assert.ok(store.has('solarkart.session.v1'), 'session kept');
 console.log('  ok refresh with saved sign-in -> still connected (wallet refused silent reconnect)');
 

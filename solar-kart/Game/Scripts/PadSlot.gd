@@ -50,7 +50,7 @@ static func pads() -> Array:
 	return [device] if device in all else []
 
 ## Point every pad binding in the InputMap at the chosen pad. Safe to call
-## many times; call again after code adds new actions (the kart adds drift/horn).
+## many times; call again after code adds new actions (the kart adds horn).
 static func apply() -> void:
 	read_args()
 	var target := device

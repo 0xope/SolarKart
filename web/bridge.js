@@ -214,7 +214,7 @@ function send(type, data = {}) {
 }
 
 // ------------------------------------------------------------------ wallet state
-const state = { adapter: null, def: null, address: '', token: '', sol: 0, sga: 0, network: '', history: null };
+const state = { adapter: null, def: null, address: '', token: '', sol: 0, sga: 0, network: '', history: null, owned: null };
 let busy = false;
 let lastBalanceAt = 0;
 
@@ -234,10 +234,15 @@ function walletState() {
     // The signed-in session, so the race server can tell which wallet is racing (ranked
     // matches). It proves nothing more than the sign-in itself and expires in 7 days.
     session: on ? state.token : '',
-    // Claims + shop purchases saved on the server (api/history.js), once loaded. Match
-    // winnings are kept by the game itself. Never send empty placeholders: the game would
-    // show them instead of its own record.
+    // Claims + shop purchases saved on the server (api/history.js), once loaded. Never send
+    // empty placeholders: the game would show them instead of its own record.
     ...(on && state.history ? { history: state.history } : {}),
+    // SGA won in online matches and not claimed yet: decided by the server (the race
+    // server reports every result), so this is what CLAIM can really pay.
+    ...(on && state.history && 'pending' in state.history ? { pending: Math.floor(Number(state.history.pending) || 0) } : {}),
+    // Everything this wallet owns (shop items, bundles, upgrade ids), saved on the server.
+    // The game uses it instead of its own save file.
+    ...(on && Array.isArray(state.owned) && state.ownedFor === state.address ? { owned: state.owned.slice() } : {}),
   };
 }
 
@@ -265,9 +270,29 @@ async function refreshHistory() {
     if (r.ok) state.history = await r.json();
     else if (r.status === 401) { forget(); }
   } catch (_) { /* keep the last list */ }
+  await refreshOwned();
 }
 
-/** Swap earned coins for test coins: the server sends them from the treasury (api/claim.js). */
+/** What this wallet owns, from the server (api/inventory.js). null = not loaded / not set up:
+ *  the game then keeps its own save. */
+async function refreshOwned() {
+  if (!state.token) return;
+  const who = state.address;
+  try {
+    const r = await fetch('/api/inventory?t=' + Date.now(), { headers: { Authorization: 'Bearer ' + state.token }, cache: 'no-store' });
+    if (r.ok) {
+      const d = await r.json();
+      if (Array.isArray(d.items) && who === state.address) { state.owned = d.items.map(String); state.ownedFor = who; }
+    }
+  } catch (_) { /* keep the last list */ }
+}
+
+/** A purchase just went through: count it as owned at once (the server has it too). */
+function markOwned(item) {
+  if (Array.isArray(state.owned) && item && !state.owned.includes(item)) state.owned.push(item);
+}
+
+/** Claims the SGA this wallet won in online matches: the server knows how much (api/claim.js). */
 async function claimRewards(data) {
   const reply = (d) => send('claim_result', d);
   if (!state.token) return reply({ ok: false, error: 'CONNECT YOUR WALLET FIRST' });
@@ -275,15 +300,16 @@ async function claimRewards(data) {
     const r = await fetch('/api/claim', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.token },
-      body: JSON.stringify({ coins: Math.floor(Number(data.coins) || 0) }),
+      body: '{}',                                   // the server decides the amount
     });
     const text = await r.text();
     let d = {};
     try { d = JSON.parse(text); } catch (_) { /* not JSON: Vercel error page */ }
     if (r.ok && d.ok) {
       state.sga += Number(d.amount) || 0;          // show it now: no refresh needed
+      if (state.history) state.history.pending = Math.max(0, (Number(state.history.pending) || 0) - (Number(d.amount) || 0));
       send('wallet_state', walletState());
-      reply({ ok: true, amount: d.amount, coins: d.coins, signature: d.signature });
+      reply({ ok: true, amount: d.amount, signature: d.signature });
       settleBalance();
       return undefined;
     }
@@ -377,6 +403,7 @@ async function shopPurchase(data, mode = 'sign') {
     }
     state.sga = Math.max(0, state.sga - (Number(paid.price) || 0));   // show it now
     send('wallet_state', walletState());
+    markOwned(item);
     reply({ ok: true, price: paid.price, signature: paid.signature });
     settleBalance();
   } catch (e) {
@@ -471,7 +498,7 @@ async function pushState(withBalances = true) {
 
 function forget() {
   state.adapter = null; state.def = null; state.address = ''; state.token = '';
-  state.sol = 0; state.sga = 0; state.history = null;
+  state.sol = 0; state.sga = 0; state.history = null; state.owned = null;
   clearSession();
   DL.clear();
 }
@@ -866,6 +893,7 @@ async function handleWalletReturn() {
       if (!r.ok || d.error) throw new Error(d.error || `PAYMENT FAILED (${r.status})`);
       state.sga = Math.max(0, state.sga - (Number(d.price) || 0));
       popup({ title: 'PAYMENT DONE ✓', text: 'Your item is unlocked.', tone: 'good', autoHide: 2500 });
+      markOwned(item);
       sendWhenReady('shop_result', { item_id: item, ok: true, price: d.price, signature: d.signature });
       settleBalance();
     } catch (e) {

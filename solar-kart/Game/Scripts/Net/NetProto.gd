@@ -33,6 +33,8 @@ const TRACK_SCENES := [
 ]
 const TICK_HZ := 20.0              # state / snapshot rate
 const START_DELAY := 10.0
+## Most pickups one lap can hold (the busiest track has 65): caps what a client reports.
+const MAX_PICKUPS_PER_LAP := 65
 # Anti-cheat (server): fastest legal kart is about 36 m/s x 1.42 nitro x 1.12 coins = 57 m/s
 const MAX_SPEED := 62.0             # m/s along the track
 const SPEED_SLACK := 15.0           # metres of tolerance per update (lag, respawn snap)
@@ -79,6 +81,53 @@ static func decode(text: String) -> Dictionary:
 	return {}
 
 ## Letters, digits, space, - and _ only. Upper case, max 12 chars.
+## A player's looks (kart / skin / trail / glow ids), as other players will see them.
+## Only those 4 keys, each a short lower-case id ("" = default). Looks only: never stats.
+const LOOK_KEYS := ["kart", "skin", "trail", "glow"]
+
+static func clean_look(raw: Variant) -> Dictionary:
+	var out := {}
+	if not (raw is Dictionary):
+		return out
+	var re := RegEx.create_from_string("^[a-z0-9_]{1,24}$")
+	for k in LOOK_KEYS:
+		var v := str((raw as Dictionary).get(k, ""))
+		if re.search(v) != null:
+			out[k] = v
+	return out
+
+## {kart, up: [4 levels 0..5]} from a hello (bad input -> no upgrades).
+static func clean_kit(raw: Variant) -> Dictionary:
+	var out := {"kart": "", "up": [0, 0, 0, 0]}
+	if not (raw is Dictionary):
+		return out
+	var k := str((raw as Dictionary).get("kart", ""))
+	if RegEx.create_from_string("^[a-z0-9_]{1,24}$").search(k) != null:
+		out["kart"] = k
+	var u: Variant = (raw as Dictionary).get("up", [])
+	if u is Array and (u as Array).size() == 4:
+		for i in 4:
+			out["up"][i] = clampi(int(u[i]) if (u[i] is int or u[i] is float) else 0, 0, 5)
+	return out
+
+## Highest upgrade level per stat the wallet bought for this kart, from its owned item ids
+## (upg_<kart>_<stat>_<level>; stats: speed, accel, nitro, handling).
+static func owned_levels(items: Array, kart: String) -> Array:
+	var out := [0, 0, 0, 0]
+	var keys := ["speed", "accel", "nitro", "handling"]
+	for raw in items:
+		var id := str(raw)
+		var pre := "upg_" + kart + "_"
+		if not id.begins_with(pre):
+			continue
+		var rest := id.substr(pre.length()).split("_")
+		if rest.size() != 2:
+			continue
+		var stat := keys.find(rest[0])
+		if stat >= 0:
+			out[stat] = maxi(out[stat], clampi(int(rest[1]), 0, 5))
+	return out
+
 static func clean_name(raw: String) -> String:
 	var out := ""
 	for ch in raw.strip_edges().to_upper():

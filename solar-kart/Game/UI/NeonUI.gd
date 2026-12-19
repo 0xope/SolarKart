@@ -26,7 +26,7 @@ const INK := Color("05070F")
 
 ## Rival colours (minimap dots, standings chips). Never cyan: that is you.
 const RIVALS := [Color("FF3DCB"), Color("9B6BFF"), Color("FF9F5A"), Color("3DFFA8")]
-## Drift tiers 1-3.
+## Accent ramp: cyan, pink, purple.
 const TIERS := [Color("22E5FF"), Color("FF3DCB"), Color("9B6BFF")]
 
 const TITLE_FONT_PATH := "res://Game/Assets/fonts/Montserrat-Italic-VF.ttf"

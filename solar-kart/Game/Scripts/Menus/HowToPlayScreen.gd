@@ -5,18 +5,18 @@ extends MenuScreen
 
 ## [icon name or key text, caption]. Bindings match project.godot + PlayerKart.
 const KEYS := {
-	"mobile": [["ico_leftright", "STEER"], ["ico_arrow_up", "GAS"], ["ico_arrow_down", "BRAKE"], ["ico_drift", "DRIFT"], ["ico_bolt", "NITRO"]],
-	"desktop": [["A / D", "STEER"], ["W", "GAS"], ["S", "BRAKE"], ["SHIFT", "DRIFT"], ["SPACE", "NITRO"], ["R", "RESET"], ["H", "HORN"]],
-	"pad": [["L-STICK", "STEER"], ["RT", "GAS"], ["LT", "BRAKE"], ["RB", "DRIFT"], ["A", "NITRO"], ["Y", "HORN"], ["START", "PAUSE"]],
+	"mobile": [["ico_leftright", "STEER"], ["ico_arrow_up", "GAS"], ["ico_arrow_down", "BRAKE"], ["ico_bolt", "NITRO"]],
+	"desktop": [["A / D", "STEER"], ["W", "GAS"], ["S", "BRAKE"], ["SPACE", "NITRO"], ["R", "RESET"], ["H", "HORN"]],
+	"pad": [["L-STICK", "STEER"], ["RT", "GAS"], ["LT", "BRAKE"], ["A", "NITRO"], ["Y", "HORN"], ["START", "PAUSE"]],
 }
 
 const TIPS := [
 	["ico_bolt", "USE NITRO WISELY", "Save it for straights and corner exits."],
-	["ico_drift", "MASTER DRIFTING", "Blue, orange, purple sparks: longer turbo."],
+	["ico_wheel", "TAKE CLEAN LINES", "Brake before tight bends, gas out of them."],
 	["ico_sga", "GRAB PICKUPS", "In online matches every pickup is worth SGA."],
 	["ico_flag", "STAY ON TRACK", "Checkpoints count every lap. No shortcuts!"],
 	["ico_cone", "AVOID OBSTACLES", "Cones, crates and barriers kill your speed."],
-	["ico_flag", "RACE ONLINE", "Online matches: no entry fee, no prizes yet."],
+	["ico_flag", "RACE ONLINE", "Online matches: no entry fee, earn SGA."],
 ]
 
 var _platform := "desktop"

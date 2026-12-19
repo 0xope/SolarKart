@@ -3,15 +3,16 @@ extends Node
 
 ## Quality = AUTO: watches the frame rate during a race and moves
 ## GameSettings.auto_level between LOW / MED / HIGH so the game stays smooth.
-## Drops a level after ~4 s below 45 FPS. Raises a level after ~16 s above
-## 57 FPS, but never again after it had to drop (no flickering back and forth).
+## Drops a level after ~4 s below 52 FPS (target: 50-60 on every device). Raises a
+## level after ~16 s above 57 FPS, but never again after it had to drop (no flickering
+## back and forth). Still slow on LOW -> GameSettings.saver (smaller world picture).
 ##
 ## F3 (or starting the game with -- --perf) shows a performance overlay:
 ## CPU / physics / GPU time per frame, draw calls, render scale, renderer, GPU.
 ## Whichever time is biggest is what makes the game slow.
 
 const CHECK := 2.0                 # seconds per FPS sample
-const LOW_FPS := 45.0
+const LOW_FPS := 52.0
 const HIGH_FPS := 57.0
 
 var _t := 0.0
@@ -145,6 +146,11 @@ func _process(delta: float) -> void:
 	if _low >= 2 and lvl > 0:
 		_dropped = true
 		_set_level(lvl - 1)
+	elif _low >= 2 and lvl == 0 and not GameSettings.saver:
+		_dropped = true
+		GameSettings.saver = true
+		_set_level(0)
+		print("[perf] AUTO quality -> LOW + saver (world drawn at 3/4 size)")
 	elif _high >= 8 and not _dropped and lvl < (2 if GameSettings.is_desktop() else 1):
 		_set_level(lvl + 1)
 

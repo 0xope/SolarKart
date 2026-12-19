@@ -25,11 +25,14 @@ func set_track(json_path: String, locked: bool) -> void:
 	if json_path != "" and FileAccess.file_exists(json_path):
 		var json := JSON.new()
 		if json.parse(FileAccess.get_file_as_string(json_path)) == OK and json.data is Dictionary:
-			var line: Variant = json.data.get("centerLine", [])
+			# track design file: centerLine [{x, y, z}], race road data: points [[x, y, z]]
+			var line: Variant = json.data.get("centerLine", json.data.get("points", []))
 			if line is Array:
 				for p in line:
 					if p is Dictionary:
 						_raw.append(Vector2(float(p.get("x", 0.0)), float(p.get("z", 0.0))))
+					elif p is Array and p.size() >= 3:
+						_raw.append(Vector2(float(p[0]), float(p[2])))
 	_rebuild()
 
 ## Fit the track into this control's current size on a pixel grid.

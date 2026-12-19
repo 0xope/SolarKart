@@ -68,6 +68,9 @@ func start() -> bool:
 		"rotating tracks" if rotate_tracks else "fixed track", _track_ok.size(), NetProto.MAX_ROOMS])
 	return true
 
+## Most connections allowed to wait for their "hello" at once (each gets 10 s).
+const MAX_PENDING := 200
+
 # --- main loop -----------------------------------------------------------------
 
 func _process(delta: float) -> void:
@@ -75,6 +78,11 @@ func _process(delta: float) -> void:
 		return
 	while _tcp.is_connection_available():
 		var peer := _tcp.take_connection()
+		# Flood guard: connections that haven't said hello yet are capped. (Not per IP:
+		# behind Render's proxy every player can share one address.)
+		if _pending.size() >= MAX_PENDING:
+			peer.disconnect_from_host()
+			continue
 		peer.set_no_delay(true)          # send each small update at once (no Nagle bundling)
 		var ws := WebSocketPeer.new()
 		if ws.accept_stream(peer) == OK:

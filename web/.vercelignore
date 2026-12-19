@@ -1,0 +1,6 @@
+# Not part of the site (Vercel skips these when deploying)
+game/*.tmp
+test/
+supabase/
+README.md
+.env*

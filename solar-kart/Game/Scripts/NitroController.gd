@@ -3,7 +3,7 @@ extends Node
 
 ## AAA-style nitro: HOLD to boost. The bar drains smoothly while held, the
 ## boost ramps in/out (no hard speed snap), a quick tap still gives a short
-## punch, and the bar slowly refills on its own (plus pickups / drifts).
+## punch, and the bar slowly refills on its own (plus pickups).
 
 signal activated
 signal deactivated

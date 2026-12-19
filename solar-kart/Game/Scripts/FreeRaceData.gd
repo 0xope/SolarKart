@@ -50,7 +50,7 @@ const RUSH_MEDALS := [70, 50, 35, 22]
 const CHALLENGES := [
 	{"id": "win", "name": "WINNER", "desc": "Finish 1st in RACE mode"},
 	{"id": "clean", "name": "CLEAN RACE", "desc": "Finish a race without crashing"},
-	{"id": "drift", "name": "DRIFT KING", "desc": "Drift for 20 s in one race"},
+	{"id": "coins", "name": "COIN HOARDER", "desc": "Grab 25 coins in one RACE"},
 	{"id": "gold", "name": "GOLDEN LAP", "desc": "Set a GOLD medal lap or better"},
 	{"id": "no_nitro", "name": "PURE SKILL", "desc": "Win a race without using nitro"},
 	{"id": "elim", "name": "LAST ONE STANDING", "desc": "Win an ELIMINATION race"},
@@ -206,7 +206,11 @@ static func is_done(track: String, id: String) -> bool:
 
 static func done_count(track: String) -> int:
 	ensure_loaded()
-	return (done.get(track, []) as Array).size()
+	var n := 0
+	for c in CHALLENGES:                       # old saves may hold retired ids (e.g. "drift")
+		if c["id"] in (done.get(track, []) as Array):
+			n += 1
+	return n
 
 ## Marks challenges complete; returns the names of the ones that are NEW.
 static func complete(track: String, ids: Array) -> Array:

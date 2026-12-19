@@ -12,9 +12,12 @@ const [bin, ...pgArgs] = PG.split(' ');
 const sql = (q) => execFileSync(bin, [...pgArgs, '-v', 'ON_ERROR_STOP=1', '-qAt', '-c', q], { encoding: 'utf8' }).trim();
 sql('drop table if exists lb_weekly, lb_players, lb_matches, lb_daily cascade');
 execFileSync(bin, [...pgArgs, '-v', 'ON_ERROR_STOP=1', '-q', '-f', new URL('../supabase/leaderboard.sql', import.meta.url).pathname]);
+sql('drop table if exists sga_balances, sga_match_credits cascade');
+execFileSync(bin, [...pgArgs, '-v', 'ON_ERROR_STOP=1', '-q', '-f', new URL('../supabase/sga_earnings.sql', import.meta.url).pathname]);
 
 const lit = (v) => (v === null || v === undefined ? 'null' : `$q$${typeof v === 'object' ? JSON.stringify(v) : v}$q$`);
 const SIG = {
+  sga_credit_match: ['p_match text', 'p_rows jsonb', 'p_daily_cap integer', 'p_max integer'],
   lb_record_match: ['p_match text', 'p_rows jsonb', 'p_week date', 'p_day date', 'p_daily_cap integer', 'p_max_pts integer'],
   lb_board: ['p_week date', 'p_me text', 'p_limit integer'],
 };

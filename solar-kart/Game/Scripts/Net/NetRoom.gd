@@ -177,10 +177,14 @@ func admit(ws: WebSocketPeer, msg: Dictionary) -> void:
 		"ct": -1.0, "fresh": false,                 # sender's clock of the last state, new since last snapshot?
 		"vt": -1, "vl": 0,                          # vote: track index / laps (-1 / 0 = any)
 		"ready": false,
+		"look": NetProto.clean_look(msg.get("look", {})),   # kart / skin / trail / glow others see
 		"last_ms": Time.get_ticks_msec()}
 	var sign_in := Auth.check(String(msg.get("auth", "")))
 	_players[pid]["wallet"] = sign_in["wallet"]
 	_players[pid]["auth"] = sign_in["why"]
+	_players[pid]["kit"] = NetProto.clean_kit(msg.get("kit", {}))
+	_players[pid]["kit_bad"] = false
+	_check_kit(_players[pid])
 	_reset_run(_players[pid])
 	print(_tag() + "+ %s (id %d, slot %d%s) | %d in room" % [nm, pid, slot, ", wallet" if String(_players[pid]["wallet"]) != "" else ", " + String(sign_in["why"]), _players.size()])
 	var pick := _vote_result()
@@ -204,11 +208,12 @@ func _reset_run(p: Dictionary) -> void:
 	p["mask"] = 0                   # sections driven on this lap (bits)
 	p["last_mask"] = 0
 	p["flags"] = {}                 # reason -> count
-	p["review"] = false
+	p["review"] = bool(p.get("kit_bad", false))   # upgrades it doesn't own: no points, no SGA
 	p["replay"] = []                # plain Array: appends in place (a packed array in a
 	p["rec_ms"] = 0                 # Dictionary was copied on EVERY append = slow, grows each lap)
 	p["fresh"] = false
 	p["ct"] = -1.0
+	p["grab"] = 0                   # pickups this match, as the game reports them (capped, only ever grows)
 
 func _poll_players(delta: float) -> void:
 	for id in _players.keys():
@@ -335,6 +340,10 @@ func _on_state(p: Dictionary, msg: Dictionary) -> void:
 	if not pos.is_finite():
 		return
 	p["pos"] = pos                  # what others see (display only)
+	# pickups grabbed so far (newer clients): only ever goes up, capped at what the laps
+	# can hold. The website pays SGA for it (web/lib/earnings.js caps it again).
+	if msg.has("g"):
+		p["grab"] = clampi(maxi(int(p.get("grab", 0)), int(msg.get("g", 0))), 0, NetProto.MAX_PICKUPS_PER_LAP * maxi(laps, 1))
 	p["yaw"] = float(msg.get("y", 0.0))
 	p["spd"] = clampf(float(msg.get("v", 0.0)), -99.0, 99.0)
 	# The sender's own clock for this sample (newer clients). Others replay the
@@ -590,7 +599,8 @@ func _match_roster() -> Array:
 	var out: Array = []
 	for id in _match_ids:
 		if _players.has(id):
-			out.append({"id": id, "name": _players[id]["name"], "slot": _players[id]["slot"], "away": _players[id]["away"]})
+			out.append({"id": id, "name": _players[id]["name"], "slot": _players[id]["slot"], "away": _players[id]["away"],
+				"look": _players[id].get("look", {})})
 	return out
 
 func _all_ready() -> bool:
@@ -647,6 +657,64 @@ func _end_race() -> void:
 	_phase = Phase.DONE
 	_done_left = 15.0
 
+# --- upgrades: only what the wallet really bought -----------------------------------
+## Garage upgrades make a kart faster, and they live in the game's save, which a player
+## can edit. So the levels a racer says it has are checked against what its wallet bought
+## (web/api/inventory.js, asked with RESULTS_SECRET). More than it owns = flagged for
+## review: still races, but no leaderboard points and no SGA. Guests (no wallet sign-in)
+## can't prove anything, so they must race without upgrades.
+func _check_kit(p: Dictionary) -> void:
+	var levels: Array = (p["kit"] as Dictionary)["up"]
+	var any := false
+	for l in levels:
+		any = any or int(l) > 0
+	if not any:
+		return
+	var w := String(p.get("wallet", ""))
+	if w == "":
+		_kit_bad(p, "upgrades without a wallet sign-in")
+		return
+	var url := _inventory_url()
+	var key := OS.get_environment("RESULTS_SECRET").strip_edges()
+	if url == "" or key == "":
+		return                          # website not linked: can't check, don't punish
+	var http := HTTPRequest.new()
+	http.timeout = 10.0
+	add_child(http)
+	var pid := int(p["id"])
+	http.request_completed.connect(func(result: int, status: int, _h: PackedStringArray, body: PackedByteArray):
+		http.queue_free()
+		if not _players.has(pid) or result != HTTPRequest.RESULT_SUCCESS or status != 200:
+			if result != HTTPRequest.RESULT_SUCCESS or status != 200:
+				print(_tag() + "upgrade check: website did not answer (%d / HTTP %d), not checked" % [result, status])
+			return
+		var d: Variant = JSON.parse_string(body.get_string_from_utf8())
+		if not (d is Dictionary) or not ((d as Dictionary).get("items") is Array):
+			return
+		var pl: Dictionary = _players[pid]
+		var kit: Dictionary = pl["kit"]
+		var have := NetProto.owned_levels((d as Dictionary)["items"], String(kit["kart"]))
+		for i in 4:
+			if int(kit["up"][i]) > int(have[i]):
+				_kit_bad(pl, "upgrades not bought (%s > %s)" % [str(kit["up"]), str(have)])
+				return)
+	var err := http.request("%s?wallet=%s" % [url, w.uri_encode()], ["Authorization: Bearer " + key])
+	if err != OK:
+		http.queue_free()
+
+func _kit_bad(p: Dictionary, why: String) -> void:
+	p["kit_bad"] = true
+	p["review"] = true
+	print(_tag() + "%s flagged: %s" % [p["name"], why])
+
+## INVENTORY_URL, else RESULTS_URL with /api/results -> /api/inventory.
+static func _inventory_url() -> String:
+	var u := OS.get_environment("INVENTORY_URL").strip_edges()
+	if u != "":
+		return u
+	var r := OS.get_environment("RESULTS_URL").strip_edges()
+	return r.replace("/api/results", "/api/inventory") if r.ends_with("/api/results") else ""
+
 # --- leaderboard: send the official result to the website ---------------------------
 ## RESULTS_URL (e.g. https://<site>/api/results) + RESULTS_SECRET on the race server.
 ## Only wallet players are listed; the website adds their points (private rooms: none).
@@ -668,7 +736,7 @@ func _report(order: Array, everyone: Dictionary) -> void:
 		if w == "":
 			continue
 		rows.append({"wallet": w, "name": o["name"], "place": o["place"], "pts": o["pts"],
-			"fin": o["fin"], "left": o["left"], "review": o["review"]})
+			"fin": o["fin"], "left": o["left"], "review": o["review"], "grab": int(p.get("grab", 0))})
 	if rows.is_empty():
 		print(_tag() + "leaderboard: not sent (no player had a verified wallet sign-in%s)"
 			% ("" if Auth.secret().length() >= 32 else " - SESSION_SECRET is not set on this server"))
@@ -808,7 +876,8 @@ func _roster() -> Array:
 	var out: Array = []
 	for id in _lobby_ids():
 		out.append({"id": id, "name": _players[id]["name"], "slot": _players[id]["slot"],
-			"vt": _players[id]["vt"], "vl": _players[id]["vl"], "rdy": _players[id].get("ready", false)})
+			"vt": _players[id]["vt"], "vl": _players[id]["vl"], "rdy": _players[id].get("ready", false),
+			"look": _players[id].get("look", {})})
 	return out
 
 func _broadcast_lobby() -> void:

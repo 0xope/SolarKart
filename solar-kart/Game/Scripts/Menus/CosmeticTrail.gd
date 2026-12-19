@@ -1,7 +1,7 @@
 extends Node3D
 
 ## Cosmetic trail (shop item) behind a kart: glowing light ribbons that stream from
-## the back wheels and follow every turn and drift, plus a signature particle per
+## the back wheels and follow every turn, plus a signature particle per
 ## trail (gold dust, embers, ice crystals...). Built by KartStyler.make_trail().
 ##
 ## Sits at the back of the kart (KartStyler.rear_z). Set `emitting` while the kart
