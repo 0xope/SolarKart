@@ -553,7 +553,7 @@ async function connect(walletId) {
         // uses the Mobile Wallet Adapter, or the wallet's own browser below.
         if (DL.busy()) return;
         send('wallet_progress', { stage: 'opening_app', text: `APPROVE IN ${def.name.toUpperCase()}, THEN YOU COME RIGHT BACK` });
-        DL.connect(def.id, siteNetwork);
+        DL.connect(def.id);          // no network asked: see deeplink.js connect()
         return;
       }
       if (isMobile() && !anyWalletPresent()) {
@@ -764,7 +764,7 @@ async function handleWalletReturn() {
       popup({
         title: `${name}: ONE MORE STEP`, text: ret.error, tone: 'info',
         button: `CONNECT ${name}`,
-        onTap: () => DL.connect(def.id, siteNetwork),
+        onTap: () => DL.connect(def.id, ret.retryCluster || ''),
         onClose: () => sendWhenReady('wallet_error', { code: 'failed', wallet: def.id, error: 'CONNECTION NOT FINISHED' }),
       });
       return;
@@ -790,8 +790,14 @@ async function handleWalletReturn() {
       sendWhenReady('shop_result', { item_id: item, ok: false, error: msg });
       return;
     }
-    popup({ title: name, text: ret.error, tone: 'bad', autoHide: 5000 });
-    sendWhenReady('wallet_error', { code: 'failed', wallet: ret.wallet, error: ret.error });
+    // Raw wallet text goes to the console; players get a short line.
+    let msg = ret.error;
+    if (ret.raw) {
+      console.warn('Solar Kart: wallet error', ret.raw);
+      msg = /CANCELLED/.test(ret.error) ? ret.error : `${name} COULD NOT CONNECT. TRY AGAIN`;
+    }
+    popup({ title: name, text: msg, tone: 'bad', autoHide: 5000 });
+    sendWhenReady('wallet_error', { code: 'failed', wallet: ret.wallet, error: msg });
     return;
   }
   if (ret.step === 'connect') {

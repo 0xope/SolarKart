@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="r1"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeFitLabel.gd" id="r2"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/lock.png" id="r3"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/coin.png" id="r4"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/ShopTile.gd" id="r5"]
+
+[node name="ShopTile" type="PanelContainer"]
+custom_minimum_size = Vector2(320, 262)
+focus_mode = 2
+mouse_filter = 1
+mouse_default_cursor_shape = 2
+theme = ExtResource("r1")
+theme_type_variation = &"Row"
+script = ExtResource("r5")
+editor_description = "One item: picture, name, rarity, price or state. ShopScreen / GarageScreen fill it in (ShopTile.gd). Selected = RowGold."
+
+[node name="Col" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Col"]
+layout_mode = 2
+theme_type_variation = &"ArcName"
+theme_override_font_sizes/font_size = 28
+text = "ITEM NAME"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("r2")
+max_size = 28
+
+[node name="ArtBox" type="Control" parent="Col"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+clip_contents = true
+
+[node name="Glow" type="ColorRect" parent="Col/ArtBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.2, 0.85, 1, 0.1)
+
+[node name="Art" type="TextureRect" parent="Col/ArtBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 14.0
+offset_top = 6.0
+offset_right = -14.0
+offset_bottom = -6.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Lock" type="TextureRect" parent="Col/ArtBox"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -44.0
+offset_top = 4.0
+offset_right = -6.0
+offset_bottom = 42.0
+grow_horizontal = 0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("r3")
+
+[node name="Bottom" type="HBoxContainer" parent="Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="RarityHolder" type="HBoxContainer" parent="Col/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Price" type="HBoxContainer" parent="Col/Bottom"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="Icon" type="TextureRect" parent="Col/Bottom/Price"]
+layout_mode = 2
+custom_minimum_size = Vector2(34, 34)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("r4")
+size_flags_vertical = 4
+
+[node name="Value" type="Label" parent="Col/Bottom/Price"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 26
+text = "1 SGA"
+vertical_alignment = 1

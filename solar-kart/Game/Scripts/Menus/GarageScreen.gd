@@ -1,17 +1,18 @@
-extends MenuScreen
+extends "res://Game/Scripts/Menus/ShowroomScreen.gd"
 
-## Garage: UPGRADE your karts (speed / acceleration / nitro / handling, paid
-## with coins or SGA) and dress them: every kart, skin, trail, glow and horn
-## can be seen on the 3D turntable, owned or not. Things you don't own yet are
-## a PREVIEW: they show on the kart (horns honk from it) but can't be saved
-## until bought (the save button turns into BUY).
-
-## MenuFlow listens to these to show the right kart on the turntable.
-signal garage_focus(kart_id: String)
-signal garage_preview(kart_id: String, paint_id: String, trail_id: String, glow_id: String)
-signal garage_horn(horn_id: String)
+## MY GARAGE, as a 3D showroom: UPGRADE your karts (speed / acceleration / nitro /
+## handling, paid with SGA) and dress them. Every kart, skin, trail, glow and horn
+## shows on the 3D kart in the middle, owned or not. Things you don't own yet are a
+## PREVIEW: they show on the kart (horns honk from it) but can't be saved until
+## bought (the save button turns into BUY).
 
 const SLOT_ORDER := ["kart", "skin", "trail", "glow", "horn"]
+const UPGRADE_ROW := preload("res://Game/Scenes/Menus/UpgradeRow.tscn")
+## Side panel heading per tab: [text, icon]
+const INFO_HEAD := {
+	"upgrades": ["UPGRADES", "ico_gauge"], "karts": ["KART STATS", "ico_kart"], "skins": ["SKINS", "ico_palette"],
+	"trails": ["TRAILS", "ico_rainbow"], "glows": ["GLOWS", "ico_glow"], "horns": ["HORNS", "ico_horn"],
+}
 
 var _cat := "upgrades"
 var _karts: Array = []     # every kart (prev / next cycles all of them)
@@ -23,18 +24,14 @@ var _save_text := ""
 var _buying_upgrade := ""  # upgrade id waiting for the wallet
 
 func _setup() -> void:
-	add_category_tab(%Categories, "upgrades", "UPGRADE", "ico_gauge", "karts", 84.0)
-	add_category_tab(%Categories, "glows", "GLOWS", "ico_glow", "horns", 84.0)
 	for b in %Categories.get_children():
 		(b as Button).pressed.connect(_select_cat.bind(String(b.name)))
 	%PrevKart.pressed.connect(_cycle.bind(-1))
 	%NextKart.pressed.connect(_cycle.bind(1))
 	%SaveButton.pressed.connect(_save)
 	_save_text = %SaveButton.text
-	var title := get_node_or_null("Power/Col/Title") as Label
-	if title != null:
-		title.text = "KART POWER"
 	WebBridge.on("shop_result", _on_upgrade_result)
+	_setup_showroom()
 	_reload()
 
 func on_enter() -> void:
@@ -46,7 +43,7 @@ func on_enter() -> void:
 		_apply_preview(MenuScreen.preview_item)
 		MenuScreen.preview_item = ""
 		_return_to = "shop"
-	_refresh()
+	_refresh(true)
 	PlayerData.mark_seen(_cat)
 	if _cat == "horns":
 		# came from the shop to hear a horn: honk once the camera has arrived
@@ -135,316 +132,310 @@ func _unowned() -> Array:
 func _previewing() -> bool:
 	return not _unowned().is_empty()
 
+## Arrows either side of the kart: karts on the UPGRADE / KARTS tabs, else the
+## items of the tab (tried on in the dock's order).
 func _cycle(step: int) -> void:
+	if _cat != "upgrades" and _cat != "karts":
+		var ids: Array = []
+		for c in %Cards.get_children():
+			ids.append(str(c.get_meta("item_id", "")))
+		if ids.is_empty():
+			return
+		var slot: String = PlayerData.SLOTS[_cat]
+		var i := wrapi(ids.find(str(_pending.get(slot, ""))) + step, 0, ids.size())
+		_equip(slot, str(ids[i]))
+		return
 	_index = wrapi(_index + step, 0, _karts.size())
 	_pending["kart"] = _karts[_index]
 	if _cat != "upgrades":
 		_cat = "karts"
 	sfx("click")
-	_refresh()
+	_refresh(true)
 	UIKit.punch(%StagePill)
 
 func _select_cat(cat: String) -> void:
+	if cat != _cat:
+		sfx("click")
 	_cat = cat
-	_refresh()
+	_refresh(false)
 	PlayerData.mark_seen(cat)
 
 # ------------------------------------------------------------------ refresh
-func _refresh() -> void:
+## burst: something new went on the kart (sparks, camera swing, plate pops in).
+func _refresh(burst := false) -> void:
 	refresh_header()
 	for b in %Categories.get_children():
 		(b as Button).theme_type_variation = &"GoldButton" if String(b.name) == _cat else &"TabButton"
-		(b as Button).add_theme_font_size_override("font_size", 28)
 		UIKit.set_badge(b as Control, PlayerData.unseen_items(String(b.name)), "NEW")
 	var kart := _kart()
-	var info := PlayerData.kart_info(kart)
-	garage_focus.emit(kart)
-	garage_preview.emit(kart, KartStyler.paint_for(_pending), str(_pending.get("trail", "")), str(_pending.get("glow", "")))
-	var lock := "" if PlayerData.is_owned(kart) else "  •  LOCKED"
-	%StageLabel.text = "%s  •  %d / %d%s" % [info["name"], _index + 1, _karts.size(), lock]
+	stage_loadout(_pending)
 	%PrevKart.visible = _karts.size() > 1
 	%NextKart.visible = _karts.size() > 1
-	_fill_info()
-	_fill_strip()
+	_fill_plate(burst)
 	_animate_power(PlayerData.kart_power(kart))
+	set_stage(_stage_text(), NeonUI.ORANGE if _previewing() or not PlayerData.is_owned(kart) else Color(0, 0, 0, 0))
+	_fill_side()
+	_fill_dock()
 	_update_save_button()
+
+## Name plate under the kart: the kart (upgrades / karts), else the item on show.
+func _fill_plate(burst: bool) -> void:
+	var power := "POWER %d" % PlayerData.kart_power(_kart())
+	if _cat == "upgrades" or _cat == "karts":
+		var info := PlayerData.kart_info(_kart())
+		show_plate(str(info["name"]), str(info["rarity"]), str(info["desc"]), "ico_bolt", power, burst)
+		set_accent(str(info["rarity"]), burst)
+		return
+	var it := PlayerData.item(str(_pending.get(PlayerData.SLOTS[_cat], "")))
+	if it.is_empty():
+		var none := "FACTORY PAINT" if _cat == "skins" else "NO " + str(INFO_HEAD[_cat][0]).trim_suffix("S")
+		show_plate(none, "common", "Pick one below to try it on the kart.", "ico_bolt", power, burst)
+		set_accent("common", burst)
+	else:
+		show_plate(str(it["name"]), str(it["rarity"]), str(it.get("desc", "")), "ico_bolt", power, burst)
+		set_accent(str(it["rarity"]), burst)
+
+## The pill above the kart: what you're looking at, in a few words.
+func _stage_text() -> String:
+	var kart := _kart()
+	if not PlayerData.is_owned(kart):
+		return "PREVIEW  -  BUY THIS KART FOR %s SGA" % UIKit.fmt(_sga_price(kart))
+	if _previewing():
+		return "TRYING ON  -  BUY TO KEEP IT"
+	if _is_dirty():
+		return "CHANGED  -  SAVE TO RACE WITH IT"
+	return "READY TO RACE"
 
 func _update_save_button() -> void:
 	var b := %SaveButton as Button
 	var missing := _unowned()
+	var icon := b.get_node("LeftIcon") as TextureRect
 	if missing.is_empty():
 		b.text = _save_text
 		b.modulate = Color(1, 1, 1) if _is_dirty() else Color(0.8, 0.8, 0.85)
+		icon.texture = UIKit.tex("ico_check")
 	else:
 		var total := 0
 		for id in missing:
 			total += PlayerData.coin_price(str(id))
 		b.text = ("BUY  " if missing.size() == 1 else "BUY %d  •  " % missing.size()) + UIKit.fmt(total) + " SGA"
 		b.modulate = Color(1, 1, 1)
+		icon.texture = UIKit.tex("ico_bag")
 
-func _fill_info() -> void:
-	UIKit.clear(%RarityHolder)
-	UIKit.clear(%Stats)
-	if _cat == "upgrades" or _cat == "karts":
-		var kart := _kart()
-		var info := PlayerData.kart_info(kart)
-		%ItemName.text = info["name"]
-		%RarityHolder.add_child(UIKit.rarity_pill(info["rarity"], 22))
-		%ItemDesc.text = info["desc"]
-		%PreviewArt.visible = false
-		# base stats (STAT order) + upgrade levels (UPGRADE order)
-		var base: Array = info["stats"]
-		var lv := PlayerData.upgrade_levels(kart)
-		var rows := [[0, 0], [1, 1], [2, 3], [3, 2]]   # [stat index, upgrade index]
-		for pair in rows:
-			var si := int(pair[0])
-			var ui := int(pair[1])
-			var r := UIKit.hbox(12)
-			r.add_child(UIKit.icon(PlayerData.STAT_ICONS[si], 40))
-			var l := UIKit.label(PlayerData.STAT_NAMES[si], 25)
-			l.custom_minimum_size = Vector2(190, 0)
-			r.add_child(l)
-			r.add_child(UIKit.segments(int(base[si]), 5, Vector2(30, 18)))
-			if int(lv[ui]) > 0:
-				r.add_child(UIKit.colored("+%d%%" % int(round(PlayerData.upgrade_bonus(kart, ui) * 100.0)), 20, UIKit.CYAN))
-			%Stats.add_child(r)
-		if info.has("credit"):
-			%Stats.add_child(UIKit.colored("MODEL: " + str(info["credit"]).to_upper(), 16, UIKit.DIM))
-		%Stats.visible = true
+# ------------------------------------------------------------------ side panel
+func _fill_side() -> void:
+	UIKit.clear(%SideCol)
+	var head: Array = INFO_HEAD.get(_cat, ["KART STATS", "ico_gauge"])
+	%SideTitle.text = str(head[0])
+	%SideIcon.texture = UIKit.tex(str(head[1]))
+	var kart := _kart()
+	# the 4 upgrade rows need the whole panel: no note line under them
+	var full := _cat == "upgrades"
+	%SideNote.visible = not full
+	var side := %Side as Control
+	(%SideCol as Control).offset_bottom = side.offset_bottom - side.offset_top - (16.0 if full else 96.0)
+	if _cat == "upgrades":
+		%SideSub.text = "UPGRADES WORK IN EVERY RACE"
+		_fill_upgrades(kart)
+	elif _cat == "karts":
+		var have := 0
+		for k in _karts:
+			if PlayerData.is_owned(str(k)):
+				have += 1
+		%SideSub.text = "%d OF %d KARTS OWNED" % [have, _karts.size()]
+		_fill_stats(kart)
 		_set_note(kart, "UPGRADES WORK IN EVERY RACE")
 	else:
-		var slot: String = PlayerData.SLOTS[_cat]
-		var id := str(_pending.get(slot, ""))
-		var it := PlayerData.item(id)
-		%Stats.visible = false
-		%PreviewArt.visible = true
-		if it.is_empty():
-			%ItemName.text = "NONE" if _cat != "skins" else "FACTORY PAINT"
-			%RarityHolder.add_child(UIKit.rarity_pill("common", 22))
-			%ItemDesc.text = "Pick one below to try it on the kart."
-			%PreviewArt.texture = UIKit.tex(PlayerData.kart_info(_kart())["art"] if _cat == "skins" else "ico_star_off")
-		else:
-			%ItemName.text = it["name"]
-			%RarityHolder.add_child(UIKit.rarity_pill(it["rarity"], 22))
-			%ItemDesc.text = it["desc"]
-			%PreviewArt.texture = UIKit.tex(it["art"])
-		if _cat == "horns" and id != "":
-			var play := UIKit.button("PLAY HORN", &"GoldButton", "ico_speaker", 26)
-			play.custom_minimum_size = Vector2(0, 70)
-			play.pressed.connect(_honk.bind(id))
-			%Stats.add_child(play)
-			%Stats.visible = true
-		_set_note(id, "COSMETIC ONLY  •  NO STAT BOOST")
+		var items := PlayerData.items_in(_cat)
+		var have := 0
+		for it in items:
+			if PlayerData.is_owned(str(it["id"])):
+				have += 1
+		%SideSub.text = "%d OF %d OWNED" % [have, items.size()]
+		_fill_cosmetic()
 
-## Bottom line of the info card: PREVIEW + price for things not owned yet.
-func _set_note(id: String, owned_text: String) -> void:
-	%CosmeticNote.visible = true
-	if id != "" and not PlayerData.is_owned(id):
-		%CosmeticNote.text = "PREVIEW  •  %s SGA" % UIKit.fmt(_sga_price(id))
-		%CosmeticNote.add_theme_color_override("font_color", NeonUI.ORANGE)
+func _fill_stats(kart: String) -> void:
+	stat_rows(kart, %SideCol)
+	var info := PlayerData.kart_info(kart)
+	if info.has("credit"):
+		%SideCol.add_child(fit_label("MODEL: " + str(info["credit"]).to_upper(), 18, &"ArcCaption"))
+
+func _fill_upgrades(kart: String) -> void:
+	if not PlayerData.is_owned(kart):
+		var col := UIKit.vbox(14, BoxContainer.ALIGNMENT_CENTER)
+		col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var lock := UIKit.icon("ico_lock_big", 84)
+		lock.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(lock)
+		var t := fit_label("BUY THIS KART TO UPGRADE IT", 26, &"ArcName")
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(t)
+		var b := UIKit.button("BUY  " + UIKit.fmt(PlayerData.price_of(kart)) + " SGA", &"GoldButton", "ico_sga", 28)
+		b.custom_minimum_size = Vector2(0, 76)
+		b.pressed.connect(_buy.bind(kart))
+		col.add_child(b)
+		%SideCol.add_child(col)
+		return
+	var lv := PlayerData.upgrade_levels(kart)
+	for i in 4:
+		var r := _upgrade_row(kart, i, int(lv[i]))
+		%SideCol.add_child(r)
+		UIKit.pop_in(r, i * 0.04)
+
+func _upgrade_row(kart: String, i: int, level: int) -> Control:
+	var c := UPGRADE_ROW.instantiate()
+	var step := int(round(float(PlayerData.UPGRADE_STEP[i]) * 100.0))
+	var effect := "+%d%%" % (level * step)
+	var price := ""
+	if level < PlayerData.UPGRADE_MAX:
+		effect += "  >  +%d%%" % ((level + 1) * step)
+		var id := PlayerData.upgrade_id(kart, i, level + 1)
+		price = UIKit.fmt(PlayerData.price_of(id)) + " SGA"
+		c.buy.connect(_upgrade_with_sga.bind(id))
+	c.ready.connect(func(): c.show_upgrade(UIKit.tex(PlayerData.UPGRADE_ICONS[i]), PlayerData.UPGRADE_NAMES[i],
+		level, PlayerData.UPGRADE_MAX, effect, price))
+	return c
+
+## Skins / trails / glows / horns: picture of what's on, where it stands, horn button.
+func _fill_cosmetic() -> void:
+	var slot: String = PlayerData.SLOTS[_cat]
+	var id := str(_pending.get(slot, ""))
+	var it := PlayerData.item(id)
+	var well := UIKit.panel(&"Row")
+	var art := "ico_star_off"
+	if not it.is_empty():
+		art = str(it["art"])
+	elif _cat == "skins":
+		art = str(PlayerData.kart_info(_kart())["art"])
+	well.add_child(UIKit.art(art, Vector2(0, 108)))
+	%SideCol.add_child(well)
+	if it.is_empty():
+		%SideCol.add_child(side_line("ico_info", "THE KART'S OWN PAINT" if _cat == "skins" else "NOTHING ON THIS SLOT"))
+	elif PlayerData.is_owned(id):
+		var on := str(PlayerData.equipped.get(slot, "")) == id
+		%SideCol.add_child(side_line("ico_check", "EQUIPPED" if on else "OWNED  -  SAVE TO USE IT", UIKit.GREEN if on else UIKit.CYAN))
 	else:
-		%CosmeticNote.text = owned_text
-		%CosmeticNote.remove_theme_color_override("font_color")
+		%SideCol.add_child(side_line("ico_eye", "TRYING IT ON  -  NOT OWNED YET", NeonUI.ORANGE))
+	var feats: Array = KartStyler.features(id)
+	for i in mini(feats.size(), 1 if _cat == "horns" else 3):
+		%SideCol.add_child(side_line("ico_star", str(feats[i]), Color(0, 0, 0, 0), 21))
+	if _cat == "horns" and id != "":
+		var play := UIKit.button("PLAY HORN", &"GoldButton", "ico_speaker", 26)
+		play.custom_minimum_size = Vector2(0, 62)
+		play.pressed.connect(_honk.bind(id))
+		%SideCol.add_child(play)
+	_set_note(id, "COSMETIC ONLY  •  NO STAT BOOST")
+
+## Bottom line of the side panel: PREVIEW + price for things not owned yet.
+func _set_note(id: String, owned_text: String) -> void:
+	if id != "" and not PlayerData.is_owned(id):
+		%SideNote.text = "PREVIEW  •  %s SGA" % UIKit.fmt(_sga_price(id))
+		%SideNote.add_theme_color_override("font_color", NeonUI.ORANGE)
+	else:
+		%SideNote.text = owned_text
+		%SideNote.remove_theme_color_override("font_color")
 
 func _sga_price(id: String) -> int:
 	return PlayerData.price_of(id)
 
-func _fill_strip() -> void:
-	UIKit.clear(%Strip)
-	%StripScroll.scroll_horizontal = 0
-	var n := 0
-	if _cat == "upgrades":
-		var kart := _kart()
-		if not PlayerData.is_owned(kart):
-			var c := _locked_kart_card(kart)
-			%Strip.add_child(c)
-			UIKit.pop_in(c, 0.0)
-			return
-		var lv := PlayerData.upgrade_levels(kart)
-		for i in 4:
-			var c := _upgrade_card(kart, i, int(lv[i]))
-			%Strip.add_child(c)
-			UIKit.pop_in(c, i * 0.05)
-		return
-	if _cat == "karts":
-		for id in PlayerData.all_karts():
-			var c := _kart_card(str(id))
-			%Strip.add_child(c)
-			UIKit.pop_in(c, n * 0.05)
-			n += 1
-		return
-	var slot: String = PlayerData.SLOTS[_cat]
-	if _cat != "horns":
-		var none := _item_card({}, slot)
-		%Strip.add_child(none)
-		UIKit.pop_in(none, 0.0)
-		n += 1
-	# owned first, then what's still in the shop
-	var have: Array = []
-	var shop: Array = []
-	for it in PlayerData.items_in(_cat):
-		(have if PlayerData.is_owned(it["id"]) else shop).append(it)
-	for it in have + shop:
-		var c := _item_card(it, slot)
-		%Strip.add_child(c)
-		UIKit.pop_in(c, n * 0.05)
-		n += 1
-
-# ------------------------------------------------------------------ upgrade cards
-func _upgrade_card(kart: String, i: int, level: int) -> PanelContainer:
-	var p := UIKit.panel(&"Card")
-	p.custom_minimum_size = Vector2(325, 0)
-	var col := UIKit.vbox(6, BoxContainer.ALIGNMENT_CENTER)
-	var head := UIKit.hbox(10, BoxContainer.ALIGNMENT_CENTER)
-	head.add_child(UIKit.icon(PlayerData.UPGRADE_ICONS[i], 34))
-	head.add_child(UIKit.label(PlayerData.UPGRADE_NAMES[i], 24))
-	col.add_child(head)
-	col.add_child(UIKit.label("LV. %d / %d" % [level, PlayerData.UPGRADE_MAX], 24, &"", HORIZONTAL_ALIGNMENT_CENTER))
-	var step := int(round(float(PlayerData.UPGRADE_STEP[i]) * 100.0))
-	var now_txt := "+%d%% %s" % [level * step, PlayerData.UPGRADE_EFFECT[i]]
-	if level < PlayerData.UPGRADE_MAX:
-		now_txt += "  >  +%d%%" % ((level + 1) * step)
-	var effect := UIKit.line(now_txt, 21, &"CyanLabel")
-	effect.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(effect)
-	var seg := UIKit.segments(level, PlayerData.UPGRADE_MAX, Vector2(46, 14))
-	seg.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_child(seg)
-	if level >= PlayerData.UPGRADE_MAX:
-		var maxed := UIKit.button("MAXED", &"GreenButton", "ico_star", 28)
-		maxed.custom_minimum_size = Vector2(0, 60)
-		col.add_child(maxed)
+# ------------------------------------------------------------------ dock
+func _fill_dock() -> void:
+	UIKit.clear(%Cards)
+	(%CardScroll as ScrollContainer).scroll_horizontal = 0
+	var cards: Array = []
+	if _cat == "upgrades" or _cat == "karts":
+		for id in _karts:
+			cards.append(_kart_card(str(id)))
 	else:
-		var id := PlayerData.upgrade_id(kart, i, level + 1)
-		var sga := UIKit.button(UIKit.fmt(PlayerData.price_of(id)) + " SGA  UPGRADE", &"GoldButton", "ico_sga", 24)
-		sga.custom_minimum_size = Vector2(0, 60)
-		sga.pressed.connect(_upgrade_with_sga.bind(id))
-		col.add_child(sga)
-	p.add_child(col)
-	return p
+		var slot: String = PlayerData.SLOTS[_cat]
+		if _cat != "horns":
+			cards.append(_item_card({}, slot))
+		# owned first, then what's still in the shop
+		var have: Array = []
+		var shop: Array = []
+		for it in PlayerData.items_in(_cat):
+			(have if PlayerData.is_owned(it["id"]) else shop).append(it)
+		for it in have + shop:
+			cards.append(_item_card(it, slot))
+	var picked: Control = null
+	for i in cards.size():
+		var c: Control = cards[i]
+		%Cards.add_child(c)
+		UIKit.pop_in(c, i * 0.03)
+		if bool(c.get_meta("on", false)):
+			picked = c
+	_update_dock_arrows()
+	_reveal_card(picked)
 
-func _locked_kart_card(kart: String) -> PanelContainer:
-	var p := UIKit.panel(&"Row")
-	p.custom_minimum_size = Vector2(560, 0)
-	var col := UIKit.vbox(10, BoxContainer.ALIGNMENT_CENTER)
-	col.add_child(UIKit.icon("ico_lock_big", 64))
-	col.add_child(UIKit.label("BUY THIS KART TO UPGRADE IT", 26, &"", HORIZONTAL_ALIGNMENT_CENTER))
-	var b := UIKit.button("BUY  " + UIKit.fmt(PlayerData.price_of(kart)) + " SGA", &"GoldButton", "ico_sga", 26)
-	b.custom_minimum_size = Vector2(0, 70)
-	b.pressed.connect(_buy.bind(kart))
-	col.add_child(b)
-	p.add_child(col)
-	return p
+## state shown on a card's bottom line: [text, colour] or [] for "show the price".
+func _tile_state(on: bool, owned: bool, on_text: String) -> Array:
+	if on and owned:
+		return [on_text, UIKit.GREEN]
+	if on:
+		return ["TRYING", NeonUI.ORANGE]
+	if owned:
+		return ["OWNED", UIKit.CYAN]
+	return []
 
-# ------------------------------------------------------------------ item cards
-func _kart_card(id: String) -> PanelContainer:
+func _make_tile(title: String, art: String, rarity: String, id: String, state: Array, dim: bool, on: bool, pressed: Callable) -> Control:
+	var price := "FREE" if id == "" or PlayerData.price_of(id) == 0 else UIKit.fmt(PlayerData.price_of(id)) + " SGA"
+	var is_new := id != "" and not PlayerData.seen.has(id) and PlayerData.is_owned(id) and PlayerData.price_of(id) > 0
+	var owned := id == "" or PlayerData.is_owned(id)
+	var c := make_card(title, art, rarity, price, state, dim, on, not owned, on and owned, "NEW" if is_new else "")
+	c.set_meta("on", on)
+	c.set_meta("item_id", id)
+	c.pressed.connect(pressed)
+	return c
+
+func _kart_card(id: String) -> Control:
 	var info := PlayerData.kart_info(id)
 	var owned := PlayerData.is_owned(id)
 	var on := _kart() == id
-	var p := UIKit.panel(&"RowGold" if on else &"Row")
-	p.custom_minimum_size = Vector2(300, 0)
-	var col := UIKit.vbox(6, BoxContainer.ALIGNMENT_CENTER)
-	var a := UIKit.art(info["art"], Vector2(260, 130))
-	if not owned and not on:
-		a.modulate = Color(0.55, 0.55, 0.7)
-	col.add_child(a)
-	col.add_child(UIKit.label(info["name"], 24, &"", HORIZONTAL_ALIGNMENT_CENTER))
-	var pill := UIKit.rarity_pill(info["rarity"], 18)
-	pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(pill)
-	if owned and not PlayerData.KARTS.has(id) and not PlayerData.seen.has(id):
-		UIKit.set_badge(a, 1, "NEW")
-	var b: Button
-	if on and owned:
-		b = UIKit.button("DRIVING", &"GreenButton", "ico_check", 24)
-	elif on and not PlayerData.item(id).is_empty():
-		b = UIKit.button("BUY IN SHOP", &"GoldButton", "ico_bag", 22)   # shop karts
-		b.pressed.connect(_buy.bind(id))
-	elif on:
-		b = UIKit.button("PREVIEWING", &"TabButton", "ico_eye", 22)
-	elif owned:
-		b = UIKit.button("DRIVE", &"", "", 26)
-		b.pressed.connect(_pick_kart.bind(id))
-	else:
-		b = UIKit.button("PREVIEW  " + UIKit.fmt(PlayerData.price_of(id)) + " SGA", &"TabButton", "ico_eye", 20)
-		b.pressed.connect(_pick_kart.bind(id))
-	b.custom_minimum_size = Vector2(0, 64)
-	col.add_child(b)
-	p.add_child(col)
-	return p
+	return _make_tile(str(info["name"]), str(info["art"]), str(info["rarity"]), id,
+		_tile_state(on, owned, "DRIVING"), not owned and not on, on, _pick_kart.bind(id))
 
-func _item_card(it: Dictionary, slot: String) -> PanelContainer:
+## Tap: equip an owned item, or try on one you don't own (the SAVE button becomes BUY).
+func _item_card(it: Dictionary, slot: String) -> Control:
 	var id: String = it.get("id", "")
 	var owned := it.is_empty() or PlayerData.is_owned(id)
 	var on := str(_pending.get(slot, "")) == id
-	var p := UIKit.panel(&"RowGold" if on else &"Row")
-	p.custom_minimum_size = Vector2(262, 0)
-	var col := UIKit.vbox(6, BoxContainer.ALIGNMENT_CENTER)
-	var art_name: String = it.get("art", PlayerData.kart_info(_kart())["art"] if slot == "skin" else "ico_star_off")
-	var a := UIKit.art(art_name, Vector2(220, 110))
-	if not owned and not on:
-		a.modulate = Color(0.55, 0.55, 0.7)
-	col.add_child(a)
-	var none_name := "FACTORY" if slot == "skin" else "NONE"
-	col.add_child(UIKit.label(it.get("name", none_name), 24, &"", HORIZONTAL_ALIGNMENT_CENTER))
-	var pill := UIKit.rarity_pill(it.get("rarity", "common"), 18)
-	pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(pill)
-	if owned and id != "" and int(it.get("price", 0)) > 0 and not PlayerData.seen.has(id):
-		UIKit.set_badge(a, 1, "NEW")
-	var row := UIKit.hbox(8)
-	var b: Button
-	if on and owned:
-		b = UIKit.button("EQUIPPED", &"GreenButton", "ico_check", 22)
-	elif on:
-		# Trying it on: one tap takes you to the Shop's buy window for this item.
-		b = UIKit.button("BUY IN SHOP", &"GoldButton", "ico_bag", 20)
-		b.pressed.connect(_buy.bind(id))
-	elif owned:
-		b = UIKit.button("EQUIP", &"", "", 24)
-		b.pressed.connect(_equip.bind(slot, id))
-	else:
-		b = UIKit.button("TRY  " + UIKit.fmt(PlayerData.price_of(id)) + " SGA", &"TabButton", "ico_eye", 20)
-		b.pressed.connect(_equip.bind(slot, id))
-	b.custom_minimum_size = Vector2(0, 64)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(b)
-	if slot == "horn" and id != "":
-		var play := UIKit.button("", &"ArcStep", "ico_speaker", 22)
-		play.custom_minimum_size = Vector2(64, 64)
-		play.tooltip_text = "Hear it from the kart"
-		play.pressed.connect(_honk.bind(id))
-		row.add_child(play)
-	col.add_child(row)
-	p.add_child(col)
-	return p
+	var art: String = it.get("art", PlayerData.kart_info(_kart())["art"] if slot == "skin" else "ico_star_off")
+	var title: String = it.get("name", "FACTORY" if slot == "skin" else "NONE")
+	return _make_tile(title, art, str(it.get("rarity", "common")), id,
+		_tile_state(on, owned, "EQUIPPED") if not (it.is_empty() and not on) else ["", Color.WHITE],
+		not owned and not on, on, _equip.bind(slot, id))
 
+## Kart power on the name plate counts up / down when it changes (upgrade, other kart).
 func _animate_power(target: int) -> void:
 	var from := _shown_power
 	_shown_power = target
 	if from < 0 or from == target:
-		%PowerValue.text = str(target)
+		%ChipText.text = "POWER %d" % target
 		return
-	create_tween().tween_method(func(v: float): %PowerValue.text = str(int(v)), float(from), float(target), 0.5) \
+	create_tween().tween_method(func(v: float): %ChipText.text = "POWER %d" % int(v), float(from), float(target), 0.5) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	UIKit.punch(%PowerValue, 1.15)
+	UIKit.punch(%PlateChip, 1.15)
 
 # ------------------------------------------------------------------ actions
 func _pick_kart(id: String) -> void:
+	if id == _kart():
+		return
 	_pending["kart"] = id
 	_index = maxi(0, _karts.find(id))
 	sfx("click")
-	_refresh()
+	_refresh(true)
 	UIKit.punch(%StagePill)
 
 ## Equip an owned item, or try on one you don't own (preview).
 func _equip(slot: String, id: String) -> void:
+	if str(_pending.get(slot, "")) == id and slot != "horn":
+		return
 	_pending[slot] = id
 	if slot == "horn":
 		_honk(id)
 	else:
 		sfx("click")
-	_refresh()
+	_refresh(true)
 
 ## Horn preview: the 3D kart honks (MenuFlow adds sound rings).
 func _honk(id: String) -> void:
@@ -502,6 +493,8 @@ func _upgrade_done(id: String) -> void:
 	sfx("nitro")
 	refresh_header()
 	_refresh()
+	showroom_accent.emit(UIKit.GOLD, true)     # gold burst + kart bounce: you can see the upgrade land
+	UIKit.punch(%PlateChip, 1.25)
 	if not u.is_empty():
 		toast.emit("%s UPGRADED TO LV. %d" % [PlayerData.UPGRADE_NAMES[int(u["stat"])], int(u["level"])])
 

@@ -155,7 +155,9 @@ var _others_cd := 0.0
 @export var ice_traction := 0.55
 
 # Cosmetic loadout (set up from the Garage in _apply_loadout)
-var _trail: CPUParticles3D
+var _trail: Node3D        # CosmeticTrail.gd (light ribbons)
+var _horn_id := ""
+var _horn_ready_at := 0.0
 var _horn: AudioStreamPlayer3D
 
 func _ready() -> void:
@@ -205,14 +207,15 @@ func _apply_loadout() -> void:
 	_trail = KartStyler.make_trail(str(lo.get("trail", "")))
 	if _trail != null:
 		_trail.position = Vector3(0, 0.3, KartStyler.rear_z(kart_id))
-		_trail.emitting = false
+		_trail.set("emitting", false)
 		add_child(_trail)
 	var glow := KartStyler.make_glow(str(lo.get("glow", "")))
 	if glow != null:
 		add_child(glow)
 	_horn = AudioStreamPlayer3D.new()
 	_horn.name = "Horn"
-	_horn.stream = KartStyler.horn_for(str(lo.get("horn", "horn_classic")))
+	_horn_id = str(lo.get("horn", "horn_classic"))
+	_horn.stream = KartStyler.horn_for(_horn_id)
 	_horn.unit_size = 14.0
 	_horn.bus = &"SFX"
 	add_child(_horn)
@@ -249,9 +252,13 @@ func _cache_visual_nodes() -> void:
 func _physics_process(delta: float) -> void:
 	_hazard_popup_cd = maxf(0.0, _hazard_popup_cd - delta)
 	if _trail != null:
-		_trail.emitting = absf(_forward_speed) > 7.0
+		_trail.set("emitting", absf(_forward_speed) > 7.0)
 	if _horn != null and _controls_enabled and Input.is_action_just_pressed("horn"):
 		_horn.play()
+		var now := Time.get_ticks_msec() * 0.001
+		if now >= _horn_ready_at:      # neon sound rings, at most twice a second
+			_horn_ready_at = now + 0.5
+			KartStyler.horn_rings(self, _horn_id)
 	if _respawn_cooldown > 0.0:
 		_respawn_cooldown = maxf(0.0, _respawn_cooldown - delta)
 		if _respawn_cooldown == 0.0:

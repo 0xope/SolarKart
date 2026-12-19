@@ -19,6 +19,23 @@ uniform vec4 accent : source_color = vec4(1.0);
 uniform bool accent_glow = false;
 uniform float paint_metallic = 0.2;
 uniform float paint_roughness = 0.45;
+// premium finishes (same meaning as KartPaint.gdshader), on the paint only
+uniform vec4 rim_color : source_color = vec4(1.0);
+uniform float rim = 0.0;
+uniform float pearl = 0.0;
+uniform vec4 flake_color : source_color = vec4(1.0);
+uniform float flakes = 0.0;
+uniform vec4 sweep_color : source_color = vec4(1.0);
+uniform float sweep = 0.0;
+uniform float pulse = 0.0;
+
+varying vec3 body_pos;
+
+float hash3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+
+void vertex() {
+	body_pos = VERTEX * length(MODEL_MATRIX[0].xyz);
+}
 
 vec3 rgb2hsv(vec3 c) {
 	vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
@@ -51,10 +68,26 @@ void fragment() {
 	vec3 col = lin;
 	col = mix(col, paint.rgb * shade_b, body);
 	col = mix(col, accent.rgb * shade_t, trim);
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	if (pearl > 0.0) {
+		vec3 shift = 0.5 + 0.5 * cos(6.2832 * (fres * 1.4 + vec3(0.0, 0.33, 0.67)));
+		col = mix(col, col * 0.6 + shift * 0.5, fres * pearl * body);
+	}
 	ALBEDO = col;
 	METALLIC = mix(0.15, paint_metallic, body);
 	ROUGHNESS = mix(0.6, paint_roughness, body);
-	if (accent_glow) {
-		EMISSION = accent.rgb * trim * 1.6;
+	vec3 em = rim_color.rgb * fres * rim * body;
+	if (flakes > 0.0) {
+		vec3 cell = floor(body_pos * 22.0);
+		float h = hash3(cell);
+		em += flake_color.rgb * step(1.0 - 0.1 * flakes, h) * (0.5 + 0.5 * sin(TIME * 4.0 + h * 60.0)) * 1.6 * body;
 	}
+	if (sweep > 0.0) {
+		float sw = fract(dot(body_pos, vec3(0.35, 0.2, 0.45)) * 0.45 - TIME * 0.3);
+		em += sweep_color.rgb * smoothstep(0.0, 0.035, sw) * smoothstep(0.1, 0.035, sw) * sweep * 1.4 * body;
+	}
+	if (accent_glow) {
+		em += accent.rgb * trim * 1.6 * (1.0 + pulse * 0.55 * sin(TIME * 3.2));
+	}
+	EMISSION = em;
 }

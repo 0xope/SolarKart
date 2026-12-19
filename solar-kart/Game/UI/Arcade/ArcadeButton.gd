@@ -41,6 +41,12 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAW and fit_size > 0:
 		var box := get_theme_stylebox("normal")
 		var room := size.x - box.get_margin(SIDE_LEFT) - box.get_margin(SIDE_RIGHT)
+		if icon != null:   # the icon shares the row with the text
+			var iw := float(icon.get_width())
+			var cap := get_theme_constant("icon_max_width")
+			if cap > 0:
+				iw = minf(iw, float(cap))
+			room -= iw + get_theme_constant("h_separation")
 		var want := Fit.fitting_size(get_theme_font("font"), text, room, fit_size)
 		if want != get_theme_font_size("font_size"):
 			add_theme_font_size_override.call_deferred("font_size", want)

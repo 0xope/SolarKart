@@ -95,21 +95,27 @@ function go(url) {
 }
 
 // ------------------------------------------------------------------ requests (leave the page)
-/** Step 1: open the wallet app to approve the connection. Must run inside a tap. */
-export function connect(walletId, cluster) {
+/** Step 1: open the wallet app to approve the connection. Must run inside a tap.
+ *  cluster: leave it empty (normal). The wallet then connects on whatever network it is
+ *  set to; that is fine because the wallet only SIGNS (sign-in, payments) and our server
+ *  sends payments on the game's network. Asking for a network the wallet isn't on makes
+ *  Solflare refuse ("dapp connection cluster differs from wallet current endpoint").
+ *  A cluster is only passed on the one-tap retry after such a refusal. */
+export function connect(walletId, cluster = '') {
   if (busy()) return;
   const w = DL_WALLETS[walletId];
   const kp = window.nacl.box.keyPair();
   const id = newId();
   const s = load();
-  s.requests[id] = { step: 'connect', wallet: walletId, ts: Date.now(), dappPub: b58encode(kp.publicKey), dappSec: b58encode(kp.secretKey) };
+  s.requests[id] = { step: 'connect', wallet: walletId, ts: Date.now(), cluster: cluster || '',
+    dappPub: b58encode(kp.publicKey), dappSec: b58encode(kp.secretKey) };
   save(s);
   const q = new URLSearchParams({
     app_url: location.origin,
     dapp_encryption_public_key: b58encode(kp.publicKey),
     redirect_link: returnUrl('connect', walletId, id),
-    cluster: cluster === 'mainnet' ? 'mainnet-beta' : (cluster || 'devnet'),
   });
+  if (cluster) q.set('cluster', cluster === 'mainnet' ? 'mainnet-beta' : cluster);
   go(`${w.base}/connect?${q}`);
 }
 
@@ -191,8 +197,16 @@ export function readReturn() {
   const out = { step, ok: false, wallet: req.wallet, pending: req.pending };
   if (p.errorCode || p.errorMessage) {
     save(s);
-    const cancelled = String(p.errorCode) === '4001' || /reject|cancel|denied|declin/i.test(p.errorMessage || '');
-    return { ...out, error: cancelled ? 'YOU CANCELLED IN THE WALLET' : String(p.errorMessage || 'WALLET ERROR').toUpperCase().slice(0, 90) };
+    const msg = String(p.errorMessage || '');
+    const cancelled = String(p.errorCode) === '4001' || /reject|cancel|denied|declin/i.test(msg);
+    if (cancelled) return { ...out, error: 'YOU CANCELLED IN THE WALLET' };
+    if (step === 'connect' && /cluster|endpoint|network/i.test(msg)) {
+      // The wallet is on another network than the one asked for: retry once on the other.
+      // (No network asked -> the wallet's default, mainnet. So the retry asks for devnet.)
+      return { ...out, retry: 'connect', retryCluster: req.cluster ? '' : 'devnet', raw: msg,
+        error: 'YOUR WALLET IS ON ANOTHER NETWORK. TAP BELOW TO CONNECT ANYWAY' };
+    }
+    return { ...out, raw: msg, error: (msg || 'WALLET ERROR').toUpperCase().slice(0, 90) };
   }
   try {
     if (step === 'connect') {

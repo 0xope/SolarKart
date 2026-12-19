@@ -1,21 +1,64 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="1"]
-[ext_resource type="Script" path="res://Game/Scripts/Menus/ShopScreen.gd" id="2"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/mode_bg.jpg" id="3"]
-[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeButton.gd" id="4"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/arrow_back.png" id="5"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/checker.png" id="6"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/coin.png" id="7"]
-[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeFitLabel.gd" id="8"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/kart.png" id="9"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/palette.png" id="10"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/trail.png" id="11"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/horn.png" id="12"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/star_on.png" id="13"]
-[ext_resource type="Texture2D" path="res://Game/UI/Pixel/art_coinpile.png" id="14"]
-[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/chevron.png" id="15"]
+[ext_resource type="Theme" path="res://Game/UI/Arcade/ArcadeMenu.tres" id="r1"]
+[ext_resource type="Script" path="res://Game/Scripts/Menus/ShopScreen.gd" id="r2"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeButton.gd" id="r3"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/arrow_back.png" id="r4"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/checker.png" id="r5"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/coin.png" id="r6"]
+[ext_resource type="Script" path="res://Game/UI/Arcade/ArcadeFitLabel.gd" id="r7"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/kart.png" id="r8"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/palette.png" id="r9"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/trail.png" id="r10"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/glow.png" id="r11"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/horn.png" id="r12"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/gift.png" id="r13"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/arrow_prev.png" id="r14"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/arrow_next.png" id="r15"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/leftright.png" id="r16"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/bolt.png" id="r17"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/bag.png" id="r18"]
+[ext_resource type="Texture2D" path="res://Game/UI/Arcade/icons/chevrons.png" id="r19"]
 
+[sub_resource type="Gradient" id="vignetteg"]
+offsets = PackedFloat32Array(0, 0.42, 1)
+colors = PackedColorArray(0.008, 0.024, 0.08, 0, 0.008, 0.024, 0.08, 0.12, 0.008, 0.024, 0.08, 0.82)
+
+[sub_resource type="GradientTexture2D" id="vignette"]
+gradient = SubResource("vignetteg")
+fill = 1
+width = 128
+height = 128
+fill_from = Vector2(0.47, 0.42)
+fill_to = Vector2(1.08, 1.02)
+
+[sub_resource type="StyleBoxFlat" id="side"]
+bg_color = Color(0.012, 0.035, 0.11, 0.8)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.2, 0.85, 1, 0.85)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+shadow_color = Color(0.2, 0.85, 1, 0.2)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="dock"]
+bg_color = Color(0.012, 0.035, 0.11, 0.78)
+border_width_left = 0
+border_width_top = 4
+border_width_right = 0
+border_width_bottom = 0
+border_color = Color(0.2, 0.85, 1, 0.9)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(0.2, 0.85, 1, 0.18)
+shadow_size = 12
 
 [node name="Shop" type="Control"]
 texture_filter = 2
@@ -25,21 +68,37 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("1")
-script = ExtResource("2")
+theme = ExtResource("r1")
+script = ExtResource("r2")
 
-[node name="Backdrop" type="TextureRect" parent="."]
-texture_filter = 4
+[node name="Vignette" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("3")
+texture_filter = 2
 expand_mode = 1
-stretch_mode = 6
+stretch_mode = 0
 mouse_filter = 2
+texture = SubResource("vignette")
+
+[node name="DragZone" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -684.0
+offset_top = -396.0
+offset_right = 460.0
+offset_bottom = 264.0
+mouse_filter = 0
+mouse_default_cursor_shape = 6
+editor_description = "Drag here to spin round the 3D kart (sends showroom_spin to MenuFlow)."
 
 [node name="BackButton" type="Button" parent="."]
 unique_name_in_owner = true
@@ -50,12 +109,14 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -916.0
-offset_top = -522.0
+offset_top = -495.0
 offset_right = -776.0
-offset_bottom = -426.0
+offset_bottom = -399.0
+texture_filter = 4
 theme_type_variation = &"ArcBack"
+script = ExtResource("r3")
+fit_size = 28
 tooltip_text = "Back"
-script = ExtResource("4")
 
 [node name="Icon" type="TextureRect" parent="BackButton"]
 layout_mode = 1
@@ -72,7 +133,7 @@ texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
-texture = ExtResource("5")
+texture = ExtResource("r4")
 
 [node name="CheckerL" type="TextureRect" parent="."]
 layout_mode = 1
@@ -81,15 +142,15 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -488.0
-offset_top = -505.0
-offset_right = -336.0
-offset_bottom = -443.0
+offset_left = -522.0
+offset_top = -478.0
+offset_right = -370.0
+offset_bottom = -416.0
 texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
-texture = ExtResource("6")
+texture = ExtResource("r5")
 
 [node name="CheckerR" type="TextureRect" parent="."]
 layout_mode = 1
@@ -98,16 +159,16 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = 336.0
-offset_top = -505.0
-offset_right = 488.0
-offset_bottom = -443.0
-flip_h = true
+offset_left = 370.0
+offset_top = -478.0
+offset_right = 522.0
+offset_bottom = -416.0
 texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
-texture = ExtResource("6")
+texture = ExtResource("r5")
+flip_h = true
 
 [node name="TitleBanner" type="Panel" parent="."]
 layout_mode = 1
@@ -116,10 +177,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -360.0
-offset_top = -523.0
-offset_right = 360.0
-offset_bottom = -425.0
+offset_left = -394.0
+offset_top = -496.0
+offset_right = 394.0
+offset_bottom = -398.0
 mouse_filter = 2
 theme_type_variation = &"ArcBanner"
 
@@ -137,6 +198,12 @@ theme_override_constants/separation = 22
 [node name="First" type="Label" parent="TitleBanner/Title"]
 layout_mode = 2
 theme_type_variation = &"ArcTitle"
+text = "ITEM"
+vertical_alignment = 1
+
+[node name="Second" type="Label" parent="TitleBanner/Title"]
+layout_mode = 2
+theme_type_variation = &"ArcTitleGold"
 text = "SHOP"
 vertical_alignment = 1
 
@@ -148,9 +215,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = 578.0
-offset_top = -520.0
+offset_top = -493.0
 offset_right = 916.0
-offset_bottom = -428.0
+offset_bottom = -401.0
 mouse_filter = 2
 theme_type_variation = &"ArcCurrency"
 
@@ -169,9 +236,10 @@ texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
-texture = ExtResource("7")
+texture = ExtResource("r6")
 
 [node name="CoinValue" type="Label" parent="Currency"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.0
@@ -188,11 +256,11 @@ text = "0"
 horizontal_alignment = 2
 vertical_alignment = 1
 clip_text = true
-script = ExtResource("8")
+script = ExtResource("r7")
 max_size = 42
-unique_name_in_owner = true
 
 [node name="Categories" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
@@ -200,241 +268,681 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -916.0
-offset_top = -406.0
-offset_right = -668.0
-offset_bottom = 194.0
+offset_top = -382.0
+offset_right = -700.0
+offset_bottom = 146.0
 mouse_filter = 2
 theme_override_constants/separation = 12
-unique_name_in_owner = true
 
 [node name="karts" type="Button" parent="Categories"]
 layout_mode = 2
-size_flags_vertical = 3
 texture_filter = 4
 theme_type_variation = &"TabButton"
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 24
 text = "KARTS"
-script = ExtResource("4")
-icon = ExtResource("9")
+script = ExtResource("r3")
+icon = ExtResource("r8")
 expand_icon = true
-theme_override_constants/icon_max_width = 44
+theme_override_constants/icon_max_width = 32
+fit_size = 24
+custom_minimum_size = Vector2(0, 78)
 alignment = 0
+theme_override_constants/icon_max_width = 34
 
 [node name="skins" type="Button" parent="Categories"]
 layout_mode = 2
-size_flags_vertical = 3
 texture_filter = 4
 theme_type_variation = &"TabButton"
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 24
 text = "SKINS"
-script = ExtResource("4")
-icon = ExtResource("10")
+script = ExtResource("r3")
+icon = ExtResource("r9")
 expand_icon = true
-theme_override_constants/icon_max_width = 44
+theme_override_constants/icon_max_width = 32
+fit_size = 24
+custom_minimum_size = Vector2(0, 78)
 alignment = 0
+theme_override_constants/icon_max_width = 34
 
 [node name="trails" type="Button" parent="Categories"]
 layout_mode = 2
-size_flags_vertical = 3
 texture_filter = 4
 theme_type_variation = &"TabButton"
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 24
 text = "TRAILS"
-script = ExtResource("4")
-icon = ExtResource("11")
+script = ExtResource("r3")
+icon = ExtResource("r10")
 expand_icon = true
-theme_override_constants/icon_max_width = 44
+theme_override_constants/icon_max_width = 32
+fit_size = 24
+custom_minimum_size = Vector2(0, 78)
 alignment = 0
+theme_override_constants/icon_max_width = 34
+
+[node name="glows" type="Button" parent="Categories"]
+layout_mode = 2
+texture_filter = 4
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 24
+text = "GLOWS"
+script = ExtResource("r3")
+icon = ExtResource("r11")
+expand_icon = true
+theme_override_constants/icon_max_width = 32
+fit_size = 24
+custom_minimum_size = Vector2(0, 78)
+alignment = 0
+theme_override_constants/icon_max_width = 34
 
 [node name="horns" type="Button" parent="Categories"]
 layout_mode = 2
-size_flags_vertical = 3
 texture_filter = 4
 theme_type_variation = &"TabButton"
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 24
 text = "HORNS"
-script = ExtResource("4")
-icon = ExtResource("12")
+script = ExtResource("r3")
+icon = ExtResource("r12")
 expand_icon = true
-theme_override_constants/icon_max_width = 44
+theme_override_constants/icon_max_width = 32
+fit_size = 24
+custom_minimum_size = Vector2(0, 78)
 alignment = 0
+theme_override_constants/icon_max_width = 34
 
 [node name="bundles" type="Button" parent="Categories"]
 layout_mode = 2
-size_flags_vertical = 3
 texture_filter = 4
 theme_type_variation = &"TabButton"
-theme_override_font_sizes/font_size = 28
-text = "BUNDLES"
-script = ExtResource("4")
-icon = ExtResource("13")
-expand_icon = true
-theme_override_constants/icon_max_width = 44
-alignment = 0
-
-[node name="Promo" type="PanelContainer" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -644.0
-offset_top = -406.0
-offset_right = 916.0
-offset_bottom = -266.0
-mouse_filter = 2
-
-[node name="Row" type="HBoxContainer" parent="Promo"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 30
-
-[node name="Pile" type="TextureRect" parent="Promo/Row"]
-layout_mode = 2
-custom_minimum_size = Vector2(220, 90)
-texture = ExtResource("14")
-texture_filter = 1
-expand_mode = 1
-stretch_mode = 5
-mouse_filter = 2
-
-[node name="Text" type="VBoxContainer" parent="Promo/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-theme_override_constants/separation = -2
-alignment = 1
-
-[node name="Title" type="HBoxContainer" parent="Promo/Row/Text"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="A" type="Label" parent="Promo/Row/Text/Title"]
-layout_mode = 2
-theme_type_variation = &"ArcTrackName"
-theme_override_font_sizes/font_size = 50
-text = "GET MORE"
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="B" type="Label" parent="Promo/Row/Text/Title"]
-layout_mode = 2
-theme_type_variation = &"ArcTitleGold"
-theme_override_font_sizes/font_size = 50
-text = "SGA"
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="Sub" type="Label" parent="Promo/Row/Text"]
-layout_mode = 2
-theme_type_variation = &"ArcSub"
 theme_override_font_sizes/font_size = 24
-text = "Top up your wallet to unlock exclusive style."
-horizontal_alignment = 0
+text = "BUNDLES"
+script = ExtResource("r3")
+icon = ExtResource("r13")
+expand_icon = true
+theme_override_constants/icon_max_width = 32
+fit_size = 24
+custom_minimum_size = Vector2(0, 78)
+alignment = 0
+theme_override_constants/icon_max_width = 34
+
+[node name="StagePill" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -412.0
+offset_top = -382.0
+offset_right = 188.0
+offset_bottom = -324.0
+mouse_filter = 2
+theme_type_variation = &"ArcTagline"
+
+[node name="StageLabel" type="Label" parent="StagePill"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 36.0
+offset_right = -36.0
+theme_type_variation = &"ArcTaglineText"
+theme_override_font_sizes/font_size = 28
+text = "READY TO RACE"
+horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+script = ExtResource("r7")
+max_size = 28
 
-[node name="BuySgaButton" type="Button" parent="Promo/Row"]
+[node name="PrevItem" type="Button" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(330, 84)
-size_flags_vertical = 4
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -674.0
+offset_top = -216.0
+offset_right = -574.0
+offset_bottom = -106.0
 texture_filter = 4
-theme_type_variation = &"GoldButton"
-theme_override_font_sizes/font_size = 38
-text = "BUY SGA  >>"
-script = ExtResource("4")
-
-[node name="Grid" type="GridContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -644.0
-offset_top = -252.0
-offset_right = 916.0
-offset_bottom = 406.0
-mouse_filter = 2
-columns = 3
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 14
-
-[node name="Pager" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -64.0
-offset_top = 414.0
-offset_right = 336.0
-offset_bottom = 474.0
-mouse_filter = 2
-theme_override_constants/separation = 24
-unique_name_in_owner = true
-alignment = 1
-
-[node name="PrevPage" type="Button" parent="Pager"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(60, 60)
-size_flags_vertical = 4
 theme_type_variation = &"ArcStep"
-script = ExtResource("4")
+theme_override_font_sizes/font_size = 22
+text = ""
+script = ExtResource("r3")
+fit_size = 22
+tooltip_text = "Previous item"
 
-[node name="Icon" type="TextureRect" parent="Pager/PrevPage"]
+[node name="Icon" type="TextureRect" parent="PrevItem"]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.0
 anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 15.0
-offset_top = 15.0
-offset_right = -15.0
-offset_bottom = -15.0
-flip_h = true
-modulate = Color(0.247, 0.894, 1, 1)
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 18.0
+offset_top = 22.0
+offset_right = 82.0
+offset_bottom = 88.0
 texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
-texture = ExtResource("15")
+texture = ExtResource("r14")
 
-[node name="Dots" type="HBoxContainer" parent="Pager"]
+[node name="NextItem" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 350.0
+offset_top = -216.0
+offset_right = 450.0
+offset_bottom = -106.0
+texture_filter = 4
+theme_type_variation = &"ArcStep"
+theme_override_font_sizes/font_size = 22
+text = ""
+script = ExtResource("r3")
+fit_size = 22
+tooltip_text = "Next item"
+
+[node name="Icon" type="TextureRect" parent="NextItem"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 18.0
+offset_top = 22.0
+offset_right = 82.0
+offset_bottom = 88.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("r15")
+
+[node name="SpinHint" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -272.0
+offset_top = 54.0
+offset_right = 48.0
+offset_bottom = 88.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 10
+modulate = Color(1, 1, 1, 0.8)
+
+[node name="Icon" type="TextureRect" parent="SpinHint"]
+layout_mode = 2
+custom_minimum_size = Vector2(34, 34)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("r16")
+size_flags_vertical = 4
+
+[node name="Text" type="Label" parent="SpinHint"]
+layout_mode = 2
+theme_type_variation = &"ArcCaption"
+theme_override_font_sizes/font_size = 20
+text = "DRAG TO SPIN"
+vertical_alignment = 1
+
+[node name="Plate" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -684.0
+offset_top = 92.0
+offset_right = 460.0
+offset_bottom = 262.0
+mouse_filter = 2
+
+[node name="PlateName" type="Label" parent="Plate"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 0.0
+offset_right = 1124.0
+offset_bottom = 76.0
+theme_type_variation = &"ArcTrackName"
+theme_override_font_sizes/font_size = 66
+text = "ITEM NAME"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("r7")
+max_size = 66
+
+[node name="PlateRow" type="HBoxContainer" parent="Plate"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 80.0
+offset_right = 1124.0
+offset_bottom = 124.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 18
+
+[node name="RarityHolder" type="HBoxContainer" parent="Plate/PlateRow"]
 unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 2
 size_flags_vertical = 4
+
+[node name="PlateChip" type="HBoxContainer" parent="Plate/PlateRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ChipIcon" type="TextureRect" parent="Plate/PlateRow/PlateChip"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(32, 32)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("r17")
+size_flags_vertical = 4
+
+[node name="ChipText" type="Label" parent="Plate/PlateRow/PlateChip"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 28
+text = "POWER 660"
+vertical_alignment = 1
+
+[node name="PlateDesc" type="Label" parent="Plate"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 130.0
+offset_right = 1124.0
+offset_bottom = 170.0
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 26
+text = "Description of the item."
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("r7")
+max_size = 26
+
+[node name="Side" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 476.0
+offset_top = -382.0
+offset_right = 916.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("side")
+
+[node name="Accent" type="ColorRect" parent="Side"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 3.0
+offset_top = 20.0
+offset_right = 11.0
+offset_bottom = 492.0
+mouse_filter = 2
+color = Color(0.2, 0.85, 1, 1)
+
+[node name="Head" type="HBoxContainer" parent="Side"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 30.0
+offset_top = 16.0
+offset_right = 414.0
+offset_bottom = 66.0
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="NextPage" type="Button" parent="Pager"]
+[node name="SideIcon" type="TextureRect" parent="Side/Head"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(60, 60)
-size_flags_vertical = 4
-theme_type_variation = &"ArcStep"
-script = ExtResource("4")
-
-[node name="Icon" type="TextureRect" parent="Pager/NextPage"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 15.0
-offset_top = 15.0
-offset_right = -15.0
-offset_bottom = -15.0
-modulate = Color(0.247, 0.894, 1, 1)
+custom_minimum_size = Vector2(46, 46)
 texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
-texture = ExtResource("15")
+texture = ExtResource("r8")
+size_flags_vertical = 4
+
+[node name="SideTitle" type="Label" parent="Side/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcHead"
+theme_override_font_sizes/font_size = 36
+text = "KARTS"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("r7")
+max_size = 36
+size_flags_horizontal = 3
+
+[node name="Checker" type="TextureRect" parent="Side/Head"]
+layout_mode = 2
+custom_minimum_size = Vector2(70, 28)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("r5")
+size_flags_vertical = 4
+flip_h = true
+
+[node name="SideSub" type="Label" parent="Side"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 30.0
+offset_top = 68.0
+offset_right = 414.0
+offset_bottom = 96.0
+theme_type_variation = &"CyanLabel"
+theme_override_font_sizes/font_size = 20
+text = "3 ITEMS  -  0 OWNED"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("r7")
+max_size = 20
+
+[node name="SideCol" type="VBoxContainer" parent="Side"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 26.0
+offset_top = 106.0
+offset_right = 418.0
+offset_bottom = 416.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="PriceRow" type="HBoxContainer" parent="Side"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 26.0
+offset_top = 426.0
+offset_right = 418.0
+offset_bottom = 494.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="PriceIcon" type="TextureRect" parent="Side/PriceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(52, 52)
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("r6")
+size_flags_vertical = 4
+
+[node name="PriceValue" type="Label" parent="Side/PriceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcValue"
+theme_override_font_sizes/font_size = 44
+text = "900 SGA"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("r7")
+max_size = 44
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.824, 0.102, 1)
+
+[node name="BuySgaButton" type="Button" parent="Side/PriceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+texture_filter = 4
+theme_type_variation = &"GoldButton"
+theme_override_font_sizes/font_size = 22
+text = "GET SGA"
+script = ExtResource("r3")
+icon = ExtResource("r6")
+expand_icon = true
+theme_override_constants/icon_max_width = 29
+fit_size = 22
+custom_minimum_size = Vector2(190, 0)
+tooltip_text = "Get more SGA"
+
+[node name="BuyButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 476.0
+offset_top = 144.0
+offset_right = 916.0
+offset_bottom = 268.0
+texture_filter = 4
+theme_type_variation = &"ArcStart"
+theme_override_font_sizes/font_size = 44
+text = "BUY NOW"
+script = ExtResource("r3")
+fit_size = 44
+
+[node name="LeftIcon" type="TextureRect" parent="BuyButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 0.0
+anchor_bottom = 0.5
+offset_left = 34.0
+offset_top = -32.0
+offset_right = 98.0
+offset_bottom = 32.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("r18")
+
+[node name="Chevrons" type="TextureRect" parent="BuyButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = -22.0
+offset_right = -30.0
+offset_bottom = 22.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("r19")
+
+[node name="Dock" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -916.0
+offset_top = 284.0
+offset_right = 916.0
+offset_bottom = 496.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("dock")
+
+[node name="DockPrev" type="Button" parent="Dock"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 54.0
+offset_right = 84.0
+offset_bottom = 158.0
+texture_filter = 4
+theme_type_variation = &"ArcStep"
+theme_override_font_sizes/font_size = 22
+text = ""
+script = ExtResource("r3")
+fit_size = 22
+tooltip_text = "Scroll left"
+
+[node name="Icon" type="TextureRect" parent="Dock/DockPrev"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 10.0
+offset_top = 24.0
+offset_right = 62.0
+offset_bottom = 80.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("r14")
+
+[node name="DockNext" type="Button" parent="Dock"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 1748.0
+offset_top = 54.0
+offset_right = 1820.0
+offset_bottom = 158.0
+texture_filter = 4
+theme_type_variation = &"ArcStep"
+theme_override_font_sizes/font_size = 22
+text = ""
+script = ExtResource("r3")
+fit_size = 22
+tooltip_text = "Scroll right"
+
+[node name="Icon" type="TextureRect" parent="Dock/DockNext"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 10.0
+offset_top = 24.0
+offset_right = 62.0
+offset_bottom = 80.0
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+texture = ExtResource("r15")
+
+[node name="CardScroll" type="ScrollContainer" parent="Dock"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 96.0
+offset_top = 14.0
+offset_right = 1736.0
+offset_bottom = 200.0
+vertical_scroll_mode = 0
+horizontal_scroll_mode = 3
+mouse_filter = 1
+follow_focus = true
+
+[node name="Cards" type="HBoxContainer" parent="Dock/CardScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+alignment = 1
+theme_override_constants/separation = 14

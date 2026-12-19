@@ -121,6 +121,21 @@ href = other;
 r = DL.readReturn();
 ok(!r.ok && r.retry === 'connect' && r.wallet === 'phantom' && /DIFFERENT BROWSER/.test(r.error), 'other browser: explained + one-tap connect again');
 
+// 10. no network is asked for (the wallet connects on its own network) ...
+await resetTaps();
+DL.connect('solflare');
+ok(!new URL(href).searchParams.has('cluster'), 'connect asks for no network');
+// ... and Solflare refusing over the network -> one-tap retry asking for devnet
+href = new URL(href).searchParams.get('redirect_link') + '?errorCode=-32000&errorMessage=' + encodeURIComponent('Dapp connection cluster differs from wallet current endpoint.');
+r = DL.readReturn();
+ok(!r.ok && r.retry === 'connect' && r.retryCluster === 'devnet' && !/CLUSTER/.test(r.error), 'network refusal: friendly + retry on devnet');
+await resetTaps();
+DL.connect('solflare', r.retryCluster);
+ok(new URL(href).searchParams.get('cluster') === 'devnet', 'retry asks for devnet');
+href = new URL(href).searchParams.get('redirect_link') + '?errorCode=-32000&errorMessage=' + encodeURIComponent('Dapp connection cluster differs from wallet current endpoint.');
+r = DL.readReturn();
+ok(r.retryCluster === '', 'refused again: next retry asks for no network (no loop on one value)');
+
 // 9. a normal page load is not a wallet return
 href = 'https://solarkart.example/?connect=phantom';
 ok(DL.readReturn() === null, 'normal page load ignored');

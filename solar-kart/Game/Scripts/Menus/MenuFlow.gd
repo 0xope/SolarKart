@@ -9,8 +9,11 @@ const ORDER := ["title", "mode", "online", "track", "profile", "leaderboard", "g
 ## Where Esc / Android back goes for screens without their own on_back().
 const BACK := {"mode": "title", "track": "mode", "online": "mode"}
 
-## Turntable under the kart in the garage (world units).
+## Turntable under the kart in the garage and the shop (world units).
 @export var turntable_radius := 2.4
+## Showroom light beam over the turntable: height and how bright it is.
+@export var beam_height := 5.5
+@export var beam_strength := 0.85
 
 @onready var _screens := {
 	"title": $UI/Root/Title,
@@ -34,7 +37,18 @@ var _current := "title"
 var _busy := false
 var _turntable: Node3D
 var _ring_mat: StandardMaterial3D
-var _preview_trail: CPUParticles3D
+var _preview_trail: Node3D
+## Showroom (garage + shop): beam, floating sparks, reveal burst, colour light.
+const SHOWROOM := ["garage", "shop"]
+const BEAM_SHADER := preload("res://Game/Shaders/ShowroomBeam.gdshader")
+var _beam_mat: ShaderMaterial
+var _disc_mat: StandardMaterial3D
+var _motes: CPUParticles3D
+var _burst: CPUParticles3D
+var _stage_light: OmniLight3D
+var _accent := Color(0.2, 0.75, 1.0)
+var _accent_tw: Tween
+var _flash := 0.0
 var _pad: PadNav
 var _overlay: Control = null   # OnboardingScreen or WalletGate, above every screen
 
@@ -64,6 +78,10 @@ func _ready() -> void:
 			s.garage_preview.connect(_on_garage_preview)
 		if s.has_signal("garage_horn"):
 			s.garage_horn.connect(_on_garage_horn)
+		if s.has_signal("showroom_spin"):
+			s.showroom_spin.connect(_on_showroom_spin)
+		if s.has_signal("showroom_accent"):
+			s.showroom_accent.connect(_on_showroom_accent)
 	_wire_button_juice($UI/Root)
 	get_tree().node_added.connect(_on_node_added)
 	_make_turntable()
@@ -90,7 +108,10 @@ func _process(_delta: float) -> void:
 	if _turntable != null and _turntable.visible:
 		var t := Time.get_ticks_msec() * 0.001
 		_turntable.rotation.y = t * 0.6
-		_ring_mat.emission_energy_multiplier = 2.0 + sin(t * 3.0) * 0.8
+		_flash = maxf(0.0, _flash - get_process_delta_time() * 2.2)
+		_ring_mat.emission_energy_multiplier = 2.0 + sin(t * 3.0) * 0.8 + _flash * 6.0
+		_beam_mat.set_shader_parameter("strength", beam_strength * (1.0 + _flash * 1.6))
+		_stage_light.light_energy = 1.4 + _flash * 3.0
 
 func show_screen(key: String) -> void:
 	if _busy or key == _current or not _screens.has(key):
@@ -112,8 +133,8 @@ func show_screen(key: String) -> void:
 	_current = key
 	if not swap_world and _camera.has_method("go_to_shot"):
 		_camera.go_to_shot(key)
-	_turntable.visible = key == "garage"
-	if key != "garage":
+	_turntable.visible = key in SHOWROOM
+	if not key in SHOWROOM:
 		_apply_backdrop_loadout()
 	if new.has_method("on_enter"):
 		new.on_enter()
@@ -336,6 +357,10 @@ func _make_turntable() -> void:
 	disc_mat.albedo_color = Color(0.06, 0.12, 0.3)
 	disc_mat.metallic = 0.4
 	disc_mat.roughness = 0.35
+	disc_mat.emission_enabled = true
+	disc_mat.emission = Color(0.05, 0.2, 0.4)
+	disc_mat.emission_energy_multiplier = 0.6
+	_disc_mat = disc_mat
 	cyl.material = disc_mat
 	disc.mesh = cyl
 	disc.position.y = 0.03
@@ -365,7 +390,136 @@ func _make_turntable() -> void:
 		light.position = Vector3(cos(a) * (turntable_radius - 0.45), 0.09, sin(a) * (turntable_radius - 0.45))
 		light.rotation.y = -a
 		_turntable.add_child(light)
+	_make_showroom_fx()
 	$Backdrop.add_child(_turntable)
+
+## Light beam, floating sparks, the reveal burst and a coloured light over the kart.
+## They live on the turntable, so they follow it to whichever kart is on show.
+func _make_showroom_fx() -> void:
+	var beam := MeshInstance3D.new()
+	beam.name = "Beam"
+	var tube := CylinderMesh.new()
+	tube.top_radius = turntable_radius * 0.82
+	tube.bottom_radius = turntable_radius + 0.05
+	tube.height = beam_height
+	tube.radial_segments = 40
+	tube.cap_top = false
+	tube.cap_bottom = false
+	_beam_mat = ShaderMaterial.new()
+	_beam_mat.shader = BEAM_SHADER
+	tube.material = _beam_mat
+	beam.mesh = tube
+	beam.position.y = beam_height * 0.5 + 0.05
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_turntable.add_child(beam)
+	# slow sparks rising round the edge of the turntable
+	_motes = _sparks(36, 2.6, false)
+	_motes.name = "Motes"
+	_motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	_motes.emission_ring_axis = Vector3.UP
+	_motes.emission_ring_radius = turntable_radius - 0.2
+	_motes.emission_ring_inner_radius = turntable_radius * 0.45
+	_motes.emission_ring_height = 0.1
+	_motes.direction = Vector3.UP
+	_motes.spread = 8.0
+	_motes.gravity = Vector3.ZERO
+	_motes.initial_velocity_min = 0.5
+	_motes.initial_velocity_max = 1.3
+	_motes.scale_amount_min = 0.05
+	_motes.scale_amount_max = 0.11
+	_turntable.add_child(_motes)
+	_motes.emitting = true
+	# reveal: a pop of pixel sparks
+	_burst = _sparks(56, 1.0, true)
+	_burst.name = "Burst"
+	_burst.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_burst.emission_sphere_radius = 0.8
+	_burst.direction = Vector3.UP
+	_burst.spread = 70.0
+	_burst.gravity = Vector3(0, -7.0, 0)
+	_burst.initial_velocity_min = 3.0
+	_burst.initial_velocity_max = 6.5
+	_burst.scale_amount_min = 0.07
+	_burst.scale_amount_max = 0.16
+	_burst.position.y = 0.7
+	_turntable.add_child(_burst)
+	_stage_light = OmniLight3D.new()
+	_stage_light.name = "StageLight"
+	_stage_light.position = Vector3(0, 2.6, 0)
+	_stage_light.omni_range = 6.0
+	_stage_light.light_energy = 1.4
+	_stage_light.shadow_enabled = false
+	_turntable.add_child(_stage_light)
+	_set_accent(_accent)
+
+## Little glowing pixel cubes that fade out (used by the motes and the burst).
+func _sparks(amount: int, life: float, one_shot: bool) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = amount
+	p.lifetime = life
+	p.one_shot = one_shot
+	p.explosiveness = 1.0 if one_shot else 0.0
+	p.local_coords = false
+	p.emitting = false
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.vertex_color_use_as_albedo = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	box.material = m
+	p.mesh = box
+	p.angular_velocity_min = -180.0
+	p.angular_velocity_max = 180.0
+	var c := Curve.new()
+	c.add_point(Vector2(0, 0.4))
+	c.add_point(Vector2(0.2, 1.0))
+	c.add_point(Vector2(1, 0.0))
+	p.scale_amount_curve = c
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+## Colours the ring, beam, sparks and light (the shown item's rarity colour).
+func _set_accent(c: Color) -> void:
+	_accent = c
+	_ring_mat.albedo_color = c.lightened(0.25)
+	_ring_mat.emission = c
+	_disc_mat.emission = c.darkened(0.75)
+	_beam_mat.set_shader_parameter("tint", c)
+	_stage_light.light_color = c.lerp(Color.WHITE, 0.55)
+	for p in [_motes, _burst]:
+		var g := Gradient.new()
+		g.set_color(0, Color(c.lightened(0.5), 1.0))
+		g.set_color(1, Color(c, 0.0))
+		(p as CPUParticles3D).color_ramp = g
+
+## Shop / garage: drag on the stage to spin round the kart.
+func _on_showroom_spin(px: float, down: bool) -> void:
+	if _camera.has_method("drag_spin"):
+		_camera.drag_spin(px, down)
+
+## Shop / garage picked something: rarity colour on the stage, and with burst a
+## reveal (sparks, flash, a quick swing of the camera and a bounce of the kart).
+func _on_showroom_accent(c: Color, burst: bool) -> void:
+	if _accent_tw != null and _accent_tw.is_valid():
+		_accent_tw.kill()
+	_accent_tw = create_tween()
+	_accent_tw.tween_method(_set_accent, _accent, c, 0.35)
+	if not burst or _turntable == null or not _turntable.visible:
+		return
+	_flash = 1.0
+	_burst.restart()
+	_burst.emitting = true
+	if _camera.has_method("spin_impulse"):
+		_camera.spin_impulse(1.6)
+	var stand := _current_stand
+	if stand != null and is_instance_valid(stand):
+		var body := _paint_target(stand)
+		body.scale = Vector3.ONE
+		var tw := body.create_tween()
+		tw.tween_property(body, "scale", Vector3(1.07, 0.9, 1.07), 0.08)
+		tw.tween_property(body, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 ## Garage / backdrop: which 3D kart is on show. Starter karts are the backdrop
 ## models (HeroKart = Red Fury, RivalKart = Sand Hopper); every other kart is
@@ -435,6 +589,10 @@ func _repaint_backdrop(stand: Node3D, paint_id: String) -> void:
 		KartStyler.apply_paint(_paint_target(stand), paint_id)
 
 func _set_preview_trail(stand: Node3D, kart_id: String, trail_id: String) -> void:
+	# same trail on the same kart: keep it streaming (no restart on every tap)
+	if _preview_trail != null and is_instance_valid(_preview_trail) and stand != null \
+			and _preview_trail.get_parent() == stand and str(_preview_trail.get("trail_id")) == trail_id:
+		return
 	if _preview_trail != null:
 		_preview_trail.queue_free()
 		_preview_trail = null
@@ -444,10 +602,9 @@ func _set_preview_trail(stand: Node3D, kart_id: String, trail_id: String) -> voi
 	if _preview_trail == null:
 		return
 	_preview_trail.position = Vector3(0, 0.3, KartStyler.rear_z(kart_id))
-	_preview_trail.initial_velocity_min = 1.5
-	_preview_trail.initial_velocity_max = 3.0
+	# the showroom kart stands still: the ribbons circle the turntable like comets
+	_preview_trail.call("set_preview", 2.8)
 	stand.add_child(_preview_trail)
-	_preview_trail.emitting = true
 
 ## Garage horn preview: the kart on the turntable honks (3D sound) and sends
 ## out neon sound rings, with a little squash so it feels like the kart did it.
@@ -463,38 +620,11 @@ func _on_garage_horn(horn_id: String) -> void:
 	stand.add_child(p)
 	p.play()
 	p.finished.connect(p.queue_free)
-	for i in 3:
-		_horn_ring(stand, i * 0.14)
+	KartStyler.horn_rings(stand, horn_id)
 	var body := _paint_target(stand)
 	var tw := body.create_tween()
 	tw.tween_property(body, "scale", Vector3(1.04, 0.94, 1.04), 0.07)
 	tw.tween_property(body, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
-func _horn_ring(stand: Node3D, delay: float) -> void:
-	var ring := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.92
-	torus.outer_radius = 1.0
-	torus.rings = 40
-	torus.ring_segments = 6
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.albedo_color = Color(NeonUI.CYAN, 0.9)
-	torus.material = m
-	ring.mesh = torus
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ring.position = Vector3(0, 0.7, 0)
-	ring.scale = Vector3.ONE * 0.8
-	ring.visible = false
-	stand.add_child(ring)
-	var tw := ring.create_tween()
-	tw.tween_interval(delay)
-	tw.tween_callback(ring.show)
-	tw.tween_property(ring, "scale", Vector3.ONE * 3.4, 0.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(m, "albedo_color:a", 0.0, 0.75)
-	tw.tween_callback(ring.queue_free)
 
 func _set_preview_glow(stand: Node3D, glow_id: String) -> void:
 	if _preview_glow != null:
@@ -505,6 +635,10 @@ func _set_preview_glow(stand: Node3D, glow_id: String) -> void:
 	_preview_glow = KartStyler.make_glow(glow_id)
 	if _preview_glow != null:
 		stand.add_child(_preview_glow)
+		# on the turntable: the light pool sits on top of the disc, not under it
+		var pool := _preview_glow.get_node_or_null("Pool") as Node3D
+		if pool != null and _turntable != null and _turntable.visible:
+			pool.global_position.y = _turntable.global_position.y + 0.13
 
 # ------------------------------------------------------------------ button juice
 ## Hover pop + click sounds for every button in the menu, including ones the

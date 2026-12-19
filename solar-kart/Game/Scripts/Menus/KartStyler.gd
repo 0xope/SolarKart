@@ -43,9 +43,9 @@ const PAINTS := {
 	"kart_ocean": [Color(0.04, 0.7, 0.68), Color(0.95, 0.97, 1.0), false, 0.2, 0.4],
 	# paints
 	"skin_flame": [Color(0.95, 0.2, 0.04), Color(1.0, 0.8, 0.1), true, 0.2, 0.4],
-	"skin_chrome": [Color(0.82, 0.85, 0.9), Color(0.55, 0.58, 0.65), false, 0.95, 0.12],
+	"skin_chrome": [Color(0.86, 0.89, 0.96), Color(0.5, 0.54, 0.62), false, 0.72, 0.14],
 	"skin_jungle": [Color(0.22, 0.45, 0.14), Color(0.62, 0.5, 0.3), false, 0.0, 0.8],
-	"skin_gold": [Color(1.0, 0.74, 0.16), Color(1.0, 0.95, 0.8), false, 0.85, 0.2],
+	"skin_gold": [Color(0.84, 0.5, 0.07), Color(1.0, 0.86, 0.5), false, 0.6, 0.26],
 	"skin_midnight": [Color(0.05, 0.07, 0.22), Color(0.6, 0.25, 1.0), true, 0.35, 0.3],
 	"skin_candy": [Color(1.0, 0.42, 0.75), Color(1.0, 1.0, 1.0), false, 0.1, 0.25],
 	"skin_cyber": [Color(0.03, 0.04, 0.07), Color(0.13, 0.9, 1.0), true, 0.45, 0.3],
@@ -53,6 +53,77 @@ const PAINTS := {
 	"skin_magma": [Color(0.16, 0.03, 0.02), Color(1.0, 0.36, 0.05), true, 0.2, 0.55],
 	"skin_glacier": [Color(0.62, 0.84, 0.98), Color(1.0, 1.0, 1.0), false, 0.6, 0.18],
 }
+
+## Premium finish per skin (KartPaint.gdshader). Better rarity = more finish:
+##   rim [colour, amount], pearl, flakes [colour, amount], sweep [colour, amount], pulse (glowing trim breathes)
+const FINISH := {
+	"kart_racer_pro": {"rim": [Color(1, 1, 1), 0.35], "sweep": [Color(1, 1, 1), 0.5]},
+	"kart_neon_drift": {"rim": [Color(0.1, 0.9, 1.0), 0.35], "pulse": 1.0},
+	"kart_galaxy": {"rim": [Color(0.6, 0.3, 1.0), 0.6], "pearl": 0.5, "flakes": [Color(1, 0.75, 1), 1.0], "pulse": 1.0},
+	"kart_sunset": {"rim": [Color(1, 0.8, 0.3), 0.4]},
+	"skin_flame": {"rim": [Color(1, 0.5, 0.1), 0.3], "pulse": 1.0},
+	"skin_chrome": {"rim": [Color(1, 1, 1), 0.7], "sweep": [Color(1, 1, 1), 0.6]},
+	"skin_gold": {"rim": [Color(1, 0.85, 0.4), 0.5], "flakes": [Color(1, 0.92, 0.6), 0.6], "sweep": [Color(1, 0.97, 0.8), 1.0]},
+	"skin_midnight": {"flakes": [Color(0.7, 0.45, 1.0), 0.6], "pulse": 1.0},
+	"skin_candy": {"rim": [Color(1, 0.7, 0.9), 0.25]},
+	"skin_cyber": {"sweep": [Color(0.13, 0.9, 1.0), 0.7], "pulse": 1.0},
+	"skin_solar": {"pearl": 1.0, "flakes": [Color(1, 0.85, 0.4), 0.4], "sweep": [Color(1, 0.85, 0.35), 0.9], "pulse": 1.0},
+	"skin_magma": {"flakes": [Color(1, 0.45, 0.1), 0.5], "pulse": 1.0},
+	"skin_glacier": {"rim": [Color(0.7, 0.92, 1.0), 0.45], "flakes": [Color(1, 1, 1), 0.4]},
+}
+
+## What makes each cosmetic special: shown in the Shop and the Garage (short, one line each).
+const FEATURES := {
+	"kart_racer_pro": ["GLOSS RACING FINISH", "LIGHT SWEEPS OVER THE BODY"],
+	"kart_neon_drift": ["GLOWING CYAN TRIM", "PULSING NEON + EDGE LIGHT"],
+	"kart_turbo_beast": ["BOLD HAZARD LIVERY", "GLOSS FINISH"],
+	"kart_galaxy": ["TWINKLING STAR FLAKES", "COLOUR-SHIFT PEARL", "PULSING PINK TRIM"],
+	"kart_sunset": ["GOLDEN EDGE LIGHT", "GLOSS FINISH"],
+	"kart_ocean": ["CLEAN ISLAND LIVERY", "GLOSS FINISH"],
+	"skin_flame": ["PULSING HOT TRIM", "WARM EDGE LIGHT"],
+	"skin_chrome": ["MIRROR CHROME", "LIGHT SWEEPS OVER THE BODY"],
+	"skin_jungle": ["MATTE ARMY FINISH"],
+	"skin_gold": ["SOLID GOLD SHEEN", "TWINKLING GOLD FLAKES", "LIGHT SWEEPS OVER THE BODY"],
+	"skin_midnight": ["VIOLET STAR FLAKES", "PULSING VIOLET TRIM"],
+	"skin_candy": ["CANDY GLOSS", "PINK EDGE LIGHT"],
+	"skin_cyber": ["PULSING CYAN TRIM", "CYAN SCAN SWEEP"],
+	"skin_solar": ["COLOUR-SHIFT PEARL", "GOLD SWEEP + GOLD FLAKES", "PULSING GOLD TRIM"],
+	"skin_magma": ["GLOWING EMBER FLAKES", "PULSING LAVA TRIM"],
+	"skin_glacier": ["ICY EDGE LIGHT", "FROST SPARKLE"],
+	"trail_rainbow": ["TWIN FLOWING RAINBOWS", "RAINBOW SPARKS", "FOLLOWS EVERY DRIFT"],
+	"trail_gold": ["TWIN SHIMMERING GOLD RIBBONS", "FALLING GOLD DUST", "FOLLOWS EVERY DRIFT"],
+	"trail_fire": ["TWIN FLAME RIBBONS", "RISING EMBERS", "FOLLOWS EVERY DRIFT"],
+	"trail_neon": ["PINK + CYAN NEON WAVES", "NEON SPARKS"],
+	"trail_plasma": ["CRACKLING PLASMA RIBBONS", "ENERGY MOTES"],
+	"trail_ice": ["TWIN FROST RIBBONS", "ICE CRYSTALS"],
+	"trail_solar": ["TWIN SUNLIGHT RIBBONS", "GLOWING FLECKS"],
+	"trail_cyber": ["DIGITAL DASH RIBBONS", "PIXEL BITS"],
+	"trail_toxic": ["GLOWING GOO STREAK", "TOXIC DRIPS"],
+	"glow_rainbow": ["RAINBOW CHASE UNDERGLOW", "NEON TUBES UNDER THE KART"],
+	"glow_gold": ["SHIMMERING GOLD UNDERGLOW", "NEON TUBES UNDER THE KART"],
+	"glow_cyan": ["SCANNER SWEEP UNDERGLOW", "NEON TUBES UNDER THE KART"],
+	"glow_magenta": ["SCANNER SWEEP UNDERGLOW", "NEON TUBES UNDER THE KART"],
+	"glow_violet": ["SCANNER SWEEP UNDERGLOW", "NEON TUBES UNDER THE KART"],
+	"glow_lime": ["BREATHING NEON UNDERGLOW", "NEON TUBES UNDER THE KART"],
+}
+
+## Horn id -> colour of the neon sound rings (garage + races).
+const HORN_COLORS := {
+	"horn_royal": Color(1.0, 0.82, 0.25), "horn_laser": Color(1.0, 0.3, 0.85), "horn_robot": Color(0.4, 1.0, 0.6),
+	"horn_train": Color(1.0, 0.55, 0.15), "horn_trumpet": Color(1.0, 0.9, 0.35), "horn_air": Color(1.0, 0.35, 0.3),
+	"horn_duck": Color(1.0, 0.85, 0.2), "horn_clown": Color(1.0, 0.4, 0.7), "horn_bell": Color(0.85, 0.9, 1.0),
+}
+
+## Underglow motion per glow (Underglow.gdshader): 0 breathe, 1 rainbow chase, 2 scanner, 3 shimmer
+const GLOW_MODE := {"glow_rainbow": 1, "glow_gold": 3, "glow_cyan": 2, "glow_magenta": 2, "glow_violet": 2, "glow_lime": 0}
+
+## Short "what makes it special" lines for an item ([] = nothing to add).
+static func features(id: String) -> Array:
+	if FEATURES.has(id):
+		return FEATURES[id]
+	if id.begins_with("horn_"):
+		return ["STUDIO-QUALITY HORN SOUND", "NEON SOUND RINGS WHEN YOU HONK"]
+	return []
 
 const TRAILS := {
 	"trail_rainbow": [Color(1, 0.2, 0.2), Color(1, 0.6, 0.1), Color(1, 0.95, 0.2), Color(0.3, 1, 0.3), Color(0.2, 0.7, 1), Color(0.7, 0.3, 1)],
@@ -208,21 +279,43 @@ static func _surface_mat(nm: String, tex: Variant, p: Array, paint_id: String, c
 				return _mat(paint_id, false, p)   # no texture found: flat paint
 	return null
 
-static func _mat(paint_id: String, accent: bool, p: Array) -> StandardMaterial3D:
+const PAINT_SHADER := preload("res://Game/Shaders/KartPaint.gdshader")
+
+static func _mat(paint_id: String, accent: bool, p: Array) -> Material:
 	var key := paint_id + ("_a" if accent else "_p")
 	if _mat_cache.has(key):
 		return _mat_cache[key]
-	var m := StandardMaterial3D.new()
 	var col: Color = p[1] if accent else p[0]
-	m.albedo_color = col
-	m.metallic = float(p[3])
-	m.roughness = float(p[4])
-	if accent and bool(p[2]):
-		m.emission_enabled = true
-		m.emission = col
-		m.emission_energy_multiplier = 1.6
+	var m := ShaderMaterial.new()
+	m.shader = PAINT_SHADER
+	m.set_shader_parameter("albedo", col)
+	m.set_shader_parameter("metallic", float(p[3]))
+	m.set_shader_parameter("roughness", float(p[4]))
+	var fx: Dictionary = FINISH.get(paint_id, {})
+	if accent:
+		# trim: glows if the skin says so, pulses on the better skins
+		if bool(p[2]):
+			m.set_shader_parameter("glow_color", col)
+			m.set_shader_parameter("glow", 1.6)
+			m.set_shader_parameter("pulse", float(fx.get("pulse", 0.0)))
+	else:
+		_set_finish(m, fx)
 	_mat_cache[key] = m
 	return m
+
+## Puts a FINISH entry on a paint material (KartPaint or KartRecolor shader).
+static func _set_finish(m: ShaderMaterial, fx: Dictionary) -> void:
+	if fx.has("rim"):
+		m.set_shader_parameter("rim_color", fx["rim"][0])
+		m.set_shader_parameter("rim", float(fx["rim"][1]))
+	m.set_shader_parameter("pearl", float(fx.get("pearl", 0.0)))
+	if fx.has("flakes"):
+		m.set_shader_parameter("flake_color", fx["flakes"][0])
+		m.set_shader_parameter("flakes", float(fx["flakes"][1]))
+	if fx.has("sweep"):
+		m.set_shader_parameter("sweep_color", fx["sweep"][0])
+		m.set_shader_parameter("sweep", float(fx["sweep"][1]))
+	m.set_shader_parameter("pulse", float(fx.get("pulse", 0.0)))
 
 static func _recolor_mat(cid: String, paint_id: String, tex: Texture2D, p: Array, spec: Dictionary) -> Material:
 	var key := cid + "|" + paint_id
@@ -245,60 +338,27 @@ static func _recolor_mat(cid: String, paint_id: String, tex: Texture2D, p: Array
 	m.set_shader_parameter("accent_glow", bool(p[2]))
 	m.set_shader_parameter("paint_metallic", float(p[3]))
 	m.set_shader_parameter("paint_roughness", float(p[4]))
+	_set_finish(m, FINISH.get(paint_id, {}))
 	_mat_cache[key] = m
 	return m
 
 # ------------------------------------------------------------------ trail
-## Particle trail for the back of the kart. Returns null for "no trail".
-static func make_trail(trail_id: String) -> CPUParticles3D:
-	var cols: Array = TRAILS.get(trail_id, [])
-	if cols.is_empty():
+const TRAIL_SCRIPT := preload("res://Game/Scripts/Menus/CosmeticTrail.gd")
+
+## Light-ribbon trail for the back of the kart (CosmeticTrail.gd). null = no trail.
+## Has an `emitting` property; set_preview(speed) for the standing garage kart.
+static func make_trail(trail_id: String) -> Node3D:
+	if not TRAIL_SCRIPT.has_recipe(trail_id):
 		return null
-	var p := CPUParticles3D.new()
-	p.name = "CosmeticTrail"
-	p.amount = 90
-	p.lifetime = 0.75
-	p.local_coords = false
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(0.65, 0.05, 0.1)
-	p.direction = Vector3(0, 0.35, 1)
-	p.spread = 14.0
-	p.initial_velocity_min = 0.4
-	p.initial_velocity_max = 1.4
-	p.gravity = Vector3(0, 0.6, 0)
-	p.scale_amount_min = 0.7
-	p.scale_amount_max = 1.2
-	var shrink := Curve.new()
-	shrink.add_point(Vector2(0, 1))
-	shrink.add_point(Vector2(1, 0.1))
-	p.scale_amount_curve = shrink
-	var pick := Gradient.new()
-	pick.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
-	var offs := PackedFloat32Array()
-	var pcols := PackedColorArray()
-	for i in cols.size():
-		offs.append(float(i) / cols.size())
-		pcols.append(cols[i])
-	pick.offsets = offs
-	pick.colors = pcols
-	p.color_initial_ramp = pick
-	var fade := Gradient.new()
-	fade.set_color(0, Color(1, 1, 1, 1))
-	fade.set_color(1, Color(1, 1, 1, 0))
-	p.color_ramp = fade
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.32, 0.32)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	quad.material = mat
-	p.mesh = quad
-	return p
+	var t: Node3D = TRAIL_SCRIPT.new()
+	t.setup(trail_id, GameSettings.quality == 0)
+	return t
 
 # ------------------------------------------------------------------ underglow
-## Neon light pool under the kart. Returns null for "no glow".
+const GLOW_SHADER := preload("res://Game/Shaders/Underglow.gdshader")
+
+## Neon underglow: an animated pool of light on the road, two neon tubes under the
+## kart and a coloured light. null = no glow.
 static func make_glow(glow_id: String) -> Node3D:
 	if not GLOWS.has(glow_id):
 		return null
@@ -306,34 +366,35 @@ static func make_glow(glow_id: String) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Underglow"
 	var pool := MeshInstance3D.new()
+	pool.name = "Pool"
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(3.0, 5.4)
-	var grad := Gradient.new()
-	grad.set_color(0, Color(1, 1, 1, 0.95))
-	grad.set_color(1, Color(1, 1, 1, 0.0))
-	var gt := GradientTexture2D.new()
-	gt.gradient = grad
-	gt.fill = GradientTexture2D.FILL_RADIAL
-	gt.fill_from = Vector2(0.5, 0.5)
-	gt.fill_to = Vector2(1.0, 0.5)
-	gt.width = 64
-	gt.height = 64
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.albedo_texture = gt
-	mat.albedo_color = col
+	plane.size = Vector2(3.2, 5.6)
+	var mat := ShaderMaterial.new()
+	mat.shader = GLOW_SHADER
+	mat.set_shader_parameter("tint", col)
+	mat.set_shader_parameter("mode", int(GLOW_MODE.get(glow_id, 0)))
+	mat.set_shader_parameter("energy", 1.9)
 	plane.material = mat
 	pool.mesh = plane
 	pool.position.y = 0.05
 	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(pool)
+	var tube_mat := StandardMaterial3D.new()
+	tube_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tube_mat.albedo_color = col.lightened(0.35)
+	for x in [-0.72, 0.72]:
+		var tube := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.07, 0.05, 2.9)
+		box.material = tube_mat
+		tube.mesh = box
+		tube.position = Vector3(x, 0.14, 0.0)
+		tube.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(tube)
 	var light := OmniLight3D.new()
 	light.light_color = col
-	light.light_energy = 1.4
-	light.omni_range = 3.4
+	light.light_energy = 1.8
+	light.omni_range = 3.6
 	light.position.y = 0.3
 	light.shadow_enabled = false
 	root.add_child(light)
@@ -341,10 +402,42 @@ static func make_glow(glow_id: String) -> Node3D:
 		var cycle := func() -> void:
 			var tw := root.create_tween().set_loops()
 			for c in RAINBOW:
-				tw.tween_property(mat, "albedo_color", c, 0.55)
-				tw.parallel().tween_property(light, "light_color", c, 0.55)
+				tw.tween_property(light, "light_color", c, 0.55)
+				tw.parallel().tween_property(tube_mat, "albedo_color", (c as Color).lightened(0.3), 0.55)
 		root.tree_entered.connect(cycle, CONNECT_ONE_SHOT)
 	return root
+
+## Neon sound rings out of a kart when it honks (garage preview + races).
+static func horn_rings(kart: Node3D, horn_id: String) -> void:
+	var col: Color = HORN_COLORS.get(horn_id, NeonUI.CYAN)
+	for i in 3:
+		_horn_ring(kart, col, i * 0.14)
+
+static func _horn_ring(kart: Node3D, col: Color, delay: float) -> void:
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.92
+	torus.outer_radius = 1.0
+	torus.rings = 40
+	torus.ring_segments = 6
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = Color(col, 0.9)
+	torus.material = m
+	ring.mesh = torus
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position = Vector3(0, 0.7, 0)
+	ring.scale = Vector3.ONE * 0.8
+	ring.visible = false
+	kart.add_child(ring)
+	var tw := ring.create_tween()
+	tw.tween_interval(delay)
+	tw.tween_callback(ring.show)
+	tw.tween_property(ring, "scale", Vector3.ONE * 3.4, 0.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(m, "albedo_color:a", 0.0, 0.75)
+	tw.tween_callback(ring.queue_free)
 
 # ------------------------------------------------------------------ horns
 ## The horn sound for a catalog id (cached; unknown ids get the classic horn).
